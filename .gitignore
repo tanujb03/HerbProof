@@ -1,0 +1,22 @@
+node_modules/
+.pnpm-store/
+dist/
+.next/
+out/
+coverage/
+.turbo/
+*.log
+.env
+.env.local
+.env.production
+!.env.example
+artifacts/
+playwright-report/
+test-results/
+apps/web/public/posters/*.tmp
+.DS_Store
+Thumbs.db
+.vercel
+
+# files the Claude app saves into this folder
+Claude outputs/
