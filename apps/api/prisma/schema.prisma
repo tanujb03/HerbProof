@@ -1,4 +1,7 @@
 // HerbProof data model (SDD §9). Prisma 7: the URL is in prisma.config.ts.
+// Conventions (SDD §9.1): uuid ids generated in the app (uuidv7, never @default(uuid())),
+// timestamptz everywhere, quantities as BIGINT grams (`*_g`, CHECK >= 0 in the migration),
+// optimistic concurrency via row_version. CHECKs, partial indexes and triggers live in migration.sql.
 
 generator client {
   provider        = "prisma-client"
@@ -11,6 +14,1051 @@ datasource db {
   provider = "postgresql"
 }
 
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum OrgKind {
+  COLLECTOR
+  PROCESSOR
+  LAB
+  MANUFACTURER
+}
+
+enum Role {
+  ORG_ADMIN
+  COLLECTOR
+  PROCESSOR
+  LAB_TECH
+  LAB_SIGNATORY
+  QA_MANAGER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum PartnerLinkStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+
+enum LotStatus {
+  DRAFT
+  ACTIVE
+  IN_TRANSIT
+  DEPLETED
+  QUARANTINED
+  REJECTED
+}
+
+enum OriginType {
+  SOURCE
+  DERIVED
+}
+
+enum Form {
+  FRESH
+  DRIED_WHOLE
+  CUT
+  POWDER
+  OTHER
+}
+
+enum PlantPart {
+  ROOT
+  RHIZOME
+  LEAF
+  BARK
+  STEM
+  FLOWER
+  FRUIT
+  SEED
+  WHOLE_PLANT
+  OTHER
+}
+
+enum OperationType {
+  CREATE
+  MERGE
+  SPLIT
+  PROCESS
+  SAMPLE
+  RECEIVE
+  DISPOSE
+}
+
+enum ProcessStep {
+  CLEAN
+  SORT
+  DRY
+  CUT
+  GRIND
+  SIEVE
+  BLEND
+  PACK
+}
+
+enum LossCategory {
+  MOISTURE
+  FOREIGN_MATTER
+  DUST
+  SPILLAGE
+  TRANSIT_DAMAGE
+  TRANSIT_SHORTAGE
+  OTHER
+}
+
+enum TransferStatus {
+  DISPATCHED
+  RECEIVED
+  RECEIVED_WITH_DISCREPANCY
+  CANCELLED
+}
+
+enum SampleStatus {
+  CREATED
+  SENT
+  RECEIVED
+  REJECTED
+  CONSUMED
+}
+
+enum TestOrderStatus {
+  REQUESTED
+  ACCEPTED
+  REJECTED
+  IN_PROGRESS
+  SUBMITTED
+  SIGNED
+  CANCELLED
+}
+
+enum ResultSetStatus {
+  DRAFT
+  SUBMITTED
+  RETURNED
+  SIGNED
+  SUPERSEDED
+}
+
+enum QaReviewStatus {
+  OPEN
+  DECIDED
+  CANCELLED
+}
+
+enum DispositionKind {
+  ACCEPT
+  QUARANTINE
+  REJECT
+}
+
+enum SpecVersionStatus {
+  DRAFT
+  APPROVED
+  RETIRED
+}
+
+enum LimitType {
+  MAX
+  MIN
+  RANGE
+  REPORT_ONLY
+}
+
+enum Requirement {
+  REQUIRED
+  OPTIONAL
+}
+
+enum FlagStatus {
+  OPEN
+  CLEARED
+}
+
+enum Via {
+  UI
+  COPILOT
+  SYSTEM
+}
+
+enum CopilotTaskStatus {
+  PLANNED
+  RUNNING
+  WAITING_CONFIRM
+  DONE
+  PARTIAL
+  FAILED
+  CANCELLED
+}
+
+enum CopilotStepStatus {
+  PENDING
+  AWAITING_CONFIRM
+  CONFIRMED
+  DONE
+  FAILED
+  CANCELLED
+  PREPARED
+}
+
+enum EvidenceLink {
+  LOT
+  TRANSFER
+  SAMPLE
+  TEST_ORDER
+  RESULT_SET
+  QA_REVIEW
+  SITE
+}
+
+enum SiteType {
+  CULTIVATED
+  WILD
+}
+
+enum PublicPrecision {
+  DISTRICT
+  STATE
+}
+
+// ─────────────────── Identity (Better Auth core schema + SDD §9.2 extras) ───────────────────
+
+model User {
+  id            String   @id @db.Uuid
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// en | hi | mr (CHECK in migration)
+  locale        String   @default("en")
+  voiceEnabled  Boolean  @default(true) @map("voice_enabled")
+  /// light | dark | system (CHECK in migration)
+  theme         String   @default("system")
+  tourStep      Int?     @map("tour_step")
+
+  sessions          Session[]
+  accounts          Account[]
+  memberships       Membership[]
+  idempotency       IdempotencyKey[]
+  notifications     Notification[]
+  notificationReads NotificationRead[]
+  copilotThreads    CopilotThread[]
+  copilotTasks      CopilotTask[]
+  copilotUsage      CopilotUsage[]
+
+  orgsCreated          Organization[]      @relation("OrgCreatedBy")
+  invitesCreated       Invite[]            @relation("InviteCreatedBy")
+  invitesAccepted      Invite[]            @relation("InviteAcceptedBy")
+  specVersionsApproved SpecVersion[]       @relation("SpecVersionApprovedBy")
+  lotsDeclared         Lot[]               @relation("LotDeclaredBy")
+  flagsRaised          InvestigationFlag[] @relation("FlagRaisedBy")
+  amendments           LotAmendment[]      @relation("LotAmendedBy")
+  operationsPerformed  Operation[]         @relation("OperationPerformedBy")
+  transfersDispatched  Transfer[]          @relation("TransferDispatchedBy")
+  transfersReceived    Transfer[]          @relation("TransferReceivedBy")
+  samplesTaken         Sample[]            @relation("SampleTakenBy")
+  testOrdersRequested  TestOrder[]         @relation("TestOrderRequestedBy")
+  testOrdersDecided    TestOrder[]         @relation("TestOrderDecidedBy")
+  resultSetsEntered    ResultSet[]         @relation("ResultSetEnteredBy")
+  resultSetsSubmitted  ResultSet[]         @relation("ResultSetSubmittedBy")
+  resultSetsSigned     ResultSet[]         @relation("ResultSetSignedBy")
+  qaReviewsOpened      QaReview[]          @relation("QaReviewOpenedBy")
+  qaReviewsDecided     QaReview[]          @relation("QaReviewDecidedBy")
+  passportsPublished   Passport[]          @relation("PassportPublishedBy")
+  evidenceUploaded     Evidence[]          @relation("EvidenceUploadedBy")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id") @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(6)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ───────────────────────────── Tenancy ─────────────────────────────
+
+model Organization {
+  id        String    @id @db.Uuid
+  slug      String    @unique
+  name      String
+  kinds     OrgKind[]
+  district  String?
+  state     String?
+  isSandbox Boolean   @default(false) @map("is_sandbox")
+  createdBy String    @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  creator User @relation("OrgCreatedBy", fields: [createdBy], references: [id])
+
+  memberships         Membership[]
+  invites             Invite[]
+  partnerLinksA       PartnerLink[]       @relation("PartnerLinkOrgA")
+  partnerLinksB       PartnerLink[]       @relation("PartnerLinkOrgB")
+  partnerRequests     PartnerLink[]       @relation("PartnerLinkRequestedBy")
+  materialsCreated    Material[]
+  specs               Spec[]
+  sites               Site[]
+  lotsHeld            Lot[]               @relation("LotHolder")
+  lotsOriginated      Lot[]               @relation("LotOrigin")
+  flagsRaised         InvestigationFlag[] @relation("FlagRaisedByOrg")
+  flagsCleared        InvestigationFlag[] @relation("FlagClearedByOrg")
+  operations          Operation[]
+  transfersOut        Transfer[]          @relation("TransferFrom")
+  transfersIn         Transfer[]          @relation("TransferTo")
+  testOrdersRequested TestOrder[]         @relation("TestOrderRequestingOrg")
+  testOrdersAsLab     TestOrder[]         @relation("TestOrderLabOrg")
+  qaReviews           QaReview[]
+  evidence            Evidence[]
+  notifications       Notification[]
+  copilotThreads      CopilotThread[]
+  copilotTasks        CopilotTask[]
+
+  @@map("organization")
+}
+
+model Membership {
+  id        String           @id @db.Uuid
+  orgId     String           @map("org_id") @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  roles     Role[]
+  status    MembershipStatus @default(ACTIVE)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  org  Organization @relation(fields: [orgId], references: [id])
+  user User         @relation(fields: [userId], references: [id])
+
+  @@unique([orgId, userId])
+  @@index([userId])
+  @@map("membership")
+}
+
+model Invite {
+  id         String    @id @db.Uuid
+  orgId      String    @map("org_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  roles      Role[]
+  email      String?
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  createdBy  String    @map("created_by") @db.Uuid
+  acceptedBy String?   @map("accepted_by") @db.Uuid
+  acceptedAt DateTime? @map("accepted_at") @db.Timestamptz(6)
+
+  org      Organization @relation(fields: [orgId], references: [id])
+  creator  User         @relation("InviteCreatedBy", fields: [createdBy], references: [id])
+  acceptor User?        @relation("InviteAcceptedBy", fields: [acceptedBy], references: [id])
+
+  @@index([orgId])
+  @@map("invite")
+}
+
+/// CHECK (org_a_id < org_b_id) in the migration: one row per unordered pair.
+model PartnerLink {
+  id             String            @id @db.Uuid
+  orgAId         String            @map("org_a_id") @db.Uuid
+  orgBId         String            @map("org_b_id") @db.Uuid
+  status         PartnerLinkStatus @default(PENDING)
+  requestedByOrg String            @map("requested_by_org") @db.Uuid
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  decidedAt      DateTime?         @map("decided_at") @db.Timestamptz(6)
+
+  orgA      Organization @relation("PartnerLinkOrgA", fields: [orgAId], references: [id])
+  orgB      Organization @relation("PartnerLinkOrgB", fields: [orgBId], references: [id])
+  requester Organization @relation("PartnerLinkRequestedBy", fields: [requestedByOrg], references: [id])
+
+  @@unique([orgAId, orgBId])
+  @@index([orgBId])
+  @@map("partner_link")
+}
+
+// ───────────────────────────── Catalog ─────────────────────────────
+
+/// Global catalog (not tenant-owned).
+model Material {
+  id            String    @id @db.Uuid
+  botanicalName String    @map("botanical_name")
+  commonNames   String[]  @map("common_names")
+  /// { hi: string[], mr: string[] }
+  regionalNames Json      @default("{}") @map("regional_names")
+  plantPart     PlantPart @map("plant_part")
+  createdByOrg  String?   @map("created_by_org") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  creatorOrg Organization? @relation(fields: [createdByOrg], references: [id])
+  specs      Spec[]
+  lots       Lot[]
+
+  @@unique([botanicalName, plantPart])
+  @@map("material")
+}
+
+model Spec {
+  id         String   @id @db.Uuid
+  orgId      String   @map("org_id") @db.Uuid
+  materialId String   @map("material_id") @db.Uuid
+  form       Form
+  name       String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  org      Organization  @relation(fields: [orgId], references: [id])
+  material Material      @relation(fields: [materialId], references: [id])
+  versions SpecVersion[]
+
+  @@index([orgId])
+  @@map("spec")
+}
+
+/// Partial unique index in the migration: at most one APPROVED version per spec.
+model SpecVersion {
+  id            String            @id @db.Uuid
+  specId        String            @map("spec_id") @db.Uuid
+  version       Int
+  status        SpecVersionStatus @default(DRAFT)
+  sourceRef     String?           @map("source_ref")
+  isDemo        Boolean           @default(false) @map("is_demo")
+  effectiveFrom DateTime?         @map("effective_from") @db.Date
+  approvedBy    String?           @map("approved_by") @db.Uuid
+  approvedAt    DateTime?         @map("approved_at") @db.Timestamptz(6)
+  notes         String?
+  rowVersion    Int               @default(1) @map("row_version")
+
+  spec       Spec            @relation(fields: [specId], references: [id])
+  approver   User?           @relation("SpecVersionApprovedBy", fields: [approvedBy], references: [id])
+  parameters SpecParameter[]
+  testOrders TestOrder[]
+  qaReviews  QaReview[]
+
+  @@unique([specId, version])
+  @@map("spec_version")
+}
+
+model SpecParameter {
+  id            String      @id @db.Uuid
+  specVersionId String      @map("spec_version_id") @db.Uuid
+  code          String
+  name          String
+  unit          String
+  method        String
+  limitType     LimitType   @map("limit_type")
+  min           Decimal?    @db.Decimal(24, 8)
+  max           Decimal?    @db.Decimal(24, 8)
+  requirement   Requirement
+  displayOrder  Int         @map("display_order")
+
+  specVersion SpecVersion @relation(fields: [specVersionId], references: [id])
+  results     Result[]
+
+  @@unique([specVersionId, code])
+  @@map("spec_parameter")
+}
+
+model Site {
+  id              String          @id @db.Uuid
+  orgId           String          @map("org_id") @db.Uuid
+  name            String
+  type            SiteType
+  district        String
+  state           String
+  lat             Decimal?        @db.Decimal(9, 6)
+  lng             Decimal?        @db.Decimal(9, 6)
+  publicPrecision PublicPrecision @default(DISTRICT) @map("public_precision")
+
+  org  Organization @relation(fields: [orgId], references: [id])
+  lots Lot[]
+
+  @@index([orgId])
+  @@map("site")
+}
+
+// ───────────────────────────── Lots and lineage ─────────────────────────────
+
+model Lot {
+  id          String     @id @db.Uuid
+  code        String     @unique
+  holderOrgId String     @map("holder_org_id") @db.Uuid
+  originOrgId String     @map("origin_org_id") @db.Uuid
+  materialId  String     @map("material_id") @db.Uuid
+  form        Form
+  qtyG        BigInt     @map("qty_g")
+  initialQtyG BigInt     @map("initial_qty_g")
+  status      LotStatus  @default(DRAFT)
+  /// Set only by the holder's RESERVED lot.recall; terminal.
+  recalledAt  DateTime?  @map("recalled_at") @db.Timestamptz(6)
+  originType  OriginType @map("origin_type")
+  siteId      String?    @map("site_id") @db.Uuid
+  harvestDate DateTime?  @map("harvest_date") @db.Date
+  declaredBy  String     @map("declared_by") @db.Uuid
+  submittedAt DateTime?  @map("submitted_at") @db.Timestamptz(6)
+  rowVersion  Int        @default(1) @map("row_version")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  holderOrg Organization @relation("LotHolder", fields: [holderOrgId], references: [id])
+  originOrg Organization @relation("LotOrigin", fields: [originOrgId], references: [id])
+  material  Material     @relation(fields: [materialId], references: [id])
+  site      Site?        @relation(fields: [siteId], references: [id])
+  declarer  User         @relation("LotDeclaredBy", fields: [declaredBy], references: [id])
+
+  flags            InvestigationFlag[]     @relation("FlagLot")
+  flagsAsRoot      InvestigationFlag[]     @relation("FlagRootLot")
+  amendments       LotAmendment[]
+  operationInputs  OperationInput[]
+  operationOutputs OperationOutput[]
+  parentEdges      LineageEdge[]           @relation("EdgeChild")
+  childEdges       LineageEdge[]           @relation("EdgeParent")
+  transfers        Transfer[]
+  samples          Sample[]
+  qaReviews        QaReview[]
+  dispositionChild DispositionAllocation[]
+  passport         Passport?
+
+  @@index([holderOrgId, status])
+  @@index([materialId])
+  @@map("lot")
+}
+
+/// Partial index on (lot_id) WHERE status = 'OPEN' in the migration.
+model InvestigationFlag {
+  id             String     @id @db.Uuid
+  lotId          String     @map("lot_id") @db.Uuid
+  raisedByOrgId  String     @map("raised_by_org_id") @db.Uuid
+  raisedByUserId String     @map("raised_by_user_id") @db.Uuid
+  rootLotId      String     @map("root_lot_id") @db.Uuid
+  reason         String
+  status         FlagStatus @default(OPEN)
+  clearedByOrgId String?    @map("cleared_by_org_id") @db.Uuid
+  clearedAt      DateTime?  @map("cleared_at") @db.Timestamptz(6)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  lot          Lot           @relation("FlagLot", fields: [lotId], references: [id])
+  rootLot      Lot           @relation("FlagRootLot", fields: [rootLotId], references: [id])
+  raisedByOrg  Organization  @relation("FlagRaisedByOrg", fields: [raisedByOrgId], references: [id])
+  raisedByUser User          @relation("FlagRaisedBy", fields: [raisedByUserId], references: [id])
+  clearedByOrg Organization? @relation("FlagClearedByOrg", fields: [clearedByOrgId], references: [id])
+
+  @@map("investigation_flag")
+}
+
+/// Declaration fields only (harvest_date, site_id); quantity corrections go through operations.
+model LotAmendment {
+  id        String   @id @db.Uuid
+  lotId     String   @map("lot_id") @db.Uuid
+  field     String
+  oldValue  Json?    @map("old_value")
+  newValue  Json?    @map("new_value")
+  reason    String
+  amendedBy String   @map("amended_by") @db.Uuid
+  amendedAt DateTime @default(now()) @map("amended_at") @db.Timestamptz(6)
+
+  lot     Lot  @relation(fields: [lotId], references: [id])
+  amender User @relation("LotAmendedBy", fields: [amendedBy], references: [id])
+
+  @@index([lotId])
+  @@map("lot_amendment")
+}
+
+model Operation {
+  id           String        @id @db.Uuid
+  code         String        @unique
+  type         OperationType
+  orgId        String        @map("org_id") @db.Uuid
+  performedBy  String        @map("performed_by") @db.Uuid
+  performedAt  DateTime      @default(now()) @map("performed_at") @db.Timestamptz(6)
+  /// Empty unless type = PROCESS (Prisma scalar lists can't be NULL).
+  processSteps ProcessStep[] @default([]) @map("process_steps")
+  params       Json?
+  notes        String?
+
+  org       Organization      @relation(fields: [orgId], references: [id])
+  performer User              @relation("OperationPerformedBy", fields: [performedBy], references: [id])
+  inputs    OperationInput[]
+  outputs   OperationOutput[]
+  losses    OperationLoss[]
+  edges     LineageEdge[]
+  samples   Sample[]
+
+  @@index([orgId, performedAt])
+  @@map("operation")
+}
+
+model OperationInput {
+  operationId String @map("operation_id") @db.Uuid
+  lotId       String @map("lot_id") @db.Uuid
+  qtyG        BigInt @map("qty_g")
+
+  operation Operation @relation(fields: [operationId], references: [id])
+  lot       Lot       @relation(fields: [lotId], references: [id])
+
+  @@id([operationId, lotId])
+  @@index([lotId])
+  @@map("operation_input")
+}
+
+model OperationOutput {
+  operationId String @map("operation_id") @db.Uuid
+  lotId       String @map("lot_id") @db.Uuid
+  qtyG        BigInt @map("qty_g")
+
+  operation Operation @relation(fields: [operationId], references: [id])
+  lot       Lot       @relation(fields: [lotId], references: [id])
+
+  @@id([operationId, lotId])
+  @@index([lotId])
+  @@map("operation_output")
+}
+
+model OperationLoss {
+  id          String       @id @db.Uuid
+  operationId String       @map("operation_id") @db.Uuid
+  category    LossCategory
+  qtyG        BigInt       @map("qty_g")
+  note        String?
+
+  operation Operation @relation(fields: [operationId], references: [id])
+
+  @@index([operationId])
+  @@map("operation_loss")
+}
+
+model LineageEdge {
+  parentLotId String @map("parent_lot_id") @db.Uuid
+  childLotId  String @map("child_lot_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  qtyG        BigInt @map("qty_g")
+
+  parent    Lot       @relation("EdgeParent", fields: [parentLotId], references: [id])
+  child     Lot       @relation("EdgeChild", fields: [childLotId], references: [id])
+  operation Operation @relation(fields: [operationId], references: [id])
+
+  @@id([parentLotId, childLotId, operationId])
+  @@index([childLotId])
+  @@index([parentLotId])
+  @@map("lineage_edge")
+}
+
+// ───────────────────────────── Custody ─────────────────────────────
+
+/// Always moves the whole lot; split first to send part of one.
+model Transfer {
+  id            String         @id @db.Uuid
+  code          String         @unique
+  lotId         String         @map("lot_id") @db.Uuid
+  fromOrgId     String         @map("from_org_id") @db.Uuid
+  toOrgId       String         @map("to_org_id") @db.Uuid
+  dispatchedG   BigInt         @map("dispatched_g")
+  receivedG     BigInt?        @map("received_g")
+  damagedG      BigInt?        @map("damaged_g")
+  /// = dispatched − received − damaged, computed by transfer.receive.
+  shortageG     BigInt?        @map("shortage_g")
+  status        TransferStatus @default(DISPATCHED)
+  carrierRef    String?        @map("carrier_ref")
+  conditionNote String?        @map("condition_note")
+  dispatchedBy  String         @map("dispatched_by") @db.Uuid
+  dispatchedAt  DateTime       @default(now()) @map("dispatched_at") @db.Timestamptz(6)
+  receivedBy    String?        @map("received_by") @db.Uuid
+  receivedAt    DateTime?      @map("received_at") @db.Timestamptz(6)
+
+  lot        Lot          @relation(fields: [lotId], references: [id])
+  fromOrg    Organization @relation("TransferFrom", fields: [fromOrgId], references: [id])
+  toOrg      Organization @relation("TransferTo", fields: [toOrgId], references: [id])
+  dispatcher User         @relation("TransferDispatchedBy", fields: [dispatchedBy], references: [id])
+  receiver   User?        @relation("TransferReceivedBy", fields: [receivedBy], references: [id])
+  qaReviews  QaReview[]
+
+  @@index([lotId])
+  @@index([fromOrgId, status])
+  @@index([toOrgId, status])
+  @@map("transfer")
+}
+
+// ───────────────────────────── Lab ─────────────────────────────
+
+model Sample {
+  id          String       @id @db.Uuid
+  code        String       @unique
+  lotId       String       @map("lot_id") @db.Uuid
+  qtyG        BigInt       @map("qty_g")
+  operationId String       @map("operation_id") @db.Uuid
+  takenBy     String       @map("taken_by") @db.Uuid
+  takenAt     DateTime     @default(now()) @map("taken_at") @db.Timestamptz(6)
+  sealId      String?      @map("seal_id")
+  status      SampleStatus @default(CREATED)
+
+  lot        Lot         @relation(fields: [lotId], references: [id])
+  operation  Operation   @relation(fields: [operationId], references: [id])
+  taker      User        @relation("SampleTakenBy", fields: [takenBy], references: [id])
+  testOrders TestOrder[]
+
+  @@index([lotId])
+  @@map("sample")
+}
+
+model TestOrder {
+  id                String          @id @db.Uuid
+  code              String          @unique
+  sampleId          String          @map("sample_id") @db.Uuid
+  requestingOrgId   String          @map("requesting_org_id") @db.Uuid
+  labOrgId          String          @map("lab_org_id") @db.Uuid
+  specVersionId     String          @map("spec_version_id") @db.Uuid
+  status            TestOrderStatus @default(REQUESTED)
+  requestedBy       String          @map("requested_by") @db.Uuid
+  decidedBy         String?         @map("decided_by") @db.Uuid
+  rejectReason      String?         @map("reject_reason")
+  parentTestOrderId String?         @map("parent_test_order_id") @db.Uuid
+  retestReason      String?         @map("retest_reason")
+
+  sample        Sample       @relation(fields: [sampleId], references: [id])
+  requestingOrg Organization @relation("TestOrderRequestingOrg", fields: [requestingOrgId], references: [id])
+  labOrg        Organization @relation("TestOrderLabOrg", fields: [labOrgId], references: [id])
+  specVersion   SpecVersion  @relation(fields: [specVersionId], references: [id])
+  requester     User         @relation("TestOrderRequestedBy", fields: [requestedBy], references: [id])
+  decider       User?        @relation("TestOrderDecidedBy", fields: [decidedBy], references: [id])
+  parent        TestOrder?   @relation("Retest", fields: [parentTestOrderId], references: [id])
+  retests       TestOrder[]  @relation("Retest")
+  resultSets    ResultSet[]
+
+  @@index([labOrgId, status])
+  @@index([requestingOrgId, status])
+  @@index([sampleId])
+  @@map("test_order")
+}
+
+/// R3: SIGNED rows are immutable except SIGNED → SUPERSEDED (trigger in the migration).
+model ResultSet {
+  id                String          @id @db.Uuid
+  testOrderId       String          @map("test_order_id") @db.Uuid
+  version           Int
+  status            ResultSetStatus @default(DRAFT)
+  enteredBy         String          @map("entered_by") @db.Uuid
+  submittedBy       String?         @map("submitted_by") @db.Uuid
+  submittedAt       DateTime?       @map("submitted_at") @db.Timestamptz(6)
+  signedBy          String?         @map("signed_by") @db.Uuid
+  signedAt          DateTime?       @map("signed_at") @db.Timestamptz(6)
+  returnReason      String?         @map("return_reason")
+  amendsResultSetId String?         @map("amends_result_set_id") @db.Uuid
+  amendmentReason   String?         @map("amendment_reason")
+  coaEvidenceId     String?         @map("coa_evidence_id") @db.Uuid
+  rowVersion        Int             @default(1) @map("row_version")
+
+  testOrder   TestOrder   @relation(fields: [testOrderId], references: [id])
+  enterer     User        @relation("ResultSetEnteredBy", fields: [enteredBy], references: [id])
+  submitter   User?       @relation("ResultSetSubmittedBy", fields: [submittedBy], references: [id])
+  signer      User?       @relation("ResultSetSignedBy", fields: [signedBy], references: [id])
+  amends      ResultSet?  @relation("Amendment", fields: [amendsResultSetId], references: [id])
+  amendedBy   ResultSet[] @relation("Amendment")
+  coaEvidence Evidence?   @relation(fields: [coaEvidenceId], references: [id])
+  results     Result[]
+
+  @@unique([testOrderId, version])
+  @@map("result_set")
+}
+
+/// R3: rows of a SIGNED/SUPERSEDED result set are immutable (trigger in the migration).
+model Result {
+  id          String   @id @db.Uuid
+  resultSetId String   @map("result_set_id") @db.Uuid
+  parameterId String   @map("parameter_id") @db.Uuid
+  valueNum    Decimal? @map("value_num") @db.Decimal(24, 8)
+  valueText   String?  @map("value_text")
+  unit        String
+  method      String
+  lod         Decimal? @db.Decimal(24, 8)
+  loq         Decimal? @db.Decimal(24, 8)
+  notTested   Boolean  @default(false) @map("not_tested")
+  remark      String?
+
+  resultSet ResultSet     @relation(fields: [resultSetId], references: [id])
+  parameter SpecParameter @relation(fields: [parameterId], references: [id])
+
+  @@unique([resultSetId, parameterId])
+  @@map("result")
+}
+
+// ───────────────────────────── QA ─────────────────────────────
+
+model QaReview {
+  id                  String         @id @db.Uuid
+  code                String         @unique
+  lotId               String         @map("lot_id") @db.Uuid
+  transferId          String?        @map("transfer_id") @db.Uuid
+  orgId               String         @map("org_id") @db.Uuid
+  qtyUnderReviewG     BigInt         @map("qty_under_review_g")
+  specVersionId       String         @map("spec_version_id") @db.Uuid
+  status              QaReviewStatus @default(OPEN)
+  openedBy            String         @map("opened_by") @db.Uuid
+  decidedBy           String?        @map("decided_by") @db.Uuid
+  decidedAt           DateTime?      @map("decided_at") @db.Timestamptz(6)
+  decisionReason      String?        @map("decision_reason")
+  evaluationSnapshot  Json?          @map("evaluation_snapshot")
+  dossierSnapshotHash String?        @map("dossier_snapshot_hash")
+  rowVersion          Int            @default(1) @map("row_version")
+
+  lot         Lot                     @relation(fields: [lotId], references: [id])
+  transfer    Transfer?               @relation(fields: [transferId], references: [id])
+  org         Organization            @relation(fields: [orgId], references: [id])
+  specVersion SpecVersion             @relation(fields: [specVersionId], references: [id])
+  opener      User                    @relation("QaReviewOpenedBy", fields: [openedBy], references: [id])
+  decider     User?                   @relation("QaReviewDecidedBy", fields: [decidedBy], references: [id])
+  allocations DispositionAllocation[]
+
+  @@index([orgId, status])
+  @@index([lotId])
+  @@map("qa_review")
+}
+
+model DispositionAllocation {
+  id         String          @id @db.Uuid
+  qaReviewId String          @map("qa_review_id") @db.Uuid
+  kind       DispositionKind
+  qtyG       BigInt          @map("qty_g")
+  childLotId String          @map("child_lot_id") @db.Uuid
+
+  qaReview QaReview @relation(fields: [qaReviewId], references: [id])
+  childLot Lot      @relation(fields: [childLotId], references: [id])
+
+  @@index([qaReviewId])
+  @@map("disposition_allocation")
+}
+
+model Passport {
+  id          String    @id @db.Uuid
+  lotId       String    @unique @map("lot_id") @db.Uuid
+  /// 10-char base32
+  slug        String    @unique
+  publishedBy String    @map("published_by") @db.Uuid
+  publishedAt DateTime  @default(now()) @map("published_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  lot       Lot  @relation(fields: [lotId], references: [id])
+  publisher User @relation("PassportPublishedBy", fields: [publishedBy], references: [id])
+
+  @@map("passport")
+}
+
+// ───────────────────────────── Evidence ─────────────────────────────
+
+/// Polymorphic link (linked_type, linked_id): no FK on linked_id by design.
+model Evidence {
+  id           String       @id @db.Uuid
+  orgId        String       @map("org_id") @db.Uuid
+  linkedType   EvidenceLink @map("linked_type")
+  linkedId     String       @map("linked_id") @db.Uuid
+  storageKey   String       @map("storage_key")
+  fileName     String       @map("file_name")
+  mime         String
+  sizeBytes    Int          @map("size_bytes")
+  sha256       String
+  uploadedBy   String       @map("uploaded_by") @db.Uuid
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  supersedesId String?      @map("supersedes_id") @db.Uuid
+
+  org          Organization @relation(fields: [orgId], references: [id])
+  uploader     User         @relation("EvidenceUploadedBy", fields: [uploadedBy], references: [id])
+  supersedes   Evidence?    @relation("Supersedes", fields: [supersedesId], references: [id])
+  supersededBy Evidence[]   @relation("Supersedes")
+  coaFor       ResultSet[]
+
+  @@index([linkedType, linkedId])
+  @@index([orgId])
+  @@map("evidence")
+}
+
+/// Default storage adapter; separate so evidence list queries never load bytes.
+model EvidenceBlob {
+  storageKey String   @id @map("storage_key")
+  bytes      Bytes
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("evidence_blob")
+}
+
+// ───────────────────────────── Notifications ─────────────────────────────
+
+model Notification {
+  id         String    @id @db.Uuid
+  orgId      String    @map("org_id") @db.Uuid
+  userId     String?   @map("user_id") @db.Uuid
+  roleTarget Role?     @map("role_target")
+  type       String
+  entityType String    @map("entity_type")
+  entityId   String    @map("entity_id") @db.Uuid
+  payload    Json      @default("{}")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  readAt     DateTime? @map("read_at") @db.Timestamptz(6)
+
+  org   Organization       @relation(fields: [orgId], references: [id])
+  user  User?              @relation(fields: [userId], references: [id])
+  reads NotificationRead[]
+
+  @@index([orgId, createdAt])
+  @@index([userId, createdAt])
+  @@map("notification")
+}
+
+/// Per-user read state for org-wide notifications.
+model NotificationRead {
+  notificationId String   @map("notification_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  readAt         DateTime @default(now()) @map("read_at") @db.Timestamptz(6)
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([notificationId, userId])
+  @@map("notification_read")
+}
+
+// ───────────────────────────── Audit and idempotency ─────────────────────────────
+
+/// Append-only (trigger in the migration). No FKs: it must outlive anything it mentions.
+model AuditEvent {
+  id            BigInt   @id @default(autoincrement())
+  orgId         String?  @map("org_id") @db.Uuid
+  actorUserId   String?  @map("actor_user_id") @db.Uuid
+  command       String
+  entityType    String   @map("entity_type")
+  entityId      String   @map("entity_id") @db.Uuid
+  before        Json?
+  after         Json?
+  via           Via
+  copilotTaskId String?  @map("copilot_task_id") @db.Uuid
+  requestId     String?  @map("request_id")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([orgId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_event")
+}
+
+model IdempotencyKey {
+  userId      String   @map("user_id") @db.Uuid
+  key         String
+  command     String
+  requestHash String   @map("request_hash")
+  response    Json
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
+  @@index([createdAt])
+  @@map("idempotency_key")
+}
+
+// ───────────────────────────── Copilot ─────────────────────────────
+
+model CopilotThread {
+  id            String   @id @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  orgId         String   @map("org_id") @db.Uuid
+  title         String
+  locale        String
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastMessageAt DateTime @default(now()) @map("last_message_at") @db.Timestamptz(6)
+
+  user  User          @relation(fields: [userId], references: [id])
+  org   Organization  @relation(fields: [orgId], references: [id])
+  tasks CopilotTask[]
+
+  @@index([userId, lastMessageAt])
+  @@map("copilot_thread")
+}
+
+model CopilotTask {
+  id        String            @id @db.Uuid
+  threadId  String            @map("thread_id") @db.Uuid
+  userId    String            @map("user_id") @db.Uuid
+  orgId     String            @map("org_id") @db.Uuid
+  summary   String
+  status    CopilotTaskStatus @default(PLANNED)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  thread CopilotThread     @relation(fields: [threadId], references: [id])
+  user   User              @relation(fields: [userId], references: [id])
+  org    Organization      @relation(fields: [orgId], references: [id])
+  steps  CopilotTaskStep[]
+
+  @@index([userId, createdAt])
+  @@map("copilot_task")
+}
+
+model CopilotTaskStep {
+  id           String            @id @db.Uuid
+  taskId       String            @map("task_id") @db.Uuid
+  idx          Int
+  command      String
+  input        Json
+  preview      Json?
+  status       CopilotStepStatus @default(PENDING)
+  receipt      Json?
+  error        Json?
+  auditEventId BigInt?           @map("audit_event_id")
+
+  task CopilotTask @relation(fields: [taskId], references: [id])
+
+  @@unique([taskId, idx])
+  @@map("copilot_task_step")
+}
+
+model CopilotUsage {
+  userId    String   @map("user_id") @db.Uuid
+  day       DateTime @db.Date
+  requests  Int      @default(0)
+  tokensIn  Int      @default(0) @map("tokens_in")
+  tokensOut Int      @default(0) @map("tokens_out")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@map("copilot_usage")
+}
+
+// ───────────────────────────── Codes and public counters ─────────────────────────────
+
 /// Row-locked counter behind human codes like LOT-2026-000123 (SDD §9.1).
 model CodeCounter {
   prefix String
@@ -19,4 +1067,25 @@ model CodeCounter {
 
   @@id([prefix, year])
   @@map("code_counter")
+}
+
+/// Sandbox Story leaderboard (v1.4): top 10 per day.
+model StoryRun {
+  id        String   @id @db.Uuid
+  initials  String   @db.Char(3)
+  ms        Int
+  day       DateTime @db.Date
+  ipHash    String   @map("ip_hash")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([day, ms])
+  @@map("story_runs")
+}
+
+/// Increment-only public counters (v1.4), e.g. cookies_eaten.
+model SiteCounter {
+  key   String @id
+  value BigInt @default(0)
+
+  @@map("site_counters")
 }

@@ -75,6 +75,13 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P05 · Action versions:** `actions/checkout@v7`, `pnpm/action-setup@v6` (pnpm version from `packageManager`), `actions/setup-node@v7` (`node-version-file: .nvmrc`, pnpm cache).
 - **P05 · Turborepo strict env mode:** CI hid `DATABASE_URL` from `prisma generate` (worked locally only because Prisma's config loads the root `.env`). `turbo.json` now declares `passThroughEnv` for `generate` (`DATABASE_URL`) and `test` (`DATABASE_URL`, `DATABASE_URL_TEST`), and `env` for `build` (`API_ORIGIN`, `NEXT_PUBLIC_*`, which are part of the web build's cache key).
 - **P05 · Web lint:** typed lint needs Next's generated route types (`LayoutProps`, `next/root-params`), which don't exist on a clean checkout. The web `lint` script is now `next typegen && eslint .` (as `typecheck` already was).
+- **P10 · Identity tables now:** domain tables reference `user`, so `User`/`Session`/`Account`/`Verification` are defined in P10, matching Better Auth's core Prisma schema field-for-field (checked via context7) plus the SDD extras `locale`, `voice_enabled`, `theme`, `tour_step`. Ids are `uuid` (P11 sets Better Auth's `generateId` to uuidv7). P11's schema generation should then be a no-op merge.
+- **P10 · Enums beyond the prompt's list:** `MembershipStatus` (ACTIVE/SUSPENDED) and `PartnerLinkStatus` (PENDING/ACTIVE/REVOKED) are SDD §9.2 column types missing from the list. `user.locale`/`user.theme`/`copilot_thread.locale` stay `text` (Better Auth additional fields) with CHECK constraints.
+- **P10 · Column types:** all timestamps `timestamptz(6)` (SDD §9.1; Prisma's default is `timestamp(3)`); lab values and limits `numeric(24,8)`; lat/lng `numeric(9,6)`; `operation.process_steps` is `ProcessStep[] DEFAULT '{}'` (Prisma scalar lists can't be NULL; empty = none). Human `code` columns are `UNIQUE`. Extra lookup indexes for FKs and queues (e.g. `transfer(to_org_id,status)`, `test_order(lab_org_id,status)`).
+- **P10 · Foreign keys:** every reference is a real FK except polymorphic ids (`evidence.linked_id`, `notification.entity_id`, `audit_event.*`). `audit_event` has no FKs so it can outlive anything it mentions (user anonymisation, SDD §17).
+- **P10 · Extra guards (R3):** besides the prompt's triggers, `result` rows are frozen once their result set is SIGNED/SUPERSEDED (insert/update/delete), SUPERSEDED is terminal, and SIGNED/SUPERSEDED result sets can't be deleted. The SIGNED → SUPERSEDED transition allows only `status` and `row_version` to change.
+- **P10 · Follow-up migration `guard_errcodes`:** the guards first raised SQLSTATE 23001 (`restrict_violation`), which Prisma reports as P2003 "Foreign key constraint violated". A second migration redefines the functions with the default P0001; Prisma then reports `Database error. Code: P0001. Message: …`. (The domain migration was already applied locally, so it wasn't edited.)
+- **P10 · TRUNCATE gap (for P95):** the append-only trigger is row-level, so `TRUNCATE audit_event` is not blocked (tests rely on truncation between files). P95 should revoke `TRUNCATE` (and DDL) from the production app role.
 
 ## Design drift
 
@@ -136,3 +143,12 @@ Prompts done: P00–P05 (chapter 01 complete).
 Tests: lint ✓ typecheck ✓ unit ✓ integration ✓ (shared 35, api 16) · web build ✓ · CI ✓
 Blockers: none.
 Next: P10
+
+## 2026-12-04 · Day 2 work (started early)
+
+### P10 · Full data model (schema + migrations + DB guards)
+Changes: `schema.prisma` with every SDD §9.2 table (41 tables incl. Better Auth identity, `story_runs`, `site_counters`) and 27 enums; migration `20261204153539_domain` (Prisma DDL + hand-written CHECKs on every `*_g`, `partner_link` ordered pair, locale/theme CHECKs, partial unique `spec_one_approved`, partial index on open flags, `audit_event` append-only trigger, `result_set`/`result` R3 triggers); migration `20261204153924_guard_errcodes`; `packages/shared/src/enums.ts` (27 enums as `as const` + unions, generated from the schema); tests `db-guards.test.ts` (12) and `enums.test.ts` (shared ↔ Prisma enum parity, 28).
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 54) · build ✓ · acceptance: migrations apply to a clean DB (each test run drops the :5433 schema and replays them); guard tests pass; a `--create-only` drift check produced an empty migration (Prisma doesn't fight the hand-written guards), deleted unapplied.
+Deviations: identity tables in P10; extra enums/guards; `guard_errcodes` migration; TRUNCATE note for P95; see Deviations.
+Design drift: none
+Next: P11
