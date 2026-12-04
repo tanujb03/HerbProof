@@ -17,7 +17,7 @@
       "dependsOn": ["generate"]
     },
     "lint": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["^build", "generate"]
     },
     "typecheck": {
       "dependsOn": ["^build", "generate"]

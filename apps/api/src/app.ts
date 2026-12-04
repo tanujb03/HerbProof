@@ -1,13 +1,18 @@
 // Express app. The middleware order is load-bearing (apps/api/CLAUDE.md, SDD §6.3).
+import { toNodeHandler } from 'better-auth/node';
 import express, { type Express } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { v7 as uuidv7 } from 'uuid';
 
+import { auth } from './auth/betterAuth.js';
+import { sessionMiddleware } from './auth/session.js';
+import { env } from './config/env.js';
 import { AppError } from './core/errors/AppError.js';
 import { errorHandler } from './core/errors/errorHandler.js';
 import { logger } from './core/logger.js';
+import { originCheck } from './core/originCheck.js';
 import { healthRouter } from './routes/health.js';
 
 export function createApp(): Express {
@@ -31,7 +36,25 @@ export function createApp(): Express {
   // 3. Security headers (SDD §17). CSP is finalised in P95; COEP off until then.
   app.use(helmet({ crossOriginEmbedderPolicy: false }));
 
-  // 4. P11: Better Auth handler mounts HERE, before express.json()
+  // 3a. CSRF: every mutating request (auth included) must carry Origin = APP_ORIGIN (SDD §17).
+  app.use(originCheck(env.APP_ORIGIN));
+
+  // 3b. Brute-force guard: 5 sign-in attempts/min/IP (SDD §17). Must run before the auth handler.
+  app.use(
+    '/api/auth/sign-in',
+    rateLimit({
+      windowMs: 60_000,
+      limit: 5,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      handler: (_req, _res, next) => {
+        next(new AppError('E_RATE_LIMITED'));
+      },
+    }),
+  );
+
+  // 4. Better Auth reads the raw request stream, so it mounts BEFORE express.json() (SDD §7).
+  app.all('/api/auth/*splat', toNodeHandler(auth));
 
   // 5. JSON bodies, capped at 1 MB (files go through multipart uploads, not JSON).
   app.use(express.json({ limit: '1mb' }));
@@ -48,6 +71,9 @@ export function createApp(): Express {
       },
     }),
   );
+
+  // 6a. Session → req.ctx (user or null). The org context joins it in P12.
+  app.use(sessionMiddleware);
 
   // 7. Routes. Health/readiness are infrastructure routes, allowed outside the command registry.
   app.use(healthRouter);

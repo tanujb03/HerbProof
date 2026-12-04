@@ -82,6 +82,11 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P10 · Extra guards (R3):** besides the prompt's triggers, `result` rows are frozen once their result set is SIGNED/SUPERSEDED (insert/update/delete), SUPERSEDED is terminal, and SIGNED/SUPERSEDED result sets can't be deleted. The SIGNED → SUPERSEDED transition allows only `status` and `row_version` to change.
 - **P10 · Follow-up migration `guard_errcodes`:** the guards first raised SQLSTATE 23001 (`restrict_violation`), which Prisma reports as P2003 "Foreign key constraint violated". A second migration redefines the functions with the default P0001; Prisma then reports `Database error. Code: P0001. Message: …`. (The domain migration was already applied locally, so it wasn't edited.)
 - **P10 · TRUNCATE gap (for P95):** the append-only trigger is row-level, so `TRUNCATE audit_event` is not blocked (tests rely on truncation between files). P95 should revoke `TRUNCATE` (and DDL) from the production app role.
+- **P10/P11 · CI lint ordering:** the P10 push failed CI lint: on a clean checkout, typed lint of `apps/api` ran before `@herbproof/shared` was built, so its types were unresolved. `turbo.json` `lint` now depends on `^build` (as `typecheck` does). Fixed in the P11 commit.
+- **P11 · Better Auth CLI:** `@better-auth/cli` is replaced by the `auth` CLI in Better Auth ≥ 1.5. Ran `pnpm dlx auth@1.7.29 generate --config src/auth/betterAuth.ts`; its identity models match P10's field for field (ours are stricter: `timestamptz`, `uuid` ids, NOT NULL `locale`/`voice_enabled` with defaults), so no schema change or migration was needed.
+- **P11 · Extra config:** `advanced.database.generateId: () => uuidv7()` (identity ids are uuid columns; SDD §9.1); `baseURL: env.BETTER_AUTH_URL`; `secret` from env (required in production by env.ts; Better Auth's dev default otherwise); a zod `validator` on `locale` (`en|hi|mr`) so bad input is a 400, not a DB CHECK error.
+- **P11 · Password reset delivery:** `sendResetPassword` logs the URL and creates a user-targeted `PASSWORD_RESET` notification in **each org the user is an active member of** (`notification.org_id` is NOT NULL); a user with no org gets the log line only. The reset URL sits in the notification payload, visible only to that user. The web `/forgot` page (neutral message) is built with the auth screens (P5x/P6x), since no web auth UI exists yet.
+- **P11 · Origin check placement:** the CSRF middleware runs right after helmet, **before** the Better Auth handler, so auth endpoints are covered too (Better Auth's own `trustedOrigins` check stays on as a second layer). Safe methods (GET/HEAD/OPTIONS) pass. The sign-in limiter (5/min/IP, `E_RATE_LIMITED`) is mounted on `/api/auth/sign-in` before the handler.
 
 ## Design drift
 
@@ -152,3 +157,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 54) · build 
 Deviations: identity tables in P10; extra enums/guards; `guard_errcodes` migration; TRUNCATE note for P95; see Deviations.
 Design drift: none
 Next: P11
+
+### P11 · Auth (Better Auth on Express 5)
+Changes: `better-auth@1.7.29`; `src/auth/betterAuth.ts` (Prisma adapter, email+password min 12, cookie cache 300 s, trustedOrigins, lax/httpOnly/secure-in-prod cookies, `locale` + `voiceEnabled` additional fields, uuidv7 ids, reset → log + notification); `src/auth/session.ts` (`req.ctx = { requestId, user|null }`); `src/core/originCheck.ts`; `app.ts`: origin check → sign-in limiter → `app.all('/api/auth/*splat', toNodeHandler(auth))` (before `express.json()`) → … → session middleware; `test/auth.test.ts` (11).
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 65) · acceptance: through the Next rewrite `localhost:3000/api/auth/sign-up/email` → 200, `sign-in/email` → 200 + session cookie, `get-session` with the cookie → same user; no Origin → 403 `E_FORBIDDEN`.
+Deviations: CLI name, extra config, reset delivery per org, origin check before auth, lint `^build` fix; see Deviations.
+Design drift: none
+Next: P12

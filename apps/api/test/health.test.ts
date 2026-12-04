@@ -46,6 +46,7 @@ describe('error shape', () => {
   it('returns E_VALIDATION for malformed JSON, without a stack', async () => {
     const res = await request(app)
       .post('/api/health')
+      .set('Origin', 'http://localhost:3000')
       .set('Content-Type', 'application/json')
       .send('{"broken":');
     expect(res.status).toBe(400);
