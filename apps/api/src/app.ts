@@ -9,11 +9,13 @@ import { v7 as uuidv7 } from 'uuid';
 import { auth } from './auth/betterAuth.js';
 import { sessionMiddleware } from './auth/session.js';
 import { env } from './config/env.js';
+import { commandRouter } from './core/command/http.js';
 import { AppError } from './core/errors/AppError.js';
 import { errorHandler } from './core/errors/errorHandler.js';
 import { logger } from './core/logger.js';
 import { originCheck } from './core/originCheck.js';
 import { healthRouter } from './routes/health.js';
+import './modules/index.js';
 
 export function createApp(): Express {
   const app = express();
@@ -75,7 +77,10 @@ export function createApp(): Express {
   // 6a. Session → req.ctx (user or null). The org context joins it in P12.
   app.use(sessionMiddleware);
 
-  // 7. Routes. Health/readiness are infrastructure routes, allowed outside the command registry.
+  // 7. Generated command/query routes (the only API surface besides the listed exceptions).
+  app.use(commandRouter());
+
+  // 7b. Health/readiness are infrastructure routes, allowed outside the command registry.
   app.use(healthRouter);
 
   // 8. Anything unmatched is a 404 in the standard error shape.

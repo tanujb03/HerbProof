@@ -87,6 +87,14 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P11 · Extra config:** `advanced.database.generateId: () => uuidv7()` (identity ids are uuid columns; SDD §9.1); `baseURL: env.BETTER_AUTH_URL`; `secret` from env (required in production by env.ts; Better Auth's dev default otherwise); a zod `validator` on `locale` (`en|hi|mr`) so bad input is a 400, not a DB CHECK error.
 - **P11 · Password reset delivery:** `sendResetPassword` logs the URL and creates a user-targeted `PASSWORD_RESET` notification in **each org the user is an active member of** (`notification.org_id` is NOT NULL); a user with no org gets the log line only. The reset URL sits in the notification payload, visible only to that user. The web `/forgot` page (neutral message) is built with the auth screens (P5x/P6x), since no web auth UI exists yet.
 - **P11 · Origin check placement:** the CSRF middleware runs right after helmet, **before** the Better Auth handler, so auth endpoints are covered too (Better Auth's own `trustedOrigins` check stays on as a second layer). Safe methods (GET/HEAD/OPTIONS) pass. The sign-in limiter (5/min/IP, `E_RATE_LIMITED`) is mounted on `/api/auth/sign-in` before the handler.
+- **P12 · Scope:** `org.create`, `invite.accept` and the `me` query (P13) run before the user has an org, but P12 requires `X-Org-Id`. Definitions take an optional `scope: 'ORG' | 'USER'` (default ORG). USER-scoped handlers get a `UserCtx` (`orgId: null`, no roles), and only `roles: 'ANY_MEMBER'` makes sense there; ORG-scoped handlers keep the prompt's `Ctx` with `orgId: string`. The types keep the two apart.
+- **P12 · Idempotency under concurrency:** a lookup before the transaction replays stored responses; the response is stored inside the command's transaction under the `(user_id, key)` PK, so a racing duplicate hits a unique violation, rolls back, and replays the winner's response (tested with two concurrent requests). The request hash is `sha256(canonical JSON of { command, parsed input })`; the stored and returned body is the JSON-safe `{ ok, data, receipt }` (BigInt → string).
+- **P12 · Runner extras:** output is validated with `def.output` (DTO shape); a non-READ command whose `audit()` returns no entity fails with `E_INTERNAL` and rolls back (R7); the receipt carries `auditIds` as strings (bigserial). `confirmation.verify` fails closed: without a token `E_CONFIRMATION_REQUIRED`, with any token `E_CONFIRMATION_INVALID` until P75.
+- **P12 · Code counter:** `nextCode` uses `INSERT … ON CONFLICT (prefix, year) DO UPDATE SET value = value + 1 RETURNING value` (a tagged-template `$queryRaw`). The upsert takes the same row lock as `SELECT … FOR UPDATE` and also covers the first code of a year. Prefix must be 2–5 uppercase letters.
+- **P12 · Policies:** `assertHolder` and `assertUsable` (R6) are implemented now (trivial and fully specified); `canSeeLot` stays a stub that throws until P13.
+- **P12 · Manifest:** `packages/shared/src/commands/manifest.ts` is generated (`pnpm --filter @herbproof/api manifest`), Prettier-ignored, and checked by `manifest.test.ts` (fails if stale). It also lists queries (tier `READ`) and each entry's `scope`. It's empty until P13 registers modules via `src/modules/index.ts`.
+- **P12 · Acceptance nuance:** a bare `curl -X POST /api/cmd/test.echo` gets **403** from the P11 CSRF check (no `Origin`) before the session check; with `Origin: http://localhost:3000` it gets **401 `E_UNAUTHENTICATED`**. Both refuse; CSRF just runs first.
+- **P12 · Lint config:** `@typescript-eslint/no-unused-vars` ignores `_`-prefixed names (stub parameters, required signatures).
 
 ## Design drift
 
@@ -164,3 +172,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 65) · accept
 Deviations: CLI name, extra config, reset delivery per org, origin check before auth, lint `^build` fix; see Deviations.
 Design drift: none
 Next: P12
+
+### P12 · Command registry core (the spine)
+Changes: `src/core/command/{types,registry,defineCommand,defineQuery,runner,http,confirmation,manifest}.ts`, `src/core/{canonical.ts, audit/auditLog.ts, idempotency/idempotency.ts, codes/codeGenerator.ts, authz/{roles,policies,orgContext}.ts}`, `src/modules/index.ts`, `scripts/emit-manifest.ts`, `packages/shared/src/commands/manifest.ts`; `app.ts` mounts the generated router after the session middleware; `main.ts` sweeps expired idempotency keys on boot (plus a daily request-triggered sweep).
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 100: runner 16 covering every step incl. replay, mismatch, concurrent key, audit count, rollback, no-audit refusal, RESERVED/WRITE via Copilot; http 11 incl. 401/403/400/404, replay, GET coercion, 60/min → 429; code generator 5; idempotency 2; manifest freshness 1) · build ✓ · acceptance: `POST /api/cmd/test.echo` without a session → 401 (with the app Origin).
+Deviations: scope option, idempotency race handling, runner extras, upsert counter, policies now, manifest details; see Deviations.
+Design drift: none
+Next: P13

@@ -10,7 +10,8 @@
     "generate": "prisma generate",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "manifest": "tsx scripts/emit-manifest.ts"
   },
   "dependencies": {
     "@herbproof/shared": "workspace:*",

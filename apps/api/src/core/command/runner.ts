@@ -1,0 +1,125 @@
+// The runner: validate → authz → tier → idempotency → tx(policy, handler, audit, idempotency) → receipt.
+// Every write in HerbProof goes through runCommand (SDD §6.3, R7, R8, R10, R11, R14).
+import { prisma } from '../../db/prisma.js';
+import { withTx } from '../../db/tx.js';
+import { writeAuditEvents } from '../audit/auditLog.js';
+import { toJsonSafe } from '../canonical.js';
+import { AppError } from '../errors/AppError.js';
+import {
+  findReplay,
+  isDuplicateKeyError,
+  requestHash,
+  storeResponse,
+} from '../idempotency/idempotency.js';
+
+import { verify } from './confirmation.js';
+import { getCommand, getQuery } from './registry.js';
+
+import type { AnyCommandDef, AnyQueryDef, CommandResult, Ctx, UserCtx } from './types.js';
+
+export interface RunOptions {
+  idempotencyKey?: string;
+}
+
+type AnyCtx = Ctx | UserCtx;
+
+/** Step 3 (shared with queries): role intersection, or any member; and the right scope. */
+function assertAllowed(def: AnyCommandDef | AnyQueryDef, ctx: AnyCtx): void {
+  const scope = def.scope ?? 'ORG';
+  if (scope === 'ORG' && ctx.orgId === null) {
+    throw new AppError('E_FORBIDDEN', { message: 'Choose an organisation first.' });
+  }
+  if (def.roles === 'ANY_MEMBER') return;
+  const held: readonly string[] = ctx.roles;
+  if (!def.roles.some((r) => held.includes(r))) throw new AppError('E_FORBIDDEN');
+}
+
+export async function runCommand(
+  name: string,
+  rawInput: unknown,
+  ctx: AnyCtx,
+  opts: RunOptions = {},
+): Promise<CommandResult<unknown>> {
+  // 1. Look up the definition.
+  const def = getCommand(name);
+  if (!def) throw new AppError('E_NOT_FOUND', { message: `Unknown command "${name}".` });
+
+  // 2. Validate the input (ZodError → E_VALIDATION in the error handler).
+  const input: unknown = def.input.parse(rawInput);
+
+  // 3. Roles (R10 for the Copilot: it holds exactly the user's roles).
+  assertAllowed(def, ctx);
+
+  // 4. Tier: RESERVED is human-only (R11); Copilot WRITEs need a confirmation token (R14).
+  if (ctx.via === 'COPILOT') {
+    if (def.tier === 'RESERVED') throw new AppError('E_RESERVED_HUMAN_ONLY');
+    if (def.tier === 'WRITE') await verify(ctx, def, input);
+  }
+
+  // 5. Idempotency (R8): WRITE/RESERVED, and DRAFT when a key is given.
+  const key = opts.idempotencyKey;
+  const useIdempotency = key !== undefined;
+  const hash = useIdempotency ? requestHash(def.name, input) : '';
+  if (useIdempotency) {
+    const replay = await findReplay(ctx.user.id, key, hash);
+    if (replay !== null) return replay as CommandResult<unknown>;
+  }
+
+  try {
+    // 6. One transaction for everything below.
+    return await withTx(
+      async (tx) => {
+        // 7. Record-level policy, then the domain logic.
+        if (def.policy) await def.policy(ctx, input, tx);
+        const output: unknown = def.output.parse(await def.handler(ctx, input, tx));
+
+        // 8. One audit_event per affected entity (R7). No tier but READ may skip it.
+        const entries = def.audit(input, output);
+        if (entries.length === 0) {
+          throw new AppError('E_INTERNAL', { message: `Command "${def.name}" audited no entity.` });
+        }
+        const auditIds = await writeAuditEvents(tx, ctx, def.name, entries);
+
+        const result = toJsonSafe({
+          ok: true,
+          data: output,
+          receipt: { command: def.name, auditIds, at: new Date().toISOString() },
+        }) as CommandResult<unknown>;
+
+        // 9. Store the response under the key, in the same transaction.
+        if (useIdempotency) {
+          await storeResponse(tx, {
+            userId: ctx.user.id,
+            key,
+            command: def.name,
+            hash,
+            response: result,
+          });
+        }
+        // 10. Commit happens when this callback returns.
+        return result;
+      },
+      { isolationLevel: def.isolation ?? 'ReadCommitted' },
+    );
+  } catch (err) {
+    // A concurrent request with the same key committed first: replay it (or report a mismatch).
+    if (useIdempotency && isDuplicateKeyError(err)) {
+      const replay = await findReplay(ctx.user.id, key, hash);
+      if (replay !== null) return replay as CommandResult<unknown>;
+    }
+    throw err;
+  }
+}
+
+export async function runQuery(
+  name: string,
+  rawInput: unknown,
+  ctx: AnyCtx,
+): Promise<{ ok: true; data: unknown }> {
+  const def = getQuery(name);
+  if (!def) throw new AppError('E_NOT_FOUND', { message: `Unknown query "${name}".` });
+  const input: unknown = def.input.parse(rawInput);
+  assertAllowed(def, ctx);
+  const output: unknown = def.output.parse(await def.handler(ctx, input, prisma));
+  return toJsonSafe({ ok: true, data: output }) as { ok: true; data: unknown };
+}

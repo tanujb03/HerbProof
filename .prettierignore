@@ -16,3 +16,4 @@ CLAUDE.md
 *.webp
 apps/api/src/generated/
 apps/web/next-env.d.ts
+packages/shared/src/commands/manifest.ts

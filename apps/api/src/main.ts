@@ -1,6 +1,7 @@
 // Boot. Importing the app loads the logger, which validates env (config/env.ts) before anything else runs.
 import { createApp } from './app.js';
 import { env } from './config/env.js';
+import { sweepExpired } from './core/idempotency/idempotency.js';
 import { logger } from './core/logger.js';
 import { disconnectPrisma } from './db/prisma.js';
 
@@ -8,6 +9,15 @@ const app = createApp();
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, nodeEnv: env.NODE_ENV }, 'api listening');
+  // Idempotency keys live 7 days (SDD §9.2): sweep on boot; http.ts re-sweeps daily on traffic.
+  sweepExpired().then(
+    (count) => {
+      logger.info({ count }, 'idempotency sweep on boot');
+    },
+    (err: unknown) => {
+      logger.warn({ err }, 'idempotency sweep on boot failed');
+    },
+  );
 });
 
 let shuttingDown = false;
