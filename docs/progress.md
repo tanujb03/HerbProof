@@ -45,6 +45,12 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P00 · Node/pnpm install:** Node 24 installed as a portable zip in `D:\Tools\node` (owner asked for D:). pnpm pinned to 11.29.0 instead of latest 12.x because Device Guard blocks pnpm 12's unsigned native binary. No rule affected.
 - **P00 · Git:** the repo, `origin` remote and an "Initial commit" already existed (made by the owner), so no `git init`/`gh repo create`. The P00 commit sits on top of the owner's initial commit. No rule affected.
 - **P00 · Attribution setting:** `includeCoAuthoredBy` is deprecated in current Claude Code. `.claude/settings.json` (and the `setup/` reference copy) now also sets `"attribution": { "commit": "", "pr": "" }`.
+- **P01 · TypeScript:** pinned `typescript@6.0.3`, not npm `latest` (7.0.2). typescript-eslint 8.74 supports TS `<6.1.0`, and TS 7 is the native Go compiler (unsigned-binary risk under Device Guard). Revisit when typescript-eslint supports 7. No rule affected.
+- **P01 · Git hooks:** `lefthook` replaced by `simple-git-hooks` (pure JS). Device Guard blocks lefthook's unsigned native `lefthook.exe` (spawn UNKNOWN). Same hooks as the prompt: pre-commit `pnpm lint-staged` (eslint --fix + prettier on staged files), pre-push `pnpm typecheck`. Config lives in root `package.json` (`simple-git-hooks`), installed by the `prepare` script. No `lefthook.yml`. No rule affected.
+- **P01 · pnpm 11 build scripts:** pnpm 11 blocks dependency install scripts by default. Only `simple-git-hooks` is allowed (`allowBuilds` in `pnpm-workspace.yaml`).
+- **P01 · Root ESLint:** added root `eslint.config.js` (reuses `base`) and root `eslint` devDependency so lint-staged can lint files in packages without their own config (e.g. `packages/eslint-config`). Root `package.json` is `"type": "module"` for it.
+- **P01 · Prettier ignore:** `docs/`, `setup/`, `tools/`, `.claude/` and the CLAUDE.md files are owner-authored or generated, so Prettier never reformats them.
+- **P01 · `quintalToGrams`:** accepts up to 5 decimals (1 quintal = 100,000 g, so 5 decimals is still whole grams). The prompt didn't specify a limit.
 
 ## Design drift
 
@@ -58,3 +64,11 @@ Deviations: see Deviations (date, Node/pnpm location, existing repo, attribution
 Design drift: none
 Blockers: none. Node 24 comes from the `herbproof` launcher (system Node 22 kept for another project).
 Next: P01
+
+### P01 · Monorepo scaffold
+Changes: root `package.json` (engines node >=24, turbo scripts, lint-staged, simple-git-hooks), `pnpm-workspace.yaml`, `turbo.json`; `packages/tsconfig` (base/node/next), `packages/eslint-config` (base: typescript-eslint strict-type-checked + import-x order; next: + Next plugin + react-hooks, P50 TODO marker), `packages/shared` (`kgToGrams`, `gramsToKgString`, `quintalToGrams` on decimal strings, no floats); Prettier, `.editorconfig`, `.gitattributes` (LF).
+Versions (exact): turbo 2.11.13, typescript 6.0.3, prettier 3.10.2, vitest 5.1.2, lint-staged 17.6.3, simple-git-hooks 2.14.0, eslint 10.16.0, typescript-eslint 8.74.0, eslint-plugin-import-x 4.19.0, @next/eslint-plugin-next 16.5.0, eslint-plugin-react-hooks 7.1.1.
+Tests: lint ✓ typecheck ✓ unit ✓ (shared: 35 tests) · prettier --check ✓
+Deviations: TS 6.0.3 instead of 7; simple-git-hooks instead of lefthook (Device Guard); root ESLint config; see Deviations.
+Design drift: none
+Next: P02

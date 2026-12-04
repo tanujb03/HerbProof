@@ -1,0 +1,16 @@
+node_modules/
+pnpm-lock.yaml
+dist/
+.next/
+out/
+coverage/
+.turbo/
+Claude outputs/
+# generated or owner-authored docs: never reformat
+docs/
+setup/
+tools/
+.claude/
+apps/*/CLAUDE.md
+CLAUDE.md
+*.webp
