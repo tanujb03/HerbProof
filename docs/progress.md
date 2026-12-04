@@ -62,6 +62,14 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P03 · Generated client:** the `prisma-client` generator writes to `apps/api/src/generated/prisma` (gitignored, ESLint/Prettier-ignored). A Turborepo `generate` task (`prisma generate`) runs before `build`, `dev`, `lint`, `typecheck` and `test`, so a fresh clone or CI works.
 - **P03 · Shutdown:** `prisma.ts` exports `disconnectPrisma()`; `main.ts` calls it after `server.close()` on SIGTERM/SIGINT (one shutdown path, not a second signal handler).
 - **P03 · pnpm build scripts:** `prisma` and `@prisma/engines` added to `allowBuilds` (engine download). Device Guard allows `schema-engine-windows.exe`.
+- **P04 · create-next-app defaults:** Next 16.5's scaffold now defaults to Cache Components, React Compiler, `AGENTS.md` and agent feedback. All four were turned off (`--no-*`) because the prompt doesn't ask for them; `next.config.ts` also sets `agentRules: false` and `experimental.agentUpgrade: false` so `next dev` doesn't write `AGENTS.md` (agent guidance lives in CLAUDE.md). Turbopack is kept: the build passes.
+- **P04 · Posters:** `apps/web/public/posters/*.webp` (setup kit) were set aside with CLAUDE.md during scaffolding and restored unchanged. The scaffold's boilerplate SVGs, README and nested `pnpm-workspace.yaml` were removed (its `sharp`/`unrs-resolver` build denials moved to the root file, plus `@parcel/watcher` and `@swc/core`, whose prebuilt binaries come as optional deps).
+- **P04 · i18n layout:** `localePrefix: 'as-needed'` needs a `[locale]` route segment, so the app lives under `src/app/[locale]/` (root layout there; no `src/app/layout.tsx`), with `src/proxy.ts` (Next 16 name for middleware). next-intl 4.16 deprecates `setRequestLocale`/`requestLocale`; `request.ts` reads the locale with `next/root-params` per the current docs. Messages live in `src/messages/{en,hi,mr}.json` (apps/web/CLAUDE.md path) and are typed via `AppConfig`.
+- **P04 · Root `.env` for web:** Next only reads `.env*` in `apps/web`; `next.config.ts` loads the repo-root `.env` with `process.loadEnvFile` (real env wins), so `API_ORIGIN` has one home. Fallback `http://localhost:4000`.
+- **P04 · globals.css:** the scaffold's raw colours (incl. a `#0a0a0a` dark background) were removed; only `@import 'tailwindcss'` remains until P50 brings tokens.
+- **P04 · API `dev` script:** `tsx watch` started but never ran the server under Turborepo on Windows (works when run alone). Replaced with Node 24's built-in watcher using tsx as the loader: `node --watch --watch-preserve-output --import tsx src/main.ts`. Same behaviour.
+- **P04 · ESLint:** `eslint-config-next` from the scaffold replaced by `@herbproof/eslint-config/next` (step 6). The shared config now treats `@/…` and `@herbproof/…` as internal imports for ordering.
+- **P04 · Windows dev servers:** stopping `pnpm dev` from a background task leaves the Next/API child processes listening; they must be ended by PID (checked as ours first).
 
 ## Design drift
 
@@ -100,3 +108,11 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 16, incl. a r
 Deviations: dev DB on 5434; Prisma 7.10.1 pin; drop+deploy instead of `migrate reset` (owner decision); generate task; see Deviations.
 Design drift: none
 Next: P04
+
+### P04 · Web skeleton (Next.js App Router)
+Changes: `apps/web` from `create-next-app@16.5.0` (TS, App Router, `src/`, Tailwind v4, ESLint), package `@herbproof/web` (ESM); `next.config.ts` (rewrite `/api/:path*` → `${API_ORIGIN}/api/:path*`, `typedRoutes: true`, AVIF/WebP, next-intl plugin); next-intl `en`/`hi`/`mr` (default `en`, `as-needed`, `NEXT_LOCALE` cookie) in `src/lib/i18n/{config,request}.ts` + `src/proxy.ts`; messages with `app.name`; `src/app/providers.tsx` (TanStack Query: staleTime 30 s, retry 1, no focus refetch outside prod); temporary scaffold page with a client `/api/health` fetch; tsconfig/ESLint from the shared packages.
+Versions (exact): next 16.5.0, react 19.3.1, react-dom 19.3.1, next-intl 4.16.3, @tanstack/react-query 5.108.4, tailwindcss 4.3.3, @tailwindcss/turbopack 4.3.3.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 16) · `pnpm --filter @herbproof/web build` ✓ (/en, /hi, /mr SSG) · acceptance: `pnpm dev` runs both apps; `localhost:3000/api/health` → API via rewrite (200 + `X-Request-Id`); browser at `localhost:3000` shows "HerbProof — scaffold" + `{"ok":true,…}`; `/hi` 200, `/en` → `/`, `Accept-Language: hi` → `/hi`.
+Deviations: `[locale]` segment + `next/root-params`; API dev via `node --watch`; scaffold defaults off; see Deviations.
+Design drift: none (no designed screen yet)
+Next: P05

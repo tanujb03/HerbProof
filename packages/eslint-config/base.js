@@ -21,6 +21,10 @@ export const base = [
       },
     },
     plugins: { 'import-x': importX },
+    settings: {
+      // App aliases (`@/…`) and workspace packages sort as internal imports.
+      'import-x/internal-regex': '^(@/|@herbproof/)',
+    },
     rules: {
       'import-x/order': [
         'error',
