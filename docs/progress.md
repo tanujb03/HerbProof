@@ -27,7 +27,11 @@ Recorded 2026-12-04 (P00). Windows 11, PowerShell + Git Bash.
 Git identity (repo-local, the only commit identity): `Tanuj <bhidetanuj@gmail.com>`, GitHub `tanujb03`.
 Remote: `origin` = https://github.com/tanujb03/HerbProof (created by the owner; use this repo from now on).
 
-**Pending (owner action):** `D:\Tools\node` must come before `C:\Program Files\nodejs` in the **system** PATH (needs admin). Until then, sessions prepend it manually.
+**Node 24 is per-project, not global:** another project on this machine needs the system Node 22, so the system PATH is unchanged. HerbProof gets Node 24 from launchers in `D:\Tools\bin` (on the user PATH; that folder holds no `node.exe`):
+- `herbproof`: starts Claude Code in the repo with `D:\Tools\node` first in PATH, for that window only;
+- `herbproof-shell`: opens a PowerShell in the repo with the same PATH, for running `pnpm` yourself.
+
+A window opened any other way still has Node 22. P01's `engines.node >=24` guard makes pnpm refuse to run there.
 
 ## My understanding
 - **What it is:** HerbProof is a multi-tenant web platform for Ayurvedic raw-material supply chains. It binds every lab result to the exact physical lot through merges, processing and splits with exact integer-gram mass balance, traces a failed lot to its sources and sister lots in one click, and offers a Copilot (EN/HI/MR, text + voice) that acts through the same permission-checked command registry as the UI.
@@ -52,5 +56,5 @@ Tests: n/a (no code yet)
 Changes: `.claude/commands/*`, `.claude/settings.json`, `.mcp.json` installed from `setup/`; ADR stubs 0001–0010 (Proposed); repo-local git identity; Environment + My understanding sections.
 Deviations: see Deviations (date, Node/pnpm location, existing repo, attribution setting).
 Design drift: none
-Blockers: system PATH still finds Node 22 first (owner to run the admin command).
+Blockers: none. Node 24 comes from the `herbproof` launcher (system Node 22 kept for another project).
 Next: P01
