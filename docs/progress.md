@@ -14,13 +14,43 @@ Next: P__
 ```
 
 ## Environment
-(filled by P00)
+Recorded 2026-12-04 (P00). Windows 11, PowerShell + Git Bash.
+
+| Tool | Version | Location / note |
+|---|---|---|
+| Node | v24.23.0 (LTS) | `D:\Tools\node` (portable zip, SHA-256 verified against nodejs.org SHASUMS256). Old v22.19.0 remains in `C:\Program Files\nodejs` |
+| pnpm | 11.29.0 | `D:\Tools\node` (npm global prefix). pnpm 12 ships an unsigned native `pnpm.exe` that Windows Device Guard blocks, so we use the JS build of 11.x |
+| git | 2.52.0.windows.1 | |
+| Docker | 29.2.1 | |
+| gh | logged in as `tanujb03` | |
+
+Git identity (repo-local, the only commit identity): `Tanuj <bhidetanuj@gmail.com>`, GitHub `tanujb03`.
+Remote: `origin` = https://github.com/tanujb03/HerbProof (created by the owner; use this repo from now on).
+
+**Pending (owner action):** `D:\Tools\node` must come before `C:\Program Files\nodejs` in the **system** PATH (needs admin). Until then, sessions prepend it manually.
 
 ## My understanding
-(filled by P00)
+- **What it is:** HerbProof is a multi-tenant web platform for Ayurvedic raw-material supply chains. It binds every lab result to the exact physical lot through merges, processing and splits with exact integer-gram mass balance, traces a failed lot to its sources and sister lots in one click, and offers a Copilot (EN/HI/MR, text + voice) that acts through the same permission-checked command registry as the UI.
+- **Constraint 1, free tier only:** ₹0 running cost (Vercel Hobby, Render free, Neon free, Gemini free). No paid, card-required or metered services; ask before adding any external service.
+- **Constraint 2, finished product:** a self-serve product (sign-up → org → invite → partner → full flow) with both themes, i18n, empty/error states and tests, not a demo or hackathon prototype.
+- **Constraint 3, Copilot as specified:** a visible agent with the same permissions as its user. It confirms every WRITE with a server-held HMAC token the model never sees and only prepares RESERVED actions (sign, decide, approve, recall, release/reject quarantine), never executes them. Constraint 4, deadline: v0.9 product + text Copilot by **31 Dec 2026**; v1.0 (voice, evals, showpieces, README, video) by **15 Jan 2027**, hard stop.
+- **Rules R1–R15:** R1 no over-consumption (locked, usable, held inputs) · R2 exact mass balance · R3 no in-place updates of submitted/signed/decided records · R4 signer ≠ submitter · R5 disposition allocations sum to the reviewed qty · R6 unusable lots can't be inputs/dispatched/sampled · R7 one audit event per affected entity in the same tx · R8 idempotency · R9 evaluation uses the pinned spec version, missing REQUIRED = MISSING · R10 Copilot tools filtered by user roles · R11 RESERVED rejected via Copilot · R12 tenant isolation · R13 lot creator/submitter can't decide its QA disposition · R14 Copilot WRITE needs a valid single-use confirmation token · R15 cross-org effects limited to investigation flags and notifications.
 
 ## Deviations
+- **P00 · Date:** the plan puts Day 1 on 10 Dec; work actually started on 2026-12-04, so the Day 1 entry uses the real date. No rule affected.
+- **P00 · Node/pnpm install:** Node 24 installed as a portable zip in `D:\Tools\node` (owner asked for D:). pnpm pinned to 11.29.0 instead of latest 12.x because Device Guard blocks pnpm 12's unsigned native binary. No rule affected.
+- **P00 · Git:** the repo, `origin` remote and an "Initial commit" already existed (made by the owner), so no `git init`/`gh repo create`. The P00 commit sits on top of the owner's initial commit. No rule affected.
+- **P00 · Attribution setting:** `includeCoAuthoredBy` is deprecated in current Claude Code. `.claude/settings.json` (and the `setup/` reference copy) now also sets `"attribution": { "commit": "", "pr": "" }`.
 
 ## Design drift
 
 ---
+
+## 2026-12-04 · Day 1
+Prompts done: P00
+Tests: n/a (no code yet)
+Changes: `.claude/commands/*`, `.claude/settings.json`, `.mcp.json` installed from `setup/`; ADR stubs 0001–0010 (Proposed); repo-local git identity; Environment + My understanding sections.
+Deviations: see Deviations (date, Node/pnpm location, existing repo, attribution setting).
+Design drift: none
+Blockers: system PATH still finds Node 22 first (owner to run the admin command).
+Next: P01
