@@ -73,6 +73,8 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P05 · Render build command:** two additions to the prompt's command: `pnpm install --frozen-lockfile --prod=false` (Render's `NODE_ENV=production` would otherwise skip devDependencies, and `prisma`/`tsc` are dev deps), and `pnpm --filter @herbproof/api generate` before `build` (a filtered build bypasses Turborepo's `generate` task). Region `singapore` (closest free region to India). Non-secret vars (`NODE_ENV`, `LLM_PRIMARY`, `STORAGE_DRIVER`, `SANDBOX_ENABLED`, `LOG_LEVEL`) have values; every other §21 variable is `sync: false`. `PORT` comes from Render.
 - **P05 · CI database:** the Postgres 16 service is published on **5433**, because the test harness only accepts the :5433 test DB. `DATABASE_URL` points there too (Prisma's config needs it for `generate`/`migrate deploy`).
 - **P05 · Action versions:** `actions/checkout@v7`, `pnpm/action-setup@v6` (pnpm version from `packageManager`), `actions/setup-node@v7` (`node-version-file: .nvmrc`, pnpm cache).
+- **P05 · Turborepo strict env mode:** CI hid `DATABASE_URL` from `prisma generate` (worked locally only because Prisma's config loads the root `.env`). `turbo.json` now declares `passThroughEnv` for `generate` (`DATABASE_URL`) and `test` (`DATABASE_URL`, `DATABASE_URL_TEST`), and `env` for `build` (`API_ORIGIN`, `NEXT_PUBLIC_*`, which are part of the web build's cache key).
+- **P05 · Web lint:** typed lint needs Next's generated route types (`LayoutProps`, `next/root-params`), which don't exist on a clean checkout. The web `lint` script is now `next typegen && eslint .` (as `typecheck` already was).
 
 ## Design drift
 
@@ -126,3 +128,11 @@ Local checks: `pnpm audit --prod --audit-level high` → no known vulnerabilitie
 Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 16) · build ✓ · CI: see the next entry.
 Deviations: Render build adds `--prod=false` + `generate`; CI Postgres on 5433; see Deviations.
 Design drift: none
+CI: green on branch `p05-ci`, run 47365648334 (lint, typecheck, migrate, test, build, audit all ✓) after two fixes (Turborepo strict env mode; `next typegen` before web lint). `main` fast-forwarded to the branch.
+Next: P10 (chapter 02, core platform)
+
+## 2026-12-04 · Day 1 summary
+Prompts done: P00–P05 (chapter 01 complete).
+Tests: lint ✓ typecheck ✓ unit ✓ integration ✓ (shared 35, api 16) · web build ✓ · CI ✓
+Blockers: none.
+Next: P10
