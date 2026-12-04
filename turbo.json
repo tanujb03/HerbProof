@@ -3,11 +3,13 @@
   "tasks": {
     "generate": {
       "inputs": ["prisma/schema.prisma", "prisma/sql/**", "prisma.config.ts"],
-      "outputs": ["src/generated/**"]
+      "outputs": ["src/generated/**"],
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "build": {
       "dependsOn": ["^build", "generate"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "env": ["API_ORIGIN", "NEXT_PUBLIC_*"]
     },
     "dev": {
       "cache": false,
@@ -21,7 +23,8 @@
       "dependsOn": ["^build", "generate"]
     },
     "test": {
-      "dependsOn": ["^build", "generate"]
+      "dependsOn": ["^build", "generate"],
+      "passThroughEnv": ["DATABASE_URL", "DATABASE_URL_TEST"]
     }
   }
 }
