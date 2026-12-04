@@ -56,6 +56,12 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P02 · Error status map:** SDD §12.3 gives codes but not statuses. Mapping (only statuses allowed by §12.2): 400 validation; 401 unauthenticated; 403 forbidden, not-holder, SoD, reserved, confirmation required/invalid; 404 not found; 409 version conflict, idempotency mismatch; 422 qty, mass balance, lot not usable, partner required, spec not approved, disposition sum; 429 rate limit, Copilot quota; 500 `E_INTERNAL` (new, as the prompt asks). Malformed/oversized JSON → `E_VALIDATION` 400.
 - **P02 · `cors`:** installed as a devDependency (the prompt says dev only, unused in prod); not wired yet, since same-origin rewrites make it unnecessary.
 - **P02 · pnpm build scripts:** `esbuild` (tsx's compiler) added to `allowBuilds`; its postinstall only checks its binary, which Device Guard allows.
+- **P03 · Dev DB port:** a native PostgreSQL 18 Windows service (`postgresql-x64-18`, another project) already owns host port 5432. The Docker `db` service maps host **5434** → container 5432; `.env.example` and the local `.env` use `localhost:5434`. The test DB stays on 5433. The PG18 service is untouched.
+- **P03 · Prisma version:** npm `latest` for `prisma` is `8.0.0-rc.40`; the SDD specifies Prisma 7, so all Prisma packages are pinned to **7.10.1**. Prisma 7 removed `--skip-seed`/`--skip-generate` and no longer seeds or generates on `migrate dev`/`reset`.
+- **P03 · Test DB reset (owner decision 2026-12-04):** Prisma 7 refuses `prisma migrate reset` from AI agents without per-run consent. The owner chose "drop + deploy": `test/globalSetup.ts` drops and recreates the `public` schema of the **:5433 test DB only** (`assertTestDatabase` refuses any other port), then runs `prisma migrate deploy`. Same result as reset. Per-file truncation lives in `test/setup.ts` (vitest `setupFiles`); test files run serially (`fileParallelism: false`) because they share one DB.
+- **P03 · Generated client:** the `prisma-client` generator writes to `apps/api/src/generated/prisma` (gitignored, ESLint/Prettier-ignored). A Turborepo `generate` task (`prisma generate`) runs before `build`, `dev`, `lint`, `typecheck` and `test`, so a fresh clone or CI works.
+- **P03 · Shutdown:** `prisma.ts` exports `disconnectPrisma()`; `main.ts` calls it after `server.close()` on SIGTERM/SIGINT (one shutdown path, not a second signal handler).
+- **P03 · pnpm build scripts:** `prisma` and `@prisma/engines` added to `allowBuilds` (engine download). Device Guard allows `schema-engine-windows.exe`.
 
 ## Design drift
 
@@ -85,3 +91,12 @@ Tests: lint ✓ typecheck ✓ unit ✓ (shared 35, api 4) · build ✓ · accept
 Deviations: root `.env` loading, env strictness by NODE_ENV, error status map, cors unwired; see Deviations.
 Design drift: none
 Next: P03
+
+### P03 · Database: Postgres, Prisma 7, driver adapter
+Choice (step 2): **Docker** (Docker Desktop 29.2.1), not Neon: `infra/docker-compose.yml` with `db` (postgres:16-alpine, named volume, host 5434) and `db-test` (tmpfs, 5433), both with `pg_isready` healthchecks.
+Changes: `apps/api/prisma.config.ts` (schema, migrations, seed `tsx prisma/seed/index.ts`, `env('DATABASE_URL')`, loads root `.env`); `prisma/schema.prisma` (`prisma-client` generator + `typedSql` preview, `CodeCounter` → `code_counter`, PK (prefix, year)); migration `20261204145224_init`; `src/db/prisma.ts` (PrismaPg `max: 5`); `src/db/tx.ts` (`withTx`, ReadCommitted default, 3 retries on 40001/40P01/P2034 with 50–200 ms jitter); `/api/ready` → `SELECT 1`, 503 on failure; test harness (`testDb.ts`, `globalSetup.ts`, `setup.ts`).
+Versions (exact): prisma 7.10.1, @prisma/client 7.10.1, @prisma/adapter-pg 7.10.1, pg 8.23.1, @types/pg 8.23.1.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 16, incl. a real SERIALIZABLE conflict retried by `withTx`) · build ✓ · acceptance: compose up healthy, `migrate dev --name init` applied, `/api/ready` → 200 on dev DB (:5434), tests on :5433.
+Deviations: dev DB on 5434; Prisma 7.10.1 pin; drop+deploy instead of `migrate reset` (owner decision); generate task; see Deviations.
+Design drift: none
+Next: P04

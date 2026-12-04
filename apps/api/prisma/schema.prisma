@@ -1,0 +1,22 @@
+// HerbProof data model (SDD §9). Prisma 7: the URL is in prisma.config.ts.
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  // TypedSQL (prisma/sql/*.sql) is still a preview feature in Prisma 7.
+  previewFeatures = ["typedSql"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Row-locked counter behind human codes like LOT-2026-000123 (SDD §9.1).
+model CodeCounter {
+  prefix String
+  year   Int
+  value  Int    @default(0)
+
+  @@id([prefix, year])
+  @@map("code_counter")
+}

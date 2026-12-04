@@ -1,0 +1,42 @@
+# Local Postgres for development (5432) and tests (5433). SDD §7, §20.
+name: herbproof
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: herbproof
+      POSTGRES_PASSWORD: herbproof
+      POSTGRES_DB: herbproof
+    ports:
+      # Host 5434: this machine already runs a native PostgreSQL 18 service on 5432.
+      - '5434:5432'
+    volumes:
+      - herbproof-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U herbproof -d herbproof']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db-test:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: herbproof
+      POSTGRES_PASSWORD: herbproof
+      POSTGRES_DB: herbproof
+    ports:
+      - '5433:5432'
+    # Throwaway storage: tests reset the schema every run.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U herbproof -d herbproof']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  herbproof-db:

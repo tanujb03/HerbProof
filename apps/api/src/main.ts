@@ -2,6 +2,7 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { logger } from './core/logger.js';
+import { disconnectPrisma } from './db/prisma.js';
 
 const app = createApp();
 
@@ -22,8 +23,13 @@ function shutdown(signal: NodeJS.Signals): void {
       logger.error({ err }, 'error while closing the server');
       process.exit(1);
     }
-    // P03: disconnect the database here, after the server has closed.
-    process.exit(0);
+    // Then release the DB pool.
+    disconnectPrisma()
+      .then(() => process.exit(0))
+      .catch((dbErr: unknown) => {
+        logger.error({ err: dbErr }, 'error while disconnecting the database');
+        process.exit(1);
+      });
   });
 
   // Don't hang forever on keep-alive connections.
