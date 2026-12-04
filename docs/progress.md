@@ -51,6 +51,11 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P01 · Root ESLint:** added root `eslint.config.js` (reuses `base`) and root `eslint` devDependency so lint-staged can lint files in packages without their own config (e.g. `packages/eslint-config`). Root `package.json` is `"type": "module"` for it.
 - **P01 · Prettier ignore:** `docs/`, `setup/`, `tools/`, `.claude/` and the CLAUDE.md files are owner-authored or generated, so Prettier never reformats them.
 - **P01 · `quintalToGrams`:** accepts up to 5 decimals (1 quintal = 100,000 g, so 5 decimals is still whole grams). The prompt didn't specify a limit.
+- **P02 · Loading `.env`:** the prompt's `dev` script (`tsx watch src/main.ts`) loads no env file. `env.ts` loads the repo-root `.env` with Node's built-in `process.loadEnvFile` when it exists; real environment variables win (Render sets them, so no file is needed in prod). No new dependency.
+- **P02 · Env strictness:** `BETTER_AUTH_SECRET` and `COPILOT_CONFIRM_SECRET` are required (≥ 32 chars) only when `NODE_ENV=production`; in dev they stay optional until P11/P76 use them. `S3_*` are required only when `STORAGE_DRIVER=s3`; `LLM_FALLBACK_API_KEY` only when `LLM_FALLBACK` is set. `LLM_MODEL` and `DATABASE_URL_TEST` (from `.env.example`) are also in the schema.
+- **P02 · Error status map:** SDD §12.3 gives codes but not statuses. Mapping (only statuses allowed by §12.2): 400 validation; 401 unauthenticated; 403 forbidden, not-holder, SoD, reserved, confirmation required/invalid; 404 not found; 409 version conflict, idempotency mismatch; 422 qty, mass balance, lot not usable, partner required, spec not approved, disposition sum; 429 rate limit, Copilot quota; 500 `E_INTERNAL` (new, as the prompt asks). Malformed/oversized JSON → `E_VALIDATION` 400.
+- **P02 · `cors`:** installed as a devDependency (the prompt says dev only, unused in prod); not wired yet, since same-origin rewrites make it unnecessary.
+- **P02 · pnpm build scripts:** `esbuild` (tsx's compiler) added to `allowBuilds`; its postinstall only checks its binary, which Device Guard allows.
 
 ## Design drift
 
@@ -72,3 +77,11 @@ Tests: lint ✓ typecheck ✓ unit ✓ (shared: 35 tests) · prettier --check �
 Deviations: TS 6.0.3 instead of 7; simple-git-hooks instead of lefthook (Device Guard); root ESLint config; see Deviations.
 Design drift: none
 Next: P02
+
+### P02 · API skeleton (Express 5, ESM)
+Changes: `apps/api` package (ESM): `src/config/env.ts` (zod, frozen `env`, key/problem table + exit 1), `src/core/logger.ts` (pino, redaction), `src/core/errors/{codes,AppError,errorHandler}.ts`, `src/app.ts` (trust proxy → pino-http uuidv7 `X-Request-Id` → helmet → P11 auth placeholder → json 1 MB → 300/min/IP limit → health → 404 → error handler), `src/routes/health.ts`, `src/main.ts` (SIGTERM/SIGINT graceful close, 10 s force), `test/health.test.ts`. Local `.env` created from `.env.example` (gitignored).
+Versions (exact): express 5.3.0, helmet 8.3.0, pino 10.4.0, pino-http 11.0.0, zod 4.6.7, express-rate-limit 8.7.5, uuid 14.0.3, cors 2.8.6 (dev), tsx 4.23.15, @types/express 5.0.6, supertest 7.3.2, @types/supertest 7.2.1.
+Tests: lint ✓ typecheck ✓ unit ✓ (shared 35, api 4) · build ✓ · acceptance: `pnpm --filter @herbproof/api dev` + `curl localhost:4000/api/health` → `{"ok":true,"uptime":…}` with uuidv7 `X-Request-Id`; bad env → table + exit 1.
+Deviations: root `.env` loading, env strictness by NODE_ENV, error status map, cors unwired; see Deviations.
+Design drift: none
+Next: P03

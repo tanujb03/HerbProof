@@ -1,0 +1,8 @@
+{
+  "extends": "@herbproof/tsconfig/node.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": ["src", "test", "*.config.ts"]
+}
