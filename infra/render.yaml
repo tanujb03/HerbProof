@@ -1,0 +1,54 @@
+# Render blueprint for the API (SDD §22). Free plan: spins down after 15 min idle (SDD §7).
+# No keep-alive pinger: Render treats 24/7 pinging of free services as abuse.
+services:
+  - type: web
+    name: herbproof-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: .
+    # --prod=false: Render sets NODE_ENV=production, but the build needs devDependencies (prisma, tsc).
+    # `generate` runs explicitly because a filtered build bypasses Turborepo's generate task.
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile --prod=false &&
+      pnpm --filter @herbproof/api exec prisma migrate deploy &&
+      pnpm --filter @herbproof/api generate &&
+      pnpm --filter @herbproof/api build
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # PORT is provided by Render.
+      - key: DATABASE_URL # Neon pooled URL, sslmode=require
+        sync: false
+      - key: APP_ORIGIN # the Vercel production URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: BETTER_AUTH_URL # the Vercel production URL
+        sync: false
+      - key: COPILOT_CONFIRM_SECRET
+        sync: false
+      - key: LLM_PRIMARY
+        value: gemini
+      - key: LLM_MODEL # free-tier model id verified in ADR-0006
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: LLM_FALLBACK
+        sync: false
+      - key: LLM_FALLBACK_API_KEY
+        sync: false
+      - key: STORAGE_DRIVER
+        value: postgres
+      - key: COPILOT_GLOBAL_DAILY_CAP
+        sync: false
+      - key: SARVAM_API_KEY # optional, off by default
+        sync: false
+      - key: SANDBOX_ENABLED
+        value: 'true'
+      - key: LOG_LEVEL
+        value: info

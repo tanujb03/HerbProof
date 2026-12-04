@@ -1,0 +1,15 @@
+# Copilot eval suite (SDD §15.11). Manual only; the runner arrives in P82.
+name: Evals
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder
+        run: echo "evals added in P82"

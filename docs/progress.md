@@ -70,6 +70,9 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P04 · API `dev` script:** `tsx watch` started but never ran the server under Turborepo on Windows (works when run alone). Replaced with Node 24's built-in watcher using tsx as the loader: `node --watch --watch-preserve-output --import tsx src/main.ts`. Same behaviour.
 - **P04 · ESLint:** `eslint-config-next` from the scaffold replaced by `@herbproof/eslint-config/next` (step 6). The shared config now treats `@/…` and `@herbproof/…` as internal imports for ordering.
 - **P04 · Windows dev servers:** stopping `pnpm dev` from a background task leaves the Next/API child processes listening; they must be ended by PID (checked as ours first).
+- **P05 · Render build command:** two additions to the prompt's command: `pnpm install --frozen-lockfile --prod=false` (Render's `NODE_ENV=production` would otherwise skip devDependencies, and `prisma`/`tsc` are dev deps), and `pnpm --filter @herbproof/api generate` before `build` (a filtered build bypasses Turborepo's `generate` task). Region `singapore` (closest free region to India). Non-secret vars (`NODE_ENV`, `LLM_PRIMARY`, `STORAGE_DRIVER`, `SANDBOX_ENABLED`, `LOG_LEVEL`) have values; every other §21 variable is `sync: false`. `PORT` comes from Render.
+- **P05 · CI database:** the Postgres 16 service is published on **5433**, because the test harness only accepts the :5433 test DB. `DATABASE_URL` points there too (Prisma's config needs it for `generate`/`migrate deploy`).
+- **P05 · Action versions:** `actions/checkout@v7`, `pnpm/action-setup@v6` (pnpm version from `packageManager`), `actions/setup-node@v7` (`node-version-file: .nvmrc`, pnpm cache).
 
 ## Design drift
 
@@ -116,3 +119,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 16) · `pnpm 
 Deviations: `[locale]` segment + `next/root-params`; API dev via `node --watch`; scaffold defaults off; see Deviations.
 Design drift: none (no designed screen yet)
 Next: P05
+
+### P05 · CI and deploy descriptors
+Changes: `.nvmrc` (24); `.github/workflows/ci.yml` (push + PR: checkout → pnpm → Node from `.nvmrc` → frozen install → lint → typecheck → Postgres 16 service → `prisma migrate deploy` → test → build → `pnpm audit --prod --audit-level high`); `.github/workflows/evals.yml` (manual placeholder); `infra/render.yaml` (`herbproof-api`, free, health `/api/health`); `docs/deploy.md` (Vercel settings, Render, Neon, no keep-alive pinger).
+Local checks: `pnpm audit --prod --audit-level high` → no known vulnerabilities; `node apps/api/dist/main.js` (NODE_ENV=production) serves `/api/health` and `/api/ready` → 200.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 16) · build ✓ · CI: see the next entry.
+Deviations: Render build adds `--prod=false` + `generate`; CI Postgres on 5433; see Deviations.
+Design drift: none

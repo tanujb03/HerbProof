@@ -1,0 +1,77 @@
+# CI (SDD §22): lint, typecheck, migrations + tests on Postgres 16, build, audit.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: herbproof
+          POSTGRES_PASSWORD: herbproof
+          POSTGRES_DB: herbproof
+        # Tests only run against :5433 (apps/api/test/testDb.ts refuses anything else).
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U herbproof -d herbproof"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://herbproof:herbproof@localhost:5433/herbproof
+      DATABASE_URL_TEST: postgres://herbproof:herbproof@localhost:5433/herbproof
+      API_ORIGIN: http://localhost:4000
+      TURBO_TELEMETRY_DISABLED: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm (version from package.json "packageManager")
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node (from .nvmrc)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Migrate test database
+        run: pnpm --filter @herbproof/api exec prisma migrate deploy
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
+
+  # The Playwright job is added in P97.
