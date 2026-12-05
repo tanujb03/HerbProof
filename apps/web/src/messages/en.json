@@ -1,5 +1,9 @@
 {
   "app": {
     "name": "HerbProof"
+  },
+  "siteType": {
+    "CULTIVATED": "Cultivated",
+    "WILD": "Wild-collected"
   }
 }

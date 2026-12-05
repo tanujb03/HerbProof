@@ -140,6 +140,36 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "site.create",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN",
+        "COLLECTOR",
+        "PROCESSOR"
+      ],
+      "describe": {
+        "en": "Register a cultivation or wild-collection site",
+        "hi": "खेती या जंगल-संग्रह स्थल दर्ज करें",
+        "mr": "लागवडीचे किंवा जंगल-संकलनाचे ठिकाण नोंदवा"
+      }
+    },
+    {
+      "name": "site.update",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN",
+        "COLLECTOR",
+        "PROCESSOR"
+      ],
+      "describe": {
+        "en": "Update a site's details",
+        "hi": "स्थल का विवरण बदलें",
+        "mr": "ठिकाणाचा तपशील बदला"
+      }
+    },
+    {
       "name": "spec.create",
       "tier": "WRITE",
       "scope": "ORG",
@@ -251,6 +281,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "List partner organisations and pending partner requests",
         "hi": "साझेदार संगठनों और लंबित अनुरोधों की सूची",
         "mr": "भागीदार संस्था आणि प्रलंबित विनंत्यांची यादी"
+      }
+    },
+    {
+      "name": "site.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List your organisation's sites",
+        "hi": "अपने संगठन के स्थलों की सूची",
+        "mr": "तुमच्या संस्थेच्या ठिकाणांची यादी"
       }
     },
     {

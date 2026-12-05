@@ -1,5 +1,9 @@
 {
   "app": {
     "name": "HerbProof"
+  },
+  "siteType": {
+    "CULTIVATED": "लागवड केलेले",
+    "WILD": "जंगलातून गोळा केलेले"
   }
 }

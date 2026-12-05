@@ -4,3 +4,4 @@ import './org/commands.js';
 import './org/queries.js';
 import './catalog/commands.js';
 import './catalog/queries.js';
+import './sites/commands.js';

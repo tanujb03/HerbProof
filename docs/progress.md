@@ -122,6 +122,9 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P20 · Approve:** every state change is a conditional update on the state that was read, so two approvals of the same draft can't both succeed; two different drafts racing hit the partial unique index → `E_CONFLICT_VERSION`. `effective_from` defaults to today. Approve/retire audit both affected versions.
 - **P20 · Materials are global** (SDD §9.2): any org's ORG_ADMIN/QA can add one; `created_by_org` records who. Sandbox orgs share the same global catalog (noted for P48).
 - **P20 · Tests:** the race test forces a real overlap (an open transaction holds one approval while the API approves the other); a plain `Promise.all` race was timing-dependent. Catalog tests use a fresh app per test because the real 60 commands/min/user limiter trips across the file.
+- **P21 · Public site view:** `toPublicSite()` / `PublicSiteDTO` (`.strict()`) in `packages/shared/src/schemas/sites.ts` is the only site shape for public or cross-org output: type, state, and district only when `public_precision = DISTRICT`; a stray `lat`/`lng` key fails parsing. P47 (passport) and lineage summaries must use it.
+- **P21 · Coordinates:** exact decimal strings with ≤ 6 decimals (`numeric(9,6)`), lat ±90 / lng ±180, given in pairs; `site.update` must change both together. State is validated against the 28 states + 8 UTs list.
+- **P21 · Labels:** "Cultivated"/"Wild-collected" (plus Hindi/Marathi) live in `apps/web/src/messages/*.json` under `siteType`, not in the API.
 
 ## Design drift
 
@@ -232,3 +235,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 43, api 147: catalog 
 Deviations: search details, exact decimals, one draft + optimistic concurrency, conditional approve, global materials, test approach; see Deviations.
 Design drift: none
 Next: P21
+
+### P21 · Sites
+Changes: `modules/sites/commands.ts` (`site.create`, `site.update`, `site.list`; roles ORG_ADMIN/COLLECTOR/PROCESSOR; own org only), `packages/shared/src/geo/states.ts` (28 states + 8 UTs), `schemas/sites.ts` (inputs, owner DTO with coordinates, strict public DTO + `toPublicSite`), web `siteType` labels in en/hi/mr; manifest regenerated.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 43, api 156: sites 6 incl. coordinates never in the public view, precision, state list, paired coordinates, other org → not found, lab role → 403; non-member matrix now covers sites) · build ✓
+Deviations: public view contract, coordinate rules, labels in web messages; see Deviations.
+Design drift: none
+Next: P22
