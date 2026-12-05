@@ -9,6 +9,7 @@ import { v7 as uuidv7 } from 'uuid';
 import { auth } from './auth/betterAuth.js';
 import { sessionMiddleware } from './auth/session.js';
 import { env } from './config/env.js';
+import { copilotKitMount } from './copilot/spike/runtime.js';
 import { commandRouter } from './core/command/http.js';
 import { AppError } from './core/errors/AppError.js';
 import { errorHandler } from './core/errors/errorHandler.js';
@@ -59,7 +60,10 @@ export function createApp(): Express {
   // 4. Better Auth reads the raw request stream, so it mounts BEFORE express.json() (SDD §7).
   app.all('/api/auth/*splat', toNodeHandler(auth));
 
-  // 5. JSON bodies, capped at 1 MB (files go through multipart uploads, not JSON).
+  // 5. CopilotKit runtime (P14 spike): needs the raw body stream, so it also precedes express.json().
+  app.all(['/api/copilotkit', '/api/copilotkit/*splat'], copilotKitMount);
+
+  // 5b. JSON bodies, capped at 1 MB (files go through multipart uploads, not JSON).
   app.use(express.json({ limit: '1mb' }));
 
   // 6. Global rate limit: 300 requests/min/IP (SDD §17), answered in the standard error shape.

@@ -22,20 +22,22 @@ services:
       - key: NODE_ENV
         value: production
       # PORT is provided by Render.
-      - key: DATABASE_URL # Neon pooled URL, sslmode=require
+      - key: DATABASE_URL # Neon pooled URL (…-pooler…), sslmode=require
+        sync: false
+      - key: DIRECT_URL # Neon direct URL, used only by `prisma migrate deploy`
         sync: false
       - key: APP_ORIGIN # the Vercel production URL
         sync: false
       - key: BETTER_AUTH_SECRET
-        sync: false
+        generateValue: true
       - key: BETTER_AUTH_URL # the Vercel production URL
         sync: false
       - key: COPILOT_CONFIRM_SECRET
-        sync: false
+        generateValue: true
       - key: LLM_PRIMARY
         value: gemini
-      - key: LLM_MODEL # free-tier model id verified in ADR-0006
-        sync: false
+      - key: LLM_MODEL # free-tier model verified in ADR-0006
+        value: gemini-3.5-flash
       - key: GOOGLE_API_KEY
         sync: false
       - key: LLM_FALLBACK
@@ -52,3 +54,5 @@ services:
         value: 'true'
       - key: LOG_LEVEL
         value: info
+      - key: COPILOTKIT_TELEMETRY_DISABLED
+        value: 'true'

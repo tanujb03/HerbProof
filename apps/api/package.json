@@ -14,7 +14,13 @@
     "manifest": "tsx scripts/emit-manifest.ts"
   },
   "dependencies": {
+    "@ag-ui/client": "1.0.5",
+    "@copilotkit/runtime": "1.91.0",
     "@herbproof/shared": "workspace:*",
+    "@langchain/core": "1.5.2",
+    "@langchain/google-genai": "2.3.8",
+    "@langchain/langgraph": "1.7.7",
+    "@langchain/langgraph-checkpoint-postgres": "1.2.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "better-auth": "1.7.29",
@@ -24,6 +30,7 @@
     "pg": "8.23.1",
     "pino": "10.4.0",
     "pino-http": "11.0.0",
+    "rxjs": "7.8.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

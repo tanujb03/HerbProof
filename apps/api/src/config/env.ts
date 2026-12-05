@@ -32,6 +32,8 @@ const EnvSchema = z
     PORT: withDefault(z.coerce.number().int().min(1).max(65_535), 4000),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     DATABASE_URL_TEST: optional(z.url({ protocol: /^postgres(ql)?$/ })),
+    /** Neon direct (non-pooled) URL for migrations; the app itself uses the pooled DATABASE_URL. */
+    DIRECT_URL: optional(z.url({ protocol: /^postgres(ql)?$/ })),
     APP_ORIGIN: withDefault(z.url(), 'http://localhost:3000'),
     BETTER_AUTH_SECRET: optional(z.string().min(32)),
     BETTER_AUTH_URL: withDefault(z.url(), 'http://localhost:3000'),

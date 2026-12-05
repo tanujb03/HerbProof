@@ -17,6 +17,8 @@ export default defineConfig({
     seed: 'tsx prisma/seed/index.ts',
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    // Migrations need a direct connection (advisory locks don't work through Neon's pooler).
+    // DIRECT_URL is set where a pooler is in front of DATABASE_URL (production); locally both are direct.
+    url: process.env.DIRECT_URL ? process.env.DIRECT_URL : env('DATABASE_URL'),
   },
 });
