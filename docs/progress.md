@@ -106,6 +106,16 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P13 · Audit `orgId` override:** USER-scoped commands that act on an org (`org.create`, `invite.accept`) set the audit row's `org_id` to that org via `AuditEntry.orgId`.
 - **P13 · Registry names:** single-segment names are allowed (the prompt's `me` query).
 - **P13 · Test helper lesson:** `signUpAndIn` signs in through a fresh app per user, because the real 5/min/IP sign-in limiter trips after five users in one file, and it now fails loudly on a non-200 or missing cookie. (A first fix silently didn't apply because an exact-match edit missed a Prettier-reformatted file; edits are now verified.)
+- **P14 · Model:** `gemini-3.5-flash` (free tier, ~4 s per call on 5 Dec); `gemini-2.5-flash` is closed to new users and `gemini-3.8-flash` took ~46 s. `LLM_MODEL` defaults to it.
+- **P14 · Web package:** only `@copilotkit/react-core` is installed (`CopilotKit` + `CopilotSidebar` from `@copilotkit/react-core/v2`); `@copilotkit/react-ui` is the deprecated v1 UI, so it isn't installed.
+- **P14 · Spike page:** `/app` is a temporary spike page with a bare sign-up/sign-in form and hard-coded copy (no auth UI exists yet); the real app shell replaces it (P5x/P6x).
+- **P14 · SSE through the rewrite:** buffered under `next start` (gzip of proxied responses). Fixed with `Cache-Control: no-cache, no-transform` + `X-Accel-Buffering: no` on the stream; verified locally and on Vercel. No CORS fallback (ADR-0007 unchanged).
+- **P14 · CopilotKit telemetry:** on by default; disabled with `COPILOTKIT_TELEMETRY_DISABLED=true` (code default + env). `@scarf/scarf` install-time analytics is denied in `allowBuilds`.
+- **P14 · Security pins (`pnpm-workspace.yaml` overrides):** `undici` 6.29.2, `@fastify/busboy` 3.2.7, `graphql-scalars` 2.0.1, and zod 4.6.7 for `@copilotkit/runtime`/`@copilotkit/shared` fix 7 high advisories. **Owner decision:** ignore only `GHSA-mrhx-c7xc-m3w5` (zod 3 deep inside CopilotKit; zod 4 everywhere breaks `@copilotkit/react-core`), mitigated by a 256 KB body cap on `/api/copilotkit`. Remove when CopilotKit ships on zod 4.
+- **P14 · `DIRECT_URL`:** optional env var; `prisma.config.ts` prefers it so migrations bypass Neon's pooler. Locally unset (both URLs are direct).
+- **P14 · Render build:** `NODE_ENV=development pnpm install --frozen-lockfile` (instead of `--prod=false`), plus `pnpm --filter @herbproof/shared build` before the API build (the API imports `@herbproof/shared`, which the blueprint missed). Service created through the Render connector (not the blueprint), so the blueprint's `generateValue` secrets were generated in the dashboard by the owner. `infra/render.yaml` matches the live settings.
+- **P14 · Secrets handling:** I never read `.env` (protected) or put secrets in tool calls. The owner pasted `DATABASE_URL`, `DIRECT_URL`, `GOOGLE_API_KEY` and generated `BETTER_AUTH_SECRET`/`COPILOT_CONFIRM_SECRET` in the Render dashboard.
+- **P14 · Gemini rate limits:** Google's docs no longer publish per-model free-tier RPM/RPD; they're only on the signed-in AI Studio page. Owner to read them and set `COPILOT_GLOBAL_DAILY_CAP` (ADR-0006).
 
 ## Design drift
 
@@ -197,3 +207,13 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 123: org 22 i
 Deviations: kind→role map, new error codes, last-admin guard, invite/partner details, sandbox rule, shared schemas, audit org override, single-segment names; see Deviations.
 Design drift: none
 Next: P14 (Copilot spike + first deploy; decision day)
+
+### P14 · Copilot spike + first deploy (decision day)
+Decision: **Option A, LangGraph JS in-process behind our own AG-UI adapter** (ADR-0004); Option B (BuiltInAgent) is the documented fallback with triggers.
+Changes: `apps/api/src/copilot/spike/` (runtime bridge before `express.json()`, session-checked, 256 KB cap; `me_summary` READ tool via the registry's `me`; Option B `BuiltInAgent`; Option A 3-node StateGraph with `interrupt()` + `PostgresSaver` schema `langgraph`); `apps/web/src/app/[locale]/app/` temporary spike page; `DIRECT_URL`; security overrides; ADR-0004 and ADR-0006 filled in; `docs/deploy.md` with live settings.
+Deploy: Neon `herbproof` (`main`, `dev`), Render `herbproof-api` (https://herbproof-api.onrender.com, health `/api/health`), Vercel `herbproof` (https://herbproof.vercel.app).
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 123) · build ✓ · audit: no unignored high/critical · CI ✓ (commit 9fdefa6).
+Acceptance: on https://herbproof.vercel.app a signed-in user's Copilot request streams progressively (RUN_STARTED 0.9 s → tool 2.4 s → text 4.4–5.3 s) and answers from `me_summary`; cookies `HttpOnly; Secure; SameSite`; `/api/copilotkit` without a session → 401. Locally the same in a browser (`CopilotSidebar`), plus Option A interrupt → resume across two requests. One test user `p14-deploy-check-…@test.local` exists in production.
+Deviations: model, web package, spike page, SSE fix, telemetry off, security pins + one ignored advisory, DIRECT_URL, Render build, secrets via dashboard, Gemini limits pending; see Deviations.
+Design drift: none (spike page is not a designed screen)
+Next: chapter 03 (P20). Chapter 01–02 report: `docs/reports/chapters-01-02.md`.
