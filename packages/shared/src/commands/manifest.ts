@@ -456,6 +456,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "hi": "अपने संगठन के विनिर्देशों की सूची",
         "mr": "तुमच्या संस्थेच्या विनिर्देशांची यादी"
       }
+    },
+    {
+      "name": "storage.usage",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "How much file storage your organisation uses, and what's left",
+        "hi": "आपका संगठन कितना फ़ाइल संग्रहण इस्तेमाल करता है, और कितना बचा है",
+        "mr": "तुमची संस्था किती फाइल साठवण वापरते आणि किती उरली आहे"
+      }
     }
   ]
 };

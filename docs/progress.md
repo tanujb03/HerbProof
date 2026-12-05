@@ -138,6 +138,7 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P23 · Access:** attaching needs access to the linked record (lot via `canSeeLot`, own drafts, own site/review, transfer/test-order parties); download is allowed for the uploading org or an org that can access the linked record, else **403** (the prompt's case). Download headers: `attachment` (ASCII fallback + RFC 5987 UTF-8 name), `nosniff`, `private, no-store`; `?org=` works for plain links.
 - **P23 · Supersede:** a new row with `supersedes_id`, same link, old file kept; a file already replaced can't be replaced again (`E_CONFLICT_VERSION`).
 - **P23 · S3:** `s3Storage` is a stub that fails loudly (`STORAGE_DRIVER=s3` not implemented), per D4.
+- **Storage budget (owner request, 5 Dec):** `storage_counter` (scopes `GLOBAL`, `SANDBOX`, `ORG:<uuid>`; CHECK ≥ 0; seeded from existing files by the migration). The upload transaction reserves space with a row-locked upsert, GLOBAL first then the org's pool, before writing the blob; over a limit → `E_STORAGE_FULL` (global 400 MB) or `E_ORG_QUOTA` (50 MB per org, or the shared 100 MB sandbox pool), both HTTP 422, and the whole transaction (increments included) rolls back. `releaseStorage` exists for the sandbox reset (P48) and future deletions; nothing deletes evidence yet (supersede keeps the old file, so replaced files still count). Messages: API English with the limit; web `errors.E_STORAGE_FULL` / `errors.E_ORG_QUOTA` in en/hi/mr. Query `storage.usage` (any member) for the settings screen.
 
 ## Design drift
 
@@ -269,3 +270,7 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 43, api 192: evidence
 Deviations: route exception, bytes digest, schema + CHECKs, limits, access rules, supersede, S3 stub; see Deviations.
 Design drift: none
 Next: chapter 03 report, then P30 (chapter 04)
+
+### Owner change · storage budget
+Changes: migration `storage_budget`, `core/storage/budget.ts` (reserve/release/usage), upload path reserves before writing, `storage.usage` query, env `EVIDENCE_TOTAL_BUDGET_MB=400` / `EVIDENCE_ORG_QUOTA_MB=50` / `EVIDENCE_SANDBOX_POOL_MB=100` (env schema, `.env.example`, `render.yaml`), error codes `E_STORAGE_FULL` / `E_ORG_QUOTA` (API + shared + web messages en/hi/mr), ADR-0006, SDD §9.2/§17.
+Tests: storage-budget 6 (usage, org quota with full rollback, org-quota race → exactly one succeeds, shared sandbox pool, global-budget race across two orgs, release never below zero) + evidence 11 still green.

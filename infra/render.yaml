@@ -48,6 +48,12 @@ services:
         sync: false
       - key: STORAGE_DRIVER
         value: postgres
+      - key: EVIDENCE_TOTAL_BUDGET_MB # Neon free is 1 GB (ADR-0006)
+        value: '400'
+      - key: EVIDENCE_ORG_QUOTA_MB
+        value: '50'
+      - key: EVIDENCE_SANDBOX_POOL_MB
+        value: '100'
       - key: COPILOT_GLOBAL_DAILY_CAP # 80% of RPD 500 (ADR-0006)
         value: '400'
       - key: SARVAM_API_KEY # optional, off by default

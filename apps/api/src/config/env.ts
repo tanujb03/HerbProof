@@ -45,6 +45,10 @@ const EnvSchema = z
     LLM_FALLBACK: optional(z.string()),
     LLM_FALLBACK_API_KEY: optional(z.string()),
     STORAGE_DRIVER: withDefault(z.enum(['postgres', 's3']), 'postgres'),
+    // Evidence storage budget (Neon free = 1 GB total; ADR-0006). Whole MB.
+    EVIDENCE_TOTAL_BUDGET_MB: withDefault(z.coerce.number().int().positive(), 400),
+    EVIDENCE_ORG_QUOTA_MB: withDefault(z.coerce.number().int().positive(), 50),
+    EVIDENCE_SANDBOX_POOL_MB: withDefault(z.coerce.number().int().positive(), 100),
     S3_ENDPOINT: optional(z.url()),
     S3_KEY: optional(z.string()),
     S3_SECRET: optional(z.string()),

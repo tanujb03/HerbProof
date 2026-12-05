@@ -608,7 +608,9 @@ Indexes: `(holder_org_id, status)`, `(material_id)`.
 
 **evidence**: `id, org_id, linked_type (LOT|TRANSFER|SAMPLE|TEST_ORDER|RESULT_SET|QA_REVIEW|SITE), linked_id, storage_key, file_name, mime, size_bytes, sha256, uploaded_by, created_at, supersedes_id null`.
 
-**evidence_blob** (default storage adapter): `storage_key text pk, bytes bytea, created_at`. It is kept in a separate table so `evidence` list queries never load file bytes.
+**evidence_blob** (default storage adapter): `storage_key text pk, bytes bytea, mime, created_at`. It is kept in a separate table so `evidence` list queries never load file bytes. CHECKs: `mime` ∈ pdf/png/jpeg/webp on both tables; `evidence.size_bytes` in 1..5 MB.
+
+**storage_counter** (storage budget, v1.4.1): `scope text pk, bytes bigint ≥ 0`. Scopes: `GLOBAL` (all evidence bytes), `SANDBOX` (one pool shared by every sandbox org), `ORG:<uuid>` (each real org). Neon's free tier is 1 GB and blocks **all** writes when full, so evidence is capped well below it: global **400 MB** (`EVIDENCE_TOTAL_BUDGET_MB`), per org **50 MB** (`EVIDENCE_ORG_QUOTA_MB`), sandbox pool **100 MB** (`EVIDENCE_SANDBOX_POOL_MB`). The upload transaction increments `GLOBAL` then the org's pool with a row-locked upsert (fixed order, no deadlocks) and refuses with `E_STORAGE_FULL` / `E_ORG_QUOTA` if a total passes its limit; the refusal rolls the increments back, so concurrent uploads can't overshoot. Query `storage.usage` reports pool, org and global usage.
 
 **notification**: `id, org_id, user_id null, role_target role null, type, entity_type, entity_id, payload jsonb, created_at, read_at null` (per-user read state in `notification_read(notification_id, user_id, read_at)` for org-wide ones).
 
@@ -1081,7 +1083,7 @@ Motion is a system, not decoration: the catalogue MI-01…MI-32 (design-system.m
 | CSRF | Same-origin requests only; mutating requests must carry `Origin` equal to `APP_ORIGIN` (checked by middleware) |
 | Authz | Server-side only; role + record policies; tenant-isolation test matrix |
 | Input | zod everywhere; Prisma parameterised; raw SQL uses tagged templates only |
-| Files | Upload through the API (multipart, streamed, max 5 MB); allowed MIME: pdf/png/jpeg, sniffed server-side from magic bytes; sha256 stored; download through an authz-checked API route with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff` |
+| Files | Upload through the API (multipart, streamed, max 5 MB); allowed MIME: pdf/png/jpeg/webp, sniffed server-side from magic bytes; sha256 stored; download through an authz-checked API route with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`. **Storage budget** (v1.4.1): global 400 MB, 50 MB per org, one 100 MB sandbox pool, enforced race-safely in the upload transaction (`storage_counter`, §9.2) so Neon's 1 GB can never fill and block all writes |
 | Headers | helmet: CSP (self + required CDNs), HSTS, frame-ancestors none |
 | Rate limits | Global 300 req/min/IP; commands 60/min/user; Copilot per §15.10 |
 | Prompt injection | Record text is fenced as data in prompts; no tool can change permissions; confirmation tokens; RESERVED never executable via Copilot; evidence file contents are never sent to the LLM in v1 |

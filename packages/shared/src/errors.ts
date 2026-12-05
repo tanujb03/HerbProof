@@ -26,6 +26,8 @@ export const ERROR_CODES = [
   'E_INVITE_EXPIRED',
   'E_INVITE_USED',
   'E_INVITE_EMAIL_MISMATCH',
+  'E_STORAGE_FULL',
+  'E_ORG_QUOTA',
   'E_INTERNAL',
 ] as const;
 

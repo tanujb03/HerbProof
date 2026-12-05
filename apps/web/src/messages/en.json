@@ -5,5 +5,9 @@
   "siteType": {
     "CULTIVATED": "Cultivated",
     "WILD": "Wild-collected"
+  },
+  "errors": {
+    "E_STORAGE_FULL": "File storage is full for now. Existing files are safe; new uploads are paused.",
+    "E_ORG_QUOTA": "Your organisation has used its {limitMb} MB of file storage. Replace or remove old files to upload more."
   }
 }

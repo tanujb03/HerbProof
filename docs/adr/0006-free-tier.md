@@ -30,7 +30,8 @@ Web on **Vercel Hobby**, API on **Render free** (Singapore), Postgres on **Neon 
 - **1 GB storage per project** (20 GB across all free projects); **5 GB egress per project per month**.
 - 6-hour history (instant restore), 1 manual snapshot, 1-day monitoring.
 - Over-limit: exceeding CU-hours or egress suspends compute until the next period; storage over cap blocks writes.
-- Implications: evidence blobs stay capped (5 MB/file, ~50 sandbox files); LangGraph checkpoints share the 1 GB; Prisma pool `max: 5` (SDD §18).
+- Implications: LangGraph checkpoints share the 1 GB; Prisma pool `max: 5` (SDD §18).
+- **Storage budget (5 Dec 2026, owner):** because a full Neon project blocks *all* writes, evidence files are capped far below 1 GB: **400 MB total** (`EVIDENCE_TOTAL_BUDGET_MB`), **50 MB per org** (`EVIDENCE_ORG_QUOTA_MB`), **one 100 MB pool for all sandbox orgs** (`EVIDENCE_SANDBOX_POOL_MB`), plus 5 MB per file and 50 files per sandbox org. Enforced inside the upload transaction with row-locked counters (`storage_counter`), so concurrent uploads can't overshoot (tested with races); refusals are `E_STORAGE_FULL` / `E_ORG_QUOTA` with localised messages. That leaves ~600 MB for relational data, checkpoints and indexes. Usage is visible through `storage.usage`.
 
 ### Gemini API free tier ([rate limits](https://aistudio.google.com/docs/rate-limits), [pricing](https://aistudio.google.com/docs/pricing))
 - Limits are **per project, not per API key**; RPD resets at **midnight Pacific**. Per-model free-tier numbers are no longer on the docs pages, only on the signed-in AI Studio rate-limit page.

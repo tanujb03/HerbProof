@@ -8,3 +8,4 @@ import './sites/commands.js';
 import './lots/commands.js';
 import './lots/queries.js';
 import './evidence/commands.js';
+import './evidence/queries.js';

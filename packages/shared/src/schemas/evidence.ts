@@ -32,3 +32,16 @@ export const EvidenceDTO = z.object({
   supersedesId: z.uuid().nullable(),
 });
 export type EvidenceDTO = z.infer<typeof EvidenceDTO>;
+
+/** Storage usage for the settings screen (bytes are well below 2^53). */
+export const StorageUsageDTO = z.object({
+  /** Which quota applies: the org's own, or the pool all sandbox orgs share. */
+  pool: z.enum(['ORG', 'SANDBOX']),
+  poolUsedBytes: z.number().int(),
+  poolLimitBytes: z.number().int(),
+  /** This org's own files (equals poolUsedBytes unless the pool is shared). */
+  orgFilesBytes: z.number().int(),
+  globalUsedBytes: z.number().int(),
+  globalLimitBytes: z.number().int(),
+});
+export type StorageUsageDTO = z.infer<typeof StorageUsageDTO>;

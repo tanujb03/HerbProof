@@ -14,6 +14,7 @@ import {
 
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
+import { reserveStorage } from '../../core/storage/budget.js';
 import { storageFor } from '../../core/storage/index.js';
 
 import { assertAcceptableFile, assertCanLink, cleanFileName, toEvidenceDTO } from './service.js';
@@ -45,6 +46,8 @@ async function store(
 ) {
   const mime = assertAcceptableFile(file.bytes);
   await assertSandboxRoom(tx, ctx);
+  // Budget first (row-locked counters), so a refused upload never writes a blob.
+  await reserveStorage(tx, ctx, file.bytes.byteLength);
   const storageKey = `evidence/${uuidv7()}`;
   // Same transaction: the blob, the row and the audit event commit or roll back together.
   await storageFor(tx).put(storageKey, file.bytes, mime);

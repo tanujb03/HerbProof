@@ -918,6 +918,16 @@ model Evidence {
   @@map("evidence")
 }
 
+/// Storage budget counters (Neon free = 1 GB and blocks ALL writes when full).
+/// Scopes: GLOBAL (every evidence byte), SANDBOX (one pool for all sandbox orgs), ORG:<uuid>.
+/// Incremented inside the upload transaction under a row lock, so concurrent uploads can't overshoot.
+model StorageCounter {
+  scope String @id
+  bytes BigInt @default(0)
+
+  @@map("storage_counter")
+}
+
 /// Default storage adapter; separate so evidence list queries never load bytes.
 model EvidenceBlob {
   storageKey String   @id @map("storage_key")
