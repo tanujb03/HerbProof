@@ -5,7 +5,7 @@
 ## 1. Summary
 - **Done:** chapter 01 Setup (P00–P05) and chapter 02 Core platform (P10–P14). 18 commits on `main`, all authored `Tanuj <bhidetanuj@gmail.com>` with no AI attribution trailers.
 - **Status:** lint, typecheck, build green; tests **158 passing** (shared 35, api 123) against real Postgres; GitHub Actions CI green on every code commit since P11 (one red run on P10, fixed in P11; see §6).
-- **Deployed (free tiers):** web https://herbproof.vercel.app · API https://herbproof-api.onrender.com · DB Neon `herbproof` (Singapore). A signed-in user can chat with the Copilot spike there and gets a streamed, registry-backed answer.
+- **Deployed (free tiers), all in Singapore:** web https://herbproof.vercel.app (functions `sin1`) · API https://herbproof-api.onrender.com · DB Neon `herbproof`. A signed-in user can chat with the Copilot spike there and gets a streamed, registry-backed answer.
 - **Key decision:** Copilot wiring **Option A** (LangGraph JS in-process with `interrupt()` + Postgres checkpoints, behind our own AG-UI adapter), with Option B as a documented fallback (ADR-0004).
 - **Owner decisions taken (all recorded):** test DB rebuilt by "drop + deploy" instead of `prisma migrate reset`; one zod advisory ignored with a mitigation; Node 24 per-project via launcher (system Node 22 kept); same GitHub repo for everything.
 - **Owner to-dos:** read Gemini free-tier limits in AI Studio and set `COPILOT_GLOBAL_DAILY_CAP` (§8).
@@ -107,8 +107,7 @@
 | 3 | Copilot spike code in `apps/api/src/copilot/spike/` | Agent | Becomes the real agent in P74–P76 |
 | 4 | Production DB holds one test user `p14-deploy-check-…@test.local` (+ org "P14 Deploy Check Org") | Agent/owner | Remove with the sandbox reset tooling (P48) or keep as smoke-test account |
 | 5 | Revoke TRUNCATE/DDL from the production DB role | Agent | P95 |
-| 6 | Vercel serves functions from `iad1` (US) while API/DB are in Singapore; rewrites are edge-proxied, so impact is small, but setting the function region near India is worth checking | Agent | P95/P97 perf pass |
-| 7 | Remove the ignored zod advisory when CopilotKit ships on zod 4 | Agent | Each CopilotKit upgrade |
+| 6 | Remove the ignored zod advisory when CopilotKit ships on zod 4 | Agent | Each CopilotKit upgrade |
 
 ## 9. How to verify (quick checklist)
 - `git log --format='%an <%ae>'`: only the owner; no `Co-Authored-By`.

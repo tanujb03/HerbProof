@@ -13,6 +13,8 @@ Web on **Vercel Hobby**, API on **Render free** (Singapore), Postgres on **Neon 
 - API: Render `herbproof-api` → https://herbproof-api.onrender.com
 - DB: Neon project `herbproof` (`icy-waterfall-24792829`, Postgres 18), branches `main` (production) and `dev`. The app uses the pooled URL; migrations use the direct URL (`DIRECT_URL`).
 
+**Region: all hosting in Singapore.** Vercel functions run in `sin1` (`apps/web/vercel.json`), Render in `singapore` (`infra/render.yaml`), Neon in `aws-ap-southeast-1` (Singapore), so a request from India stays in one region end to end. The Gemini API region is not selectable on the free tier.
+
 ## Verified limits (read 5 Dec 2026)
 ### Render free web service ([docs](https://render.com/docs/free))
 - Spins down after **15 minutes** without inbound traffic; spin-up takes **about one minute**.
