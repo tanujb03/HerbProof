@@ -45,6 +45,7 @@ interface Fixtures {
   approvedVersionId: string;
   sampleId: string;
   testOrderId: string;
+  resultSetId: string;
 }
 
 let fx: Fixtures;
@@ -159,7 +160,12 @@ async function snapshotA(): Promise<string> {
       prisma.testOrder.findMany({
         where: { requestingOrgId: org },
         orderBy: { id: 'asc' },
-        select: { id: true, status: true, sample: { select: { status: true } } },
+        select: {
+          id: true,
+          status: true,
+          sample: { select: { status: true } },
+          resultSets: { select: { status: true, rowVersion: true } },
+        },
       }),
     ]);
   const org_ = await prisma.organization.findUniqueOrThrow({
@@ -332,6 +338,23 @@ const MATRIX: Record<string, Entry> = {
     side: 'LAB',
   })),
   'testOrder.get': deny((f) => ({ testOrderId: f.testOrderId })),
+  // Results (P41)
+  'resultSet.saveDraft': deny((f) => ({ testOrderId: f.testOrderId, results: [] })),
+  'resultSet.submit': deny((f) => ({
+    resultSetId: f.resultSetId,
+    expectedRowVersion: 1,
+    coaEvidenceId: f.evidenceId,
+  })),
+  'resultSet.return': deny((f) => ({
+    resultSetId: f.resultSetId,
+    reason: 'returned by a stranger',
+  })),
+  'resultSet.sign': deny((f) => ({ resultSetId: f.resultSetId, expectedRowVersion: 1 })),
+  'resultSet.startAmendment': deny((f) => ({
+    testOrderId: f.testOrderId,
+    reason: 'amended by a stranger',
+  })),
+  'resultSet.get': deny((f) => ({ testOrderId: f.testOrderId })),
 };
 
 const registry = [
@@ -482,12 +505,24 @@ beforeAll(async () => {
     )
   ).data as { id: string; code: string };
 
+  const resultSet = await prisma.resultSet.create({
+    data: {
+      id: uuidv7(),
+      testOrderId: order.id,
+      version: 1,
+      status: 'SUBMITTED',
+      enteredBy: lab.userId,
+      submittedBy: lab.userId,
+    },
+  });
+
   const token = invite.token ?? invite.url?.split('/').pop() ?? '';
   Object.assign(fx, {
     lab,
     approvedVersionId: approved.id,
     sampleId: sample.id,
     testOrderId: order.id,
+    resultSetId: resultSet.id,
     specId: spec.id,
     draftVersionId: draft.id,
     draftLotId: lotDraft.id,
@@ -530,6 +565,7 @@ beforeAll(async () => {
     sample.operationId,
     order.id,
     order.code,
+    resultSet.id,
   ].filter((s) => s.length > 0);
 });
 

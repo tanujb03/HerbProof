@@ -279,6 +279,71 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "resultSet.return",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "LAB_SIGNATORY"
+      ],
+      "describe": {
+        "en": "Return submitted results to the analyst for correction, with a reason",
+        "hi": "जमा किए गए परिणाम सुधार के लिए कारण सहित विश्लेषक को लौटाएँ",
+        "mr": "सादर केलेले निकाल दुरुस्तीसाठी कारणासह विश्लेषकाकडे परत करा"
+      }
+    },
+    {
+      "name": "resultSet.saveDraft",
+      "tier": "DRAFT",
+      "scope": "ORG",
+      "roles": [
+        "LAB_TECH"
+      ],
+      "describe": {
+        "en": "Save draft lab results for a test order (creates or edits the open version)",
+        "hi": "टेस्ट ऑर्डर के लिए लैब परिणाम का मसौदा सहेजें",
+        "mr": "चाचणी ऑर्डरसाठी प्रयोगशाळा निकालांचा मसुदा जतन करा"
+      }
+    },
+    {
+      "name": "resultSet.sign",
+      "tier": "RESERVED",
+      "scope": "ORG",
+      "roles": [
+        "LAB_SIGNATORY"
+      ],
+      "describe": {
+        "en": "Sign submitted results (a person other than the submitter; never the Copilot)",
+        "hi": "जमा किए गए परिणाम पर हस्ताक्षर करें (जमा करने वाले से अलग व्यक्ति)",
+        "mr": "सादर केलेल्या निकालांवर स्वाक्षरी करा (सादर करणाऱ्यापेक्षा वेगळी व्यक्ती)"
+      }
+    },
+    {
+      "name": "resultSet.startAmendment",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "LAB_SIGNATORY"
+      ],
+      "describe": {
+        "en": "Start an amendment of signed results: a new draft version copied from the signed one",
+        "hi": "हस्ताक्षरित परिणामों में संशोधन शुरू करें: नया मसौदा संस्करण",
+        "mr": "स्वाक्षरी झालेल्या निकालांची दुरुस्ती सुरू करा: नवी मसुदा आवृत्ती"
+      }
+    },
+    {
+      "name": "resultSet.submit",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "LAB_TECH"
+      ],
+      "describe": {
+        "en": "Submit draft results with the certificate of analysis for the signatory",
+        "hi": "विश्लेषण प्रमाणपत्र के साथ परिणाम हस्ताक्षरकर्ता को भेजें",
+        "mr": "विश्लेषण प्रमाणपत्रासह निकाल स्वाक्षरीकर्त्याकडे पाठवा"
+      }
+    },
+    {
       "name": "sample.create",
       "tier": "WRITE",
       "scope": "ORG",
@@ -582,6 +647,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "List partner organisations and pending partner requests",
         "hi": "साझेदार संगठनों और लंबित अनुरोधों की सूची",
         "mr": "भागीदार संस्था आणि प्रलंबित विनंत्यांची यादी"
+      }
+    },
+    {
+      "name": "resultSet.get",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show the results of a test order (the requester sees signed versions only)",
+        "hi": "टेस्ट ऑर्डर के परिणाम दिखाएँ (अनुरोधकर्ता केवल हस्ताक्षरित संस्करण देखता है)",
+        "mr": "चाचणी ऑर्डरचे निकाल दाखवा (विनंतीकर्त्याला फक्त स्वाक्षरी झालेल्या आवृत्त्या)"
       }
     },
     {

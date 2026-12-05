@@ -1,7 +1,8 @@
 // Lab: samples, test orders (SDD §9.2 sample, test_order; §10 TestOrder; §4.4 lab visibility).
 import { z } from 'zod';
 
-import { Form, PlantPart, SampleStatus, TestOrderStatus } from '../enums.js';
+import { DECIMAL_RE, normalizeDecimal } from '../decimal.js';
+import { Form, PlantPart, ResultSetStatus, SampleStatus, TestOrderStatus } from '../enums.js';
 
 import { DEMO_LABEL, SpecParameterDTO } from './catalog.js';
 import { QtyKg } from './lots.js';
@@ -125,3 +126,120 @@ export const TestOrderGetInput = z
   .refine((v) => (v.testOrderId === undefined) !== (v.code === undefined), {
     error: 'Give a testOrderId or a code.',
   });
+
+// ── Result sets (P41; SDD §9.2 result_set/result, §10 ResultSet, §13.4) ──
+const Decimal = z
+  .string()
+  .trim()
+  .refine((v) => DECIMAL_RE.test(v), { error: 'Use a plain decimal like 10 or 0.5.' })
+  .transform(normalizeDecimal);
+
+export const ResultInput = z
+  .object({
+    parameterId: z.uuid(),
+    valueNum: Decimal.optional(),
+    valueText: z.string().trim().min(1).max(200).optional(),
+    unit: z.string().trim().min(1).max(40),
+    method: z.string().trim().min(1).max(120),
+    lod: Decimal.optional(),
+    loq: Decimal.optional(),
+    notTested: z.boolean().default(false),
+    remark: z.string().trim().max(500).optional(),
+  })
+  .superRefine((r, ctx) => {
+    if (r.notTested) {
+      if (r.valueNum !== undefined || r.valueText !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['notTested'],
+          message: 'A parameter not tested has no value.',
+        });
+      }
+      if (!r.remark)
+        ctx.addIssue({ code: 'custom', path: ['remark'], message: 'Say why it was not tested.' });
+    } else if (r.valueNum === undefined && r.valueText === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['valueNum'],
+        message: 'Enter a value or mark it not tested.',
+      });
+    }
+  });
+
+export const ResultSetSaveDraftInput = z
+  .object({
+    testOrderId: z.uuid(),
+    /** The row_version the editor loaded; required once the set exists (SDD §9.1). */
+    expectedRowVersion: z.number().int().positive().optional(),
+    /** Replaces the whole list of results of the open version. */
+    results: z.array(ResultInput).max(60),
+  })
+  .superRefine((v, ctx) => {
+    const seen = new Set<string>();
+    v.results.forEach((r, i) => {
+      if (seen.has(r.parameterId)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['results', i, 'parameterId'],
+          message: 'Each parameter once.',
+        });
+      }
+      seen.add(r.parameterId);
+    });
+  });
+export const ResultSetSubmitInput = z.object({
+  resultSetId: z.uuid(),
+  expectedRowVersion: z.number().int().positive(),
+  coaEvidenceId: z.uuid(),
+});
+export const ResultSetReturnInput = z.object({ resultSetId: z.uuid(), reason: reason(10) });
+export const ResultSetSignInput = z.object({
+  resultSetId: z.uuid(),
+  expectedRowVersion: z.number().int().positive(),
+});
+export const ResultSetStartAmendmentInput = z.object({ testOrderId: z.uuid(), reason: reason(10) });
+export const ResultSetGetInput = z.object({
+  testOrderId: z.uuid(),
+  /** Omit for the newest version the viewer may see. */
+  version: z.coerce.number().int().positive().optional(),
+});
+
+export const ResultDTO = z.object({
+  parameterId: z.uuid(),
+  code: z.string(),
+  name: z.string(),
+  valueNum: z.string().nullable(),
+  valueText: z.string().nullable(),
+  unit: z.string(),
+  method: z.string(),
+  lod: z.string().nullable(),
+  loq: z.string().nullable(),
+  notTested: z.boolean(),
+  remark: z.string().nullable(),
+});
+
+export const ResultSetDTO = z.object({
+  id: z.uuid(),
+  testOrderId: z.uuid(),
+  testOrderCode: z.string(),
+  version: z.number().int(),
+  status: z.enum(ResultSetStatus),
+  submittedAt: z.string().nullable(),
+  signedAt: z.string().nullable(),
+  /** The signatory's name, as on a certificate of analysis. */
+  signedByName: z.string().nullable(),
+  amendsResultSetId: z.uuid().nullable(),
+  amendmentReason: z.string().nullable(),
+  coaEvidenceId: z.uuid().nullable(),
+  rowVersion: z.number().int(),
+  /** Lab-internal (null for the requesting org): who entered/submitted, why it was returned. */
+  lab: z
+    .object({
+      enteredBy: z.uuid(),
+      submittedBy: z.uuid().nullable(),
+      returnReason: z.string().nullable(),
+    })
+    .nullable(),
+  results: z.array(ResultDTO),
+});
+export type ResultSetDTO = z.infer<typeof ResultSetDTO>;

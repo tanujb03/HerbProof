@@ -162,6 +162,11 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P40 · Sample status:** `sample.send` (CREATED → SENT) needs one of the sample's own REQUESTED/ACCEPTED orders; accept → sample RECEIVED; reject (reason ≥ 10) → sample REJECTED (the lab refused the physical sample). Decisions change the order only `WHERE status = 'REQUESTED'`: a second decision is `E_CONFLICT_VERSION`.
 - **P40 · Lab visibility (SDD §4.4):** the order DTO gives the lab the sample, a strict `SampledLotDTO` (id, code, material, plant part, form) and `PinnedSpecDTO` (no approver or org internals); `lot.get` stays not-found for the lab. Requester → `E_FORBIDDEN` on lab actions, a stranger → `E_NOT_FOUND`. Tabs: new, in_progress, returned (latest result set RETURNED), submitted, signed, closed. Notifications: requested/retest → lab; accepted/rejected → requester.
 - **P40 · Test helpers:** `test/helpers/world.ts` (orgs, partner links, approved spec versions, lots, `ctxOf`, `codeOf`) for command-level lab/QA tests; the isolation matrix gained a LAB partner, an approved spec, a sample and a test order (53 entries).
+- **P41 · Who does what:** LAB_TECH saves drafts and submits; LAB_SIGNATORY returns, signs (RESERVED) and starts amendments; only the order's lab org (requester → `E_FORBIDDEN`, stranger → `E_NOT_FOUND`). Every transition is a conditional update on status (and `row_version` where the editor carries one): stale saves, double signs and racing signatories → `E_CONFLICT_VERSION`.
+- **P41 · Drafts:** `saveDraft` replaces the whole result list of the open version (like spec drafts); `expectedRowVersion` is required once the set exists; results must be for parameters of the **pinned** version; `not_tested` needs a remark and no value, otherwise a numeric or text value is required. Values/LOD/LOQ are exact decimal strings (no floats). The first save moves the order ACCEPTED → IN_PROGRESS; saving a RETURNED set makes it DRAFT again (same version).
+- **P41 · Submit:** needs ≥ 1 result and a CoA evidence id uploaded **by the lab** to this test order (or this result set); completeness of REQUIRED parameters is left to the evaluator (P42: INCOMPLETE). Lab signatories get a role-targeted notification.
+- **P41 · Sign (SDD §13.4):** R4 compares with the stored `submitted_by`, so it holds even for a user with both roles. An amendment's signature flips the previous version to SUPERSEDED (the only change the R3 trigger allows) in the same transaction; the order stays SIGNED throughout an amendment (SDD §10), so submit/return of an amendment don't touch the order. The requester is notified (`RESULT_SET_SIGNED` / `RESULT_SET_AMENDED`).
+- **P41 · Visibility:** new query `resultSet.get(testOrderId, version?)`: the lab sees every version incl. drafts; the requesting org sees only SIGNED/SUPERSEDED versions (default: the current SIGNED one) and no lab internals (`lab: null`: entered/submitted by, return reason). The signatory's name is shown, as on a CoA.
 
 ## Design drift
 
@@ -342,3 +347,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 375: lab-orde
 Deviations: see Deviations (P40).
 Design drift: none
 Next: P41
+
+### P41 · Result sets, segregation of duties, amendments
+Changes: shared result-set schemas (`ResultInput`, `ResultSetDTO`, …); `modules/lab/resultSets.ts` (`resultSet.saveDraft`, `.submit`, `.return`, `.sign` RESERVED, `.startAmendment`) and query `resultSet.get`; matrix entries; manifest regenerated.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 404: lab-results 11 — v1 + order IN_PROGRESS, replace + stale editor, foreign parameter, requester can't enter, not-tested rules, CoA rule + submit + order SUBMITTED, return flow, **R4** with a dual-role user, **R11** Copilot sign → `E_RESERVED_HUMAN_ONLY`, tech/other-org can't sign, **R3** DB trigger refuses update/delete of a signed set and its results, racing signatories, amendment keeps v1 SIGNED until v2 is signed then SUPERSEDED with the order SIGNED throughout, requester never sees drafts; matrix 103 over 59 entries) · build ✓
+Deviations: see Deviations (P41).
+Design drift: none
+Next: P42

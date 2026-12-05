@@ -1,5 +1,7 @@
 // Lab queries (SDD §12.4): sample.list, testOrder.list (tabs), testOrder.get.
 import {
+  ResultSetDTO,
+  ResultSetGetInput,
   SampleListInput,
   SampleListOutput,
   TestOrderDTO,
@@ -12,6 +14,7 @@ import { defineQuery } from '../../core/command/defineQuery.js';
 import { AppError } from '../../core/errors/AppError.js';
 
 import { sampleInclude, testOrderInclude, toSampleDTO, toTestOrderDTO } from './dto.js';
+import { resultSetInclude, toResultSetDTO } from './resultSets.js';
 
 import type { Prisma } from '../../generated/prisma/client.js';
 
@@ -107,6 +110,43 @@ export const testOrderGet = defineQuery({
       throw new AppError('E_NOT_FOUND', { message: 'Test order not found.' });
     }
     return toTestOrderDTO(t, ctx.orgId);
+  },
+  copilot: { expose: true },
+});
+
+export const resultSetGet = defineQuery({
+  name: 'resultSet.get',
+  roles: 'ANY_MEMBER',
+  input: ResultSetGetInput,
+  output: ResultSetDTO,
+  describe: {
+    en: 'Show the results of a test order (the requester sees signed versions only)',
+    hi: 'टेस्ट ऑर्डर के परिणाम दिखाएँ (अनुरोधकर्ता केवल हस्ताक्षरित संस्करण देखता है)',
+    mr: 'चाचणी ऑर्डरचे निकाल दाखवा (विनंतीकर्त्याला फक्त स्वाक्षरी झालेल्या आवृत्त्या)',
+  },
+  handler: async (ctx, input, db) => {
+    const order = await db.testOrder.findUnique({
+      where: { id: input.testOrderId },
+      select: { labOrgId: true, requestingOrgId: true },
+    });
+    if (!order || (order.labOrgId !== ctx.orgId && order.requestingOrgId !== ctx.orgId)) {
+      throw new AppError('E_NOT_FOUND', { message: 'Test order not found.' });
+    }
+    // Drafts, submissions and returns are internal to the lab (SDD §4.4).
+    const visible: Prisma.ResultSetWhereInput =
+      order.labOrgId === ctx.orgId ? {} : { status: { in: ['SIGNED', 'SUPERSEDED'] } };
+    const rs = await db.resultSet.findFirst({
+      where: {
+        testOrderId: input.testOrderId,
+        ...visible,
+        ...(input.version !== undefined && { version: input.version }),
+        ...(input.version === undefined && order.labOrgId !== ctx.orgId && { status: 'SIGNED' }),
+      },
+      orderBy: { version: 'desc' },
+      include: resultSetInclude,
+    });
+    if (!rs) throw new AppError('E_NOT_FOUND', { message: 'No results to show yet.' });
+    return toResultSetDTO(rs, ctx.orgId);
   },
   copilot: { expose: true },
 });
