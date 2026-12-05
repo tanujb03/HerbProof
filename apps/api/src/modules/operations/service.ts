@@ -163,6 +163,7 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
     inputs: plan.consumed.map((c) => c.qtyG),
     outputs: plan.outputs.map((o) => o.qtyG),
     losses: plan.losses.map((l) => l.qtyG),
+    samples: plan.samplesG > 0n ? [plan.samplesG] : [],
   });
   return {
     operation: {
@@ -192,6 +193,7 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
       inG: bal.inG.toString(),
       outG: bal.outG.toString(),
       lossG: bal.lossG.toString(),
+      sampleG: bal.sampleG.toString(),
       diffG: bal.diffG.toString(),
     },
   };

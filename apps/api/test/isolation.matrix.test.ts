@@ -41,6 +41,10 @@ interface Fixtures {
   evidenceId: string;
   linkId: string;
   inviteToken: string;
+  lab: Actor;
+  approvedVersionId: string;
+  sampleId: string;
+  testOrderId: string;
 }
 
 let fx: Fixtures;
@@ -107,7 +111,7 @@ async function makeLot(x: Actor, over: Record<string, unknown> = {}) {
 /** A's state that no other org may change (R15). */
 async function snapshotA(): Promise<string> {
   const org = fx.a.orgId;
-  const [lots, specs, versions, sites, members, transfers, evidence, amendments, ops] =
+  const [lots, specs, versions, sites, members, transfers, evidence, amendments, ops, lab] =
     await Promise.all([
       prisma.lot.findMany({
         where: { OR: [{ holderOrgId: org }, { originOrgId: org }] },
@@ -152,13 +156,18 @@ async function snapshotA(): Promise<string> {
       }),
       prisma.lotAmendment.count({ where: { lot: { originOrgId: org } } }),
       prisma.operation.count({ where: { orgId: org } }),
+      prisma.testOrder.findMany({
+        where: { requestingOrgId: org },
+        orderBy: { id: 'asc' },
+        select: { id: true, status: true, sample: { select: { status: true } } },
+      }),
     ]);
   const org_ = await prisma.organization.findUniqueOrThrow({
     where: { id: org },
     select: { name: true, kinds: true },
   });
   return JSON.stringify(
-    { lots, specs, versions, sites, members, transfers, evidence, amendments, ops, org_ },
+    { lots, specs, versions, sites, members, transfers, evidence, amendments, ops, lab, org_ },
     (_k, v: unknown) => (typeof v === 'bigint' ? v.toString() : v),
   );
 }
@@ -304,6 +313,25 @@ const MATRIX: Record<string, Entry> = {
   'transfer.receive': deny((f) => ({ transferId: f.transfer.id, receivedKg: '20' })),
   'transfer.list': own('lists transfers of the active org', () => ({ dir: 'incoming' })),
   'transfer.get': deny((f) => ({ transferId: f.transfer.id })),
+  // Lab (P40)
+  'sample.create': deny((f) => ({ lotId: f.lot1.id, qtyKg: '0.1' })),
+  'sample.send': deny((f) => ({ sampleId: f.sampleId, testOrderId: f.testOrderId })),
+  'sample.list': own('lists samples the active org took'),
+  'testOrder.request': deny((f) => ({
+    sampleId: f.sampleId,
+    labOrgId: f.lab.orgId,
+    specVersionId: f.approvedVersionId,
+  })),
+  'testOrder.retest': deny((f) => ({ parentId: f.testOrderId, reason: 'retest for the matrix' })),
+  'testOrder.accept': deny((f) => ({ testOrderId: f.testOrderId })),
+  'testOrder.reject': deny((f) => ({
+    testOrderId: f.testOrderId,
+    reason: 'rejected by a stranger',
+  })),
+  'testOrder.list': own('lists orders addressed to or placed by the active org', () => ({
+    side: 'LAB',
+  })),
+  'testOrder.get': deny((f) => ({ testOrderId: f.testOrderId })),
 };
 
 const registry = [
@@ -404,8 +432,62 @@ beforeAll(async () => {
     },
   });
 
+  // Lab fixtures (P40): an approved spec, a sample of lot3 and a test order to A's partner lab.
+  const lab = await actor('L');
+  await prisma.organization.update({ where: { id: lab.orgId }, data: { kinds: ['LAB'] } });
+  const [lx, ly] = orderedPair(a.orgId, lab.orgId);
+  await prisma.partnerLink.create({
+    data: { id: uuidv7(), orgAId: lx, orgBId: ly, status: 'ACTIVE', requestedByOrg: a.orgId },
+  });
+  const approvedSpec = await prisma.spec.create({
+    data: {
+      id: uuidv7(),
+      orgId: a.orgId,
+      materialId,
+      form: 'DRIED_WHOLE',
+      name: 'A approved spec',
+    },
+  });
+  const approved = await prisma.specVersion.create({
+    data: {
+      id: uuidv7(),
+      specId: approvedSpec.id,
+      version: 1,
+      status: 'APPROVED',
+      approvedBy: a.userId,
+      approvedAt: new Date(),
+    },
+  });
+  await prisma.specParameter.create({
+    data: {
+      id: uuidv7(),
+      specVersionId: approved.id,
+      code: 'PB',
+      name: 'Lead',
+      unit: 'ppm',
+      method: 'ICP-MS',
+      limitType: 'MAX',
+      max: '10',
+      requirement: 'REQUIRED',
+      displayOrder: 0,
+    },
+  });
+  const sample = (await runCommand('sample.create', { lotId: lot3.id, qtyKg: '0.5' }, ctxOf(a)))
+    .data as { id: string; code: string; operationId: string };
+  const order = (
+    await runCommand(
+      'testOrder.request',
+      { sampleId: sample.id, labOrgId: lab.orgId, specVersionId: approved.id },
+      ctxOf(a),
+    )
+  ).data as { id: string; code: string };
+
   const token = invite.token ?? invite.url?.split('/').pop() ?? '';
   Object.assign(fx, {
+    lab,
+    approvedVersionId: approved.id,
+    sampleId: sample.id,
+    testOrderId: order.id,
     specId: spec.id,
     draftVersionId: draft.id,
     draftLotId: lotDraft.id,
@@ -441,6 +523,13 @@ beforeAll(async () => {
     transfer.code,
     link.id,
     b.orgId,
+    approvedSpec.id,
+    approved.id,
+    sample.id,
+    sample.code,
+    sample.operationId,
+    order.id,
+    order.code,
   ].filter((s) => s.length > 0);
 });
 

@@ -12,3 +12,6 @@ import './evidence/queries.js';
 import './operations/commands.js';
 import './transfers/commands.js';
 import './transfers/queries.js';
+import './lab/samples.js';
+import './lab/testOrders.js';
+import './lab/queries.js';

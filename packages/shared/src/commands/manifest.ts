@@ -279,6 +279,34 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "sample.create",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Take a sample from a lot for lab testing (the grams leave the lot)",
+        "hi": "लैब जाँच के लिए लॉट से नमूना लें (यह मात्रा लॉट से घटती है)",
+        "mr": "प्रयोगशाळा तपासणीसाठी लॉटमधून नमुना घ्या (हे प्रमाण लॉटमधून कमी होते)"
+      }
+    },
+    {
+      "name": "sample.send",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Mark a sample as sent to the lab for one of its test orders",
+        "hi": "नमूने को उसके किसी टेस्ट ऑर्डर के लिए लैब भेजा गया दर्ज करें",
+        "mr": "नमुना त्याच्या एखाद्या चाचणी ऑर्डरसाठी प्रयोगशाळेत पाठवला असे नोंदवा"
+      }
+    },
+    {
       "name": "site.create",
       "tier": "WRITE",
       "scope": "ORG",
@@ -374,6 +402,62 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "Edit a draft spec version's parameters and notes",
         "hi": "ड्राफ़्ट विनिर्देश संस्करण के पैरामीटर और नोट्स संपादित करें",
         "mr": "मसुदा विनिर्देश आवृत्तीचे पॅरामीटर आणि नोंदी संपादित करा"
+      }
+    },
+    {
+      "name": "testOrder.accept",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "LAB_TECH",
+        "LAB_SIGNATORY"
+      ],
+      "describe": {
+        "en": "Accept a test order addressed to your lab",
+        "hi": "अपनी लैब को भेजा गया टेस्ट ऑर्डर स्वीकार करें",
+        "mr": "तुमच्या प्रयोगशाळेला आलेली चाचणी ऑर्डर स्वीकारा"
+      }
+    },
+    {
+      "name": "testOrder.reject",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "LAB_TECH",
+        "LAB_SIGNATORY"
+      ],
+      "describe": {
+        "en": "Reject a test order addressed to your lab, with a reason",
+        "hi": "अपनी लैब को भेजा गया टेस्ट ऑर्डर कारण सहित अस्वीकार करें",
+        "mr": "तुमच्या प्रयोगशाळेला आलेली चाचणी ऑर्डर कारणासह नाकारा"
+      }
+    },
+    {
+      "name": "testOrder.request",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Request lab testing of a sample against an approved spec version",
+        "hi": "स्वीकृत स्पेक संस्करण के अनुसार नमूने की लैब जाँच का अनुरोध करें",
+        "mr": "मंजूर स्पेक आवृत्तीनुसार नमुन्याच्या प्रयोगशाळा तपासणीची विनंती करा"
+      }
+    },
+    {
+      "name": "testOrder.retest",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Order a retest of a signed test order (same sample, lab and spec version)",
+        "hi": "हस्ताक्षरित टेस्ट ऑर्डर की दोबारा जाँच का अनुरोध करें (वही नमूना, लैब और स्पेक)",
+        "mr": "स्वाक्षरी झालेल्या चाचणी ऑर्डरची पुनर्तपासणी मागवा (तोच नमुना, प्रयोगशाळा व स्पेक)"
       }
     },
     {
@@ -501,6 +585,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "sample.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List samples your organisation took, newest first",
+        "hi": "आपके संगठन द्वारा लिए गए नमूनों की सूची, नवीनतम पहले",
+        "mr": "तुमच्या संस्थेने घेतलेल्या नमुन्यांची यादी, नवीनतम आधी"
+      }
+    },
+    {
       "name": "site.list",
       "tier": "READ",
       "scope": "ORG",
@@ -553,6 +648,28 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "How much file storage your organisation uses, and what's left",
         "hi": "आपका संगठन कितना फ़ाइल संग्रहण इस्तेमाल करता है, और कितना बचा है",
         "mr": "तुमची संस्था किती फाइल साठवण वापरते आणि किती उरली आहे"
+      }
+    },
+    {
+      "name": "testOrder.get",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show a test order by its code: sample, lab, pinned spec version and status",
+        "hi": "कोड से टेस्ट ऑर्डर दिखाएँ: नमूना, लैब, स्पेक संस्करण और स्थिति",
+        "mr": "कोडनुसार चाचणी ऑर्डर दाखवा: नमुना, प्रयोगशाळा, स्पेक आवृत्ती आणि स्थिती"
+      }
+    },
+    {
+      "name": "testOrder.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List test orders addressed to your lab or placed by your organisation, by tab",
+        "hi": "आपकी लैब को आए या आपके संगठन द्वारा दिए गए टेस्ट ऑर्डर की सूची, टैब के अनुसार",
+        "mr": "तुमच्या प्रयोगशाळेला आलेल्या किंवा तुमच्या संस्थेने दिलेल्या चाचणी ऑर्डर, टॅबनुसार"
       }
     },
     {

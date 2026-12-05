@@ -59,6 +59,12 @@ export const OperationResultDTO = z.object({
     }),
   ),
   outputs: z.array(z.object({ lotId: z.uuid(), code: z.string(), form: z.enum(Form), ...Qty })),
-  balance: z.object({ inG: z.string(), outG: z.string(), lossG: z.string(), diffG: z.string() }),
+  balance: z.object({
+    inG: z.string(),
+    outG: z.string(),
+    lossG: z.string(),
+    sampleG: z.string(),
+    diffG: z.string(),
+  }),
 });
 export type OperationResultDTO = z.infer<typeof OperationResultDTO>;

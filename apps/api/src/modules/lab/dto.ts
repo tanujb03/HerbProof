@@ -1,0 +1,100 @@
+// Lab DTOs (SDD §4.4): a lab sees the sample, the lot's code/material/form and the pinned spec
+// version; never the requesting org's other data (no approver, site, collectors or notes).
+import { DEMO_LABEL, gramsToKgString, type SampleDTO, type TestOrderDTO } from '@herbproof/shared';
+
+import { toParameterDTO } from '../catalog/service.js';
+
+import type { Prisma } from '../../generated/prisma/client.js';
+
+const lotSelect = {
+  id: true,
+  code: true,
+  form: true,
+  material: { select: { botanicalName: true, plantPart: true } },
+} satisfies Prisma.LotSelect;
+
+export const sampleInclude = {
+  lot: { select: lotSelect },
+  operation: { select: { id: true, code: true, orgId: true } },
+} satisfies Prisma.SampleInclude;
+export type SampleRow = Prisma.SampleGetPayload<{ include: typeof sampleInclude }>;
+
+const toLot = (l: SampleRow['lot']) => ({
+  id: l.id,
+  code: l.code,
+  botanicalName: l.material.botanicalName,
+  plantPart: l.material.plantPart,
+  form: l.form,
+});
+
+/** The org that took the sample owns it (the lot may have moved on since). */
+export const sampleOwner = (s: { operation: { orgId: string } }) => s.operation.orgId;
+
+export function toSampleDTO(s: SampleRow, viewerOrgId: string): SampleDTO {
+  const own = sampleOwner(s) === viewerOrgId;
+  return {
+    id: s.id,
+    code: s.code,
+    status: s.status,
+    qtyG: s.qtyG.toString(),
+    qtyKg: gramsToKgString(s.qtyG),
+    sealId: s.sealId,
+    takenAt: s.takenAt.toISOString(),
+    lot: toLot(s.lot),
+    operationId: own ? s.operation.id : null,
+    operationCode: own ? s.operation.code : null,
+  };
+}
+
+export const testOrderInclude = {
+  sample: { include: sampleInclude },
+  requestingOrg: { select: { id: true, name: true } },
+  labOrg: { select: { id: true, name: true } },
+  specVersion: {
+    include: {
+      spec: { select: { name: true } },
+      parameters: { orderBy: { displayOrder: 'asc' } },
+    },
+  },
+  resultSets: {
+    orderBy: { version: 'desc' },
+    take: 1,
+    select: { id: true, version: true, status: true },
+  },
+} satisfies Prisma.TestOrderInclude;
+export type TestOrderRow = Prisma.TestOrderGetPayload<{ include: typeof testOrderInclude }>;
+
+export function toTestOrderDTO(t: TestOrderRow, viewerOrgId: string): TestOrderDTO {
+  const latest = t.resultSets[0];
+  const v = t.specVersion;
+  return {
+    id: t.id,
+    code: t.code,
+    status: t.status,
+    side: t.labOrgId === viewerOrgId ? 'LAB' : 'REQUESTER',
+    requestingOrg: t.requestingOrg,
+    labOrg: t.labOrg,
+    sample: {
+      id: t.sample.id,
+      code: t.sample.code,
+      qtyKg: gramsToKgString(t.sample.qtyG),
+      sealId: t.sample.sealId,
+      status: t.sample.status,
+    },
+    lot: toLot(t.sample.lot),
+    spec: {
+      id: v.id,
+      version: v.version,
+      specName: v.spec.name,
+      isDemo: v.isDemo,
+      demoLabel: v.isDemo ? DEMO_LABEL : null,
+      parameters: v.parameters.map(toParameterDTO),
+    },
+    rejectReason: t.rejectReason,
+    parentTestOrderId: t.parentTestOrderId,
+    retestReason: t.retestReason,
+    latestResultSet: latest
+      ? { id: latest.id, version: latest.version, status: latest.status }
+      : null,
+  };
+}
