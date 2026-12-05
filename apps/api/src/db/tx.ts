@@ -11,6 +11,13 @@ export interface WithTxOptions {
   retries?: number;
 }
 
+/**
+ * Prisma's defaults (2 s to obtain a connection, 5 s to finish) are too tight for a pool of 5
+ * under bursts (e.g. 10 concurrent submits waiting on the code counter) and for Render's free CPU.
+ */
+const TX_MAX_WAIT_MS = 10_000;
+const TX_TIMEOUT_MS = 15_000;
+
 /** Postgres SQLSTATEs that are safe to retry from the start of the transaction. */
 const RETRYABLE_SQLSTATE = new Set(['40001', '40P01']); // serialization_failure, deadlock_detected
 /** Prisma's code for "transaction failed due to a write conflict or a deadlock". */
@@ -60,7 +67,11 @@ export async function withTx<T>(
 ): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await prisma.$transaction(fn, { isolationLevel });
+      return await prisma.$transaction(fn, {
+        isolationLevel,
+        maxWait: TX_MAX_WAIT_MS,
+        timeout: TX_TIMEOUT_MS,
+      });
     } catch (err) {
       if (attempt >= retries || !isRetryableTxError(err)) throw err;
       await sleep(jitteredBackoffMs());

@@ -24,6 +24,81 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "lot.amend",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "COLLECTOR",
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Correct a submitted lot’s declaration (harvest date, site, collectors, notes) with a reason",
+        "hi": "जमा किए गए लॉट की घोषणा (कटाई तारीख, स्थल, संग्राहक, नोट्स) कारण सहित सुधारें",
+        "mr": "सादर केलेल्या लॉटची घोषणा (कापणी तारीख, ठिकाण, संग्राहक, नोंदी) कारणासह दुरुस्त करा"
+      }
+    },
+    {
+      "name": "lot.createDraft",
+      "tier": "DRAFT",
+      "scope": "ORG",
+      "roles": [
+        "COLLECTOR",
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Start a new source lot as a draft (material, quantity, site, harvest date)",
+        "hi": "नया स्रोत लॉट ड्राफ़्ट के रूप में शुरू करें (सामग्री, मात्रा, स्थल, कटाई की तारीख)",
+        "mr": "नवा स्रोत लॉट मसुदा म्हणून सुरू करा (साहित्य, प्रमाण, ठिकाण, कापणीची तारीख)"
+      }
+    },
+    {
+      "name": "lot.discardDraft",
+      "tier": "DRAFT",
+      "scope": "ORG",
+      "roles": [
+        "COLLECTOR",
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Discard (delete) a draft lot",
+        "hi": "ड्राफ़्ट लॉट हटाएँ",
+        "mr": "मसुदा लॉट काढून टाका"
+      }
+    },
+    {
+      "name": "lot.submit",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "COLLECTOR",
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Submit a draft lot: it gets its LOT code and becomes ACTIVE",
+        "hi": "ड्राफ़्ट लॉट जमा करें: उसे LOT कोड मिलता है और वह ACTIVE हो जाता है",
+        "mr": "मसुदा लॉट सादर करा: त्याला LOT कोड मिळतो आणि तो ACTIVE होतो"
+      }
+    },
+    {
+      "name": "lot.updateDraft",
+      "tier": "DRAFT",
+      "scope": "ORG",
+      "roles": [
+        "COLLECTOR",
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Edit a draft lot",
+        "hi": "ड्राफ़्ट लॉट संपादित करें",
+        "mr": "मसुदा लॉट संपादित करा"
+      }
+    },
+    {
       "name": "material.create",
       "tier": "WRITE",
       "scope": "ORG",
@@ -239,6 +314,39 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
     }
   ],
   "queries": [
+    {
+      "name": "lot.get",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show a lot by its code: status, alert, holder, origin and record counts",
+        "hi": "कोड से लॉट दिखाएँ: स्थिति, अलर्ट, धारक, मूल और रिकॉर्ड की गिनती",
+        "mr": "कोडनुसार लॉट दाखवा: स्थिती, सूचना, धारक, मूळ आणि नोंदींची संख्या"
+      }
+    },
+    {
+      "name": "lot.history",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show the change history of a lot, newest first",
+        "hi": "लॉट के बदलावों का इतिहास दिखाएँ, नवीनतम पहले",
+        "mr": "लॉटमधील बदलांचा इतिहास दाखवा, नवीनतम आधी"
+      }
+    },
+    {
+      "name": "lot.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List the lots your organisation holds (filter by status, material, site, alert, code)",
+        "hi": "आपके संगठन के पास मौजूद लॉट की सूची (स्थिति, सामग्री, स्थल, अलर्ट, कोड से छाँटें)",
+        "mr": "तुमच्या संस्थेकडे असलेल्या लॉटची यादी (स्थिती, साहित्य, ठिकाण, सूचना, कोडनुसार)"
+      }
+    },
     {
       "name": "material.search",
       "tier": "READ",

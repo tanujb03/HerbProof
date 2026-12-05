@@ -520,24 +520,31 @@ model Site {
 // ───────────────────────────── Lots and lineage ─────────────────────────────
 
 model Lot {
-  id          String     @id @db.Uuid
-  code        String     @unique
-  holderOrgId String     @map("holder_org_id") @db.Uuid
-  originOrgId String     @map("origin_org_id") @db.Uuid
-  materialId  String     @map("material_id") @db.Uuid
-  form        Form
-  qtyG        BigInt     @map("qty_g")
-  initialQtyG BigInt     @map("initial_qty_g")
-  status      LotStatus  @default(DRAFT)
+  id             String     @id @db.Uuid
+  /// LOT-2026-000123, assigned at submit (null while DRAFT; unique allows many NULLs).
+  code           String?    @unique
+  holderOrgId    String     @map("holder_org_id") @db.Uuid
+  originOrgId    String     @map("origin_org_id") @db.Uuid
+  materialId     String     @map("material_id") @db.Uuid
+  form           Form
+  qtyG           BigInt     @map("qty_g")
+  initialQtyG    BigInt     @map("initial_qty_g")
+  status         LotStatus  @default(DRAFT)
   /// Set only by the holder's RESERVED lot.recall; terminal.
-  recalledAt  DateTime?  @map("recalled_at") @db.Timestamptz(6)
-  originType  OriginType @map("origin_type")
-  siteId      String?    @map("site_id") @db.Uuid
-  harvestDate DateTime?  @map("harvest_date") @db.Date
-  declaredBy  String     @map("declared_by") @db.Uuid
-  submittedAt DateTime?  @map("submitted_at") @db.Timestamptz(6)
-  rowVersion  Int        @default(1) @map("row_version")
-  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  recalledAt     DateTime?  @map("recalled_at") @db.Timestamptz(6)
+  originType     OriginType @map("origin_type")
+  siteId         String?    @map("site_id") @db.Uuid
+  harvestDate    DateTime?  @map("harvest_date") @db.Date
+  declaredBy     String     @map("declared_by") @db.Uuid
+  submittedAt    DateTime?  @map("submitted_at") @db.Timestamptz(6)
+  /// Declaration details (P22): packaging and the people who collected the lot.
+  packageCount   Int?       @map("package_count")
+  packageType    String?    @map("package_type")
+  collectorNames String[]   @default([]) @map("collector_names")
+  notes          String?
+  rowVersion     Int        @default(1) @map("row_version")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   holderOrg Organization @relation("LotHolder", fields: [holderOrgId], references: [id])
   originOrg Organization @relation("LotOrigin", fields: [originOrgId], references: [id])
@@ -560,6 +567,8 @@ model Lot {
 
   @@index([holderOrgId, status])
   @@index([materialId])
+  /// lot.list cursor pagination (updated_at desc, id desc).
+  @@index([holderOrgId, updatedAt(sort: Desc), id(sort: Desc)])
   @@map("lot")
 }
 

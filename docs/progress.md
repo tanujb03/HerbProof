@@ -125,6 +125,12 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P21 · Public site view:** `toPublicSite()` / `PublicSiteDTO` (`.strict()`) in `packages/shared/src/schemas/sites.ts` is the only site shape for public or cross-org output: type, state, and district only when `public_precision = DISTRICT`; a stray `lat`/`lng` key fails parsing. P47 (passport) and lineage summaries must use it.
 - **P21 · Coordinates:** exact decimal strings with ≤ 6 decimals (`numeric(9,6)`), lat ±90 / lng ±180, given in pairs; `site.update` must change both together. State is validated against the 28 states + 8 UTs list.
 - **P21 · Labels:** "Cultivated"/"Wild-collected" (plus Hindi/Marathi) live in `apps/web/src/messages/*.json` under `siteType`, not in the API.
+- **P22 · Lot table additions** (migration `lot_declaration`): `code` is nullable until submit (unique allows many NULLs) with a CHECK that only a DRAFT may lack it; new `package_count` (CHECK ≥ 0), `package_type`, `collector_names text[]`, `notes`, `updated_at` (for the `(updated_at, id)` cursor) and an index `(holder_org_id, updated_at desc, id desc)`. "Cultivation" is read from the site's type, not stored twice.
+- **P22 · Submit confirms what was seen:** `lot.submit` takes `expectedRowVersion` + the critical values (`qtyKg`, `materialId`, `siteId`, `harvestDate`); any difference from the stored draft → `E_CONFLICT_VERSION`. This also gives `criticalFields` real inputs for the Copilot read-back. The CREATE operation gets its own code (`OP-YYYY-NNNNNN`).
+- **P22 · Drafts:** `site_id`/`harvest_date` optional while DRAFT, required at submit; editing a non-DRAFT lot → `E_LOT_NOT_USABLE` ("A submitted lot changes through operations or amendments"). Harvest date ≤ today in Asia/Kolkata (`packages/shared/src/dates.ts`).
+- **P22 · Amend:** only the origin (declaring) org; not on drafts; one `lot_amendment` row and one audit event per changed field, plus the LOT event; needs a reason. Unknown/quantity keys are caught with the exact message "Quantity changes only through operations".
+- **P22 · Visibility:** `lot.list` shows lots the org holds; `lot.get`/`lot.history` follow `canSeeLot` (drafts: origin org only). Other orgs see the site only at public precision and no collector names/notes. In `lot.history`, other orgs' events appear without `before`/`after` (R12).
+- **P22 · Transaction limits:** `withTx` now waits up to 10 s for a connection and allows 15 s per transaction (Prisma defaults 2 s / 5 s failed a 10-way concurrent code test under the full Turborepo load; Render's free CPU is slower still).
 
 ## Design drift
 
@@ -242,3 +248,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 43, api 156: sites 6 
 Deviations: public view contract, coordinate rules, labels in web messages; see Deviations.
 Design drift: none
 Next: P22
+
+### P22 · Lots: draft → submit → amend
+Changes: `modules/lots/{dto,commands,queries}.ts`: `lot.createDraft`, `lot.updateDraft`, `lot.discardDraft` (DRAFT tier), `lot.submit` (WRITE; `nextCode('LOT')`, ACTIVE, `initial_qty_g`, CREATE operation as lineage root), `lot.amend` (declaration fields only); queries `lot.list` (status/material/site/alert/q filters, stable cursor, DEPLETED hidden by default), `lot.get` (derived alert, counts per tab), `lot.history` (newest first); DTOs with `qtyG` string + `qtyKg` 3 decimals; shared `schemas/lots.ts`, `dates.ts`; migration `lot_declaration`; `withTx` limits; manifest regenerated.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 43, api 179: lots 15 incl. R3 on submitted lots (updateDraft/discard → `E_LOT_NOT_USABLE`, DB check on code), 10 parallel submits → 10 unique consecutive codes, submit refuses unconfirmed values, amendment rows + audit + history, quantity amend message, list filters, cursor stable with inserts between pages, other orgs → not found) · build ✓
+Deviations: table additions, submit confirmation, draft rules, amend rules, visibility, transaction limits; see Deviations.
+Design drift: none
+Next: P23
