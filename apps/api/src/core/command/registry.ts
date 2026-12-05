@@ -4,11 +4,11 @@ import type { AnyCommandDef, AnyQueryDef } from './types.js';
 const commands = new Map<string, AnyCommandDef>();
 const queries = new Map<string, AnyQueryDef>();
 
-const NAME = /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/;
+const NAME = /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)*$/;
 
 function assertName(kind: string, name: string): void {
   if (!NAME.test(name))
-    throw new Error(`Invalid ${kind} name "${name}" (expected e.g. lot.submit)`);
+    throw new Error(`Invalid ${kind} name "${name}" (expected e.g. lot.submit or me)`);
   // Command and query names share the Copilot tool namespace, so they must not collide.
   if (commands.has(name) || queries.has(name)) {
     throw new Error(`Duplicate registry name "${name}"`);

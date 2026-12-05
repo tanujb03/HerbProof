@@ -11,6 +11,154 @@ export interface ManifestEntry {
 }
 
 export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly ManifestEntry[] } = {
-  "commands": [],
-  "queries": []
+  "commands": [
+    {
+      "name": "invite.accept",
+      "tier": "WRITE",
+      "scope": "USER",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Accept an invitation to join an organisation",
+        "hi": "संगठन में शामिल होने का निमंत्रण स्वीकार करें",
+        "mr": "संस्थेत सामील होण्याचे आमंत्रण स्वीकारा"
+      }
+    },
+    {
+      "name": "member.invite",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN"
+      ],
+      "describe": {
+        "en": "Invite someone to your organisation with the given roles",
+        "hi": "किसी को दी गई भूमिकाओं के साथ अपने संगठन में आमंत्रित करें",
+        "mr": "एखाद्याला दिलेल्या भूमिकांसह तुमच्या संस्थेत आमंत्रित करा"
+      }
+    },
+    {
+      "name": "member.suspend",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN"
+      ],
+      "describe": {
+        "en": "Suspend a member of your organisation",
+        "hi": "अपने संगठन के किसी सदस्य को निलंबित करें",
+        "mr": "तुमच्या संस्थेतील सदस्याला निलंबित करा"
+      }
+    },
+    {
+      "name": "member.updateRoles",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN"
+      ],
+      "describe": {
+        "en": "Change a member's roles",
+        "hi": "किसी सदस्य की भूमिकाएँ बदलें",
+        "mr": "सदस्याच्या भूमिका बदला"
+      }
+    },
+    {
+      "name": "org.create",
+      "tier": "WRITE",
+      "scope": "USER",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Create a new organisation; you become its admin",
+        "hi": "नया संगठन बनाएँ; आप इसके एडमिन बनेंगे",
+        "mr": "नवीन संस्था तयार करा; तुम्ही तिचे अ‍ॅडमिन व्हाल"
+      }
+    },
+    {
+      "name": "org.update",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN"
+      ],
+      "describe": {
+        "en": "Update your organisation's name, kinds or location",
+        "hi": "अपने संगठन का नाम, प्रकार या स्थान बदलें",
+        "mr": "तुमच्या संस्थेचे नाव, प्रकार किंवा ठिकाण बदला"
+      }
+    },
+    {
+      "name": "partner.request",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN"
+      ],
+      "describe": {
+        "en": "Ask another organisation to become a partner",
+        "hi": "किसी दूसरे संगठन से साझेदार बनने का अनुरोध करें",
+        "mr": "दुसऱ्या संस्थेला भागीदार होण्याची विनंती करा"
+      }
+    },
+    {
+      "name": "partner.respond",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN"
+      ],
+      "describe": {
+        "en": "Accept or decline a partner request sent to your organisation",
+        "hi": "अपने संगठन को भेजा गया साझेदारी अनुरोध स्वीकार या अस्वीकार करें",
+        "mr": "तुमच्या संस्थेला आलेली भागीदारी विनंती स्वीकारा किंवा नाकारा"
+      }
+    },
+    {
+      "name": "partner.revoke",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN"
+      ],
+      "describe": {
+        "en": "End a partnership (or withdraw a pending request)",
+        "hi": "साझेदारी समाप्त करें (या लंबित अनुरोध वापस लें)",
+        "mr": "भागीदारी संपवा (किंवा प्रलंबित विनंती मागे घ्या)"
+      }
+    }
+  ],
+  "queries": [
+    {
+      "name": "me",
+      "tier": "READ",
+      "scope": "USER",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Who am I, and which organisations am I in?",
+        "hi": "मैं कौन हूँ, और मैं किन संगठनों में हूँ?",
+        "mr": "मी कोण आहे, आणि मी कोणत्या संस्थांमध्ये आहे?"
+      }
+    },
+    {
+      "name": "org.members",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List the members of your organisation and their roles",
+        "hi": "अपने संगठन के सदस्यों और उनकी भूमिकाओं की सूची",
+        "mr": "तुमच्या संस्थेतील सदस्य आणि त्यांच्या भूमिकांची यादी"
+      }
+    },
+    {
+      "name": "partner.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List partner organisations and pending partner requests",
+        "hi": "साझेदार संगठनों और लंबित अनुरोधों की सूची",
+        "mr": "भागीदार संस्था आणि प्रलंबित विनंत्यांची यादी"
+      }
+    }
+  ]
 };

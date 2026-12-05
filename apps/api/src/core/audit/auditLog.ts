@@ -14,7 +14,7 @@ export async function writeAuditEvents(
 ): Promise<string[]> {
   const rows = await tx.auditEvent.createManyAndReturn({
     data: entries.map((e) => ({
-      orgId: ctx.orgId,
+      orgId: ctx.orgId ?? e.orgId ?? null,
       actorUserId: ctx.user.id,
       command,
       entityType: e.entityType,

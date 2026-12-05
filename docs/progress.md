@@ -95,6 +95,17 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P12 · Manifest:** `packages/shared/src/commands/manifest.ts` is generated (`pnpm --filter @herbproof/api manifest`), Prettier-ignored, and checked by `manifest.test.ts` (fails if stale). It also lists queries (tier `READ`) and each entry's `scope`. It's empty until P13 registers modules via `src/modules/index.ts`.
 - **P12 · Acceptance nuance:** a bare `curl -X POST /api/cmd/test.echo` gets **403** from the P11 CSRF check (no `Origin`) before the session check; with `Origin: http://localhost:3000` it gets **401 `E_UNAUTHENTICATED`**. Both refuse; CSRF just runs first.
 - **P12 · Lint config:** `@typescript-eslint/no-unused-vars` ignores `_`-prefixed names (stub parameters, required signatures).
+- **P13 · Roles implied by org kinds:** the creator gets `ORG_ADMIN` plus COLLECTOR→`COLLECTOR`, PROCESSOR→`PROCESSOR`, LAB→`LAB_TECH`+`LAB_SIGNATORY`, MANUFACTURER→`QA_MANAGER` (the prompt didn't define the mapping). R4 still stops one person signing their own submission.
+- **P13 · New error codes:** `E_ALREADY_EXISTS` (409), `E_LAST_ADMIN` (409), `E_INVITE_EXPIRED` (422; 410 isn't in SDD §12.2's list), `E_INVITE_USED` (409), `E_INVITE_EMAIL_MISMATCH` (403). Mirrored in new `packages/shared/src/errors.ts`; `test/errors.test.ts` checks parity.
+- **P13 · Admin lockout guard:** `member.updateRoles`/`member.suspend` refuse to remove the last ACTIVE `ORG_ADMIN` (`E_LAST_ADMIN`).
+- **P13 · Invites:** emails are compared lower-cased; accepting into an org where you already have a membership merges roles and reactivates it; single use is enforced with a conditional `UPDATE … WHERE accepted_at IS NULL` (safe under concurrency). The raw token appears only in the returned URL (and therefore in that request's idempotency response, which expires with the invite after 7 days): never in `invite` (sha256 only) or the audit trail.
+- **P13 · Partner requests use the other org's slug** (the shareable handle). Re-requesting after a revoke reuses the same `partner_link` row (unique pair) and resets it to PENDING. Responding to your own request is 403.
+- **P13 · Sandbox rule:** a user counts as a sandbox user if any membership is in a sandbox org. `orgContext` refuses mixing (403), `org.create` refuses sandbox users, `invite.accept` and `partner.request` refuse sandbox ↔ real.
+- **P13 · `canSeeLot(db, ctx, lotId)`:** takes the DB handle (tx or client) and a lot id; rule as in the prompt, quoting SDD §4.4.
+- **P13 · Shared schemas:** org inputs/DTOs live in `packages/shared/src/schemas/org.ts` (SDD §8) for reuse by web forms; `@herbproof/shared` now depends on `zod@4.6.7`.
+- **P13 · Audit `orgId` override:** USER-scoped commands that act on an org (`org.create`, `invite.accept`) set the audit row's `org_id` to that org via `AuditEntry.orgId`.
+- **P13 · Registry names:** single-segment names are allowed (the prompt's `me` query).
+- **P13 · Test helper lesson:** `signUpAndIn` signs in through a fresh app per user, because the real 5/min/IP sign-in limiter trips after five users in one file, and it now fails loudly on a non-200 or missing cookie. (A first fix silently didn't apply because an exact-match edit missed a Prettier-reformatted file; edits are now verified.)
 
 ## Design drift
 
@@ -179,3 +190,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 100: runner 1
 Deviations: scope option, idempotency race handling, runner extras, upsert counter, policies now, manifest details; see Deviations.
 Design drift: none
 Next: P13
+
+### P13 · Organisations, membership, invites, partners
+Changes: `modules/org/{service,commands,queries}.ts`: commands `org.create` (USER scope), `org.update`, `member.invite`, `member.updateRoles`, `member.suspend`, `invite.accept` (USER scope), `partner.request`, `partner.respond`, `partner.revoke`; queries `me` (USER scope), `org.members`, `partner.list`; `routes/public.ts` (`GET /api/public/invites/:token`); `orgContext` sandbox rule; `policies.canSeeLot`; shared `errors.ts` + `schemas/org.ts`; manifest regenerated (9 commands, 3 queries).
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 35, api 123: org 22 incl. invite lifecycle expired/reused/wrong-email/unknown, public preview, no token in storage/audit, last-admin guard, suspension, partner request→accept→revoke→re-request, sandbox isolation, canSeeLot, and a registry-driven matrix: a non-member gets 403 on all 9 org-scoped commands/queries; error-code parity 1) · build ✓
+Deviations: kind→role map, new error codes, last-admin guard, invite/partner details, sandbox rule, shared schemas, audit org override, single-segment names; see Deviations.
+Design drift: none
+Next: P14 (Copilot spike + first deploy; decision day)

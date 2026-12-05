@@ -15,6 +15,7 @@ import { errorHandler } from './core/errors/errorHandler.js';
 import { logger } from './core/logger.js';
 import { originCheck } from './core/originCheck.js';
 import { healthRouter } from './routes/health.js';
+import { publicRouter } from './routes/public.js';
 import './modules/index.js';
 
 export function createApp(): Express {
@@ -82,6 +83,9 @@ export function createApp(): Express {
 
   // 7b. Health/readiness are infrastructure routes, allowed outside the command registry.
   app.use(healthRouter);
+
+  // 8. Public, session-free routes with whitelisted fields (/api/public/*).
+  app.use(publicRouter);
 
   // 8. Anything unmatched is a 404 in the standard error shape.
   app.use((_req, _res, next) => {

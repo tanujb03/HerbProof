@@ -1,4 +1,4 @@
-// Error catalog (SDD §12.3) + E_INTERNAL for unexpected failures.
+// Error catalog (SDD §12.3) + module codes + E_INTERNAL. Mirrored in packages/shared/src/errors.ts.
 export const ERROR_STATUS = {
   E_VALIDATION: 400,
   E_UNAUTHENTICATED: 401,
@@ -20,6 +20,11 @@ export const ERROR_STATUS = {
   E_CONFIRMATION_INVALID: 403,
   E_RATE_LIMITED: 429,
   E_COPILOT_QUOTA: 429,
+  E_ALREADY_EXISTS: 409,
+  E_LAST_ADMIN: 409,
+  E_INVITE_EXPIRED: 422,
+  E_INVITE_USED: 409,
+  E_INVITE_EMAIL_MISMATCH: 403,
   E_INTERNAL: 500,
 } as const satisfies Record<string, number>;
 
@@ -49,5 +54,10 @@ export const ERROR_MESSAGE: Record<ErrorCode, string> = {
   E_CONFIRMATION_INVALID: 'The confirmation is invalid or has expired.',
   E_RATE_LIMITED: 'Too many requests. Please wait and try again.',
   E_COPILOT_QUOTA: 'The Copilot has reached its quota for today.',
+  E_ALREADY_EXISTS: 'This already exists.',
+  E_LAST_ADMIN: 'An organisation must keep at least one active admin.',
+  E_INVITE_EXPIRED: 'This invite has expired. Ask for a new one.',
+  E_INVITE_USED: 'This invite has already been used.',
+  E_INVITE_EMAIL_MISMATCH: 'This invite was sent to a different email address.',
   E_INTERNAL: 'Something went wrong on our side.',
 };

@@ -59,6 +59,8 @@ export interface Preview {
 export interface AuditEntry {
   entityType: string;
   entityId: string;
+  /** Only for USER-scoped commands that act on an org (e.g. org.create); defaults to ctx.orgId. */
+  orgId?: string;
   before?: unknown;
   after?: unknown;
 }
