@@ -4,6 +4,7 @@ import { prisma } from '../../db/prisma.js';
 import { withTx } from '../../db/tx.js';
 import { writeAuditEvents } from '../audit/auditLog.js';
 import { toJsonSafe } from '../canonical.js';
+import { allocateCodes, CodeBook } from '../codes/codeGenerator.js';
 import { AppError } from '../errors/AppError.js';
 import {
   findReplay,
@@ -75,6 +76,9 @@ export async function runCommand(
     if (replay !== null) return replay as CommandResult<unknown>;
   }
 
+  // 5b. Human codes, in their own short transaction before ours (ADR-0007). Gaps on failure are fine.
+  const codeBook = def.codes ? await allocateCodes(prisma, def.codes(input)) : CodeBook.EMPTY;
+
   let lastTx: object | null = null;
   try {
     // 6. One transaction for everything below.
@@ -83,7 +87,9 @@ export async function runCommand(
         lastTx = tx;
         // 7. Record-level policy, then the domain logic.
         if (def.policy) await def.policy(ctx, input, tx);
-        const output: unknown = def.output.parse(await def.handler(ctx, input, tx));
+        const output: unknown = def.output.parse(
+          await def.handler(ctx, input, tx, codeBook.session()),
+        );
 
         // 8. One audit_event per affected entity (R7). No tier but READ may skip it.
         const entries = def.audit(input, output);

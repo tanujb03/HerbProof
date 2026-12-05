@@ -154,6 +154,7 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P32 · Matrix design:** C runs every registry entry with **all six roles**, so a refusal must come from the record rules, not the role check. Each entry is `deny` (aimed at A's record → must be `E_NOT_FOUND`/`E_FORBIDDEN`) or `own` (works only inside the caller's org, its own user or the global catalog; it may succeed, with a written reason). After every call, A's state snapshot (lots, specs, versions, sites, members, transfers, evidence, amendments, operations, org) must be byte-identical and `expectNoLeak` scans the body or error for A's ids, codes, site name/coordinates, collector names and notes (values the caller itself sent are ignored).
 - **P32 · By design, not a leak:** `partner.request` (by slug) and `partner.list` show the requested org's public identity (id, slug, name); the matrix allows exactly those values for those two entries. Materials are a global catalog (SDD §9.2).
 - **P32 · R15 check:** the investigator org runs every `deny` entry against A's records: only `lot.get`/`lot.history` on the flagged lot succeed (shared view, no personal data); everything else is refused and A's state is unchanged. Partner B sees only the transferred lot (shared view) and its transfer; not A's other lots, drafts, specs, sites or evidence attach.
+- **ADR-0011 · Code allocation before lot locks (owner request, closes chapter 04 open item 1):** the runner reserves each command's declared codes (`codes: (input) => ({ OP: 1, LOT: n })`) in a short autocommitted upsert **before** opening the transaction; handlers take them with `codes.take(prefix)`. Not sequences: a yearly `CREATE SEQUENCE` needs DDL that the P95 least-privilege role won't have. Not inside the handler: a second pool connection per transaction can starve the 5-connection pool. Gaps are accepted (SDD §9.2, v1.4.2). Before/after runs interleaved on the same machine: lock-hold **p50 3.2–4.1 → 3.8–4.8 ms, p95 86–99 → 65–73 ms**. The chapter 04 claim that the counter "dominated" the tail was **wrong**: it was about a quarter of it. `pg_stat_activity` sampling shows the rest is lock holders waiting for Node to send their next statement (`idle in transaction / ClientRead`), not database waits.
 
 ## Design drift
 
@@ -317,3 +318,11 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 333: matrix 7
 Deviations: R15 evidence fix, matrix design, partner identity allowance; see Deviations.
 Design drift: none
 Next: P40 (chapter 05), after the owner reviews the chapter 04 report
+
+## 2026-12-05 · Owner change before chapter 05
+
+### Code allocation before lot locks (ADR-0011)
+Changes: `core/codes/codeGenerator.ts` (`allocateCodes`, `CodeBook`, `CodeCursor`), runner step 5b, `codes` on `CommandDef`; `lot.submit`, `operation.merge/split/process`, `transfer.dispatch/receive` declare their codes; SDD v1.4.2 (§9.1, §9.2, §29); ADR-0011.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (+4 allocation tests, incl. a guard that no module calls `nextCode(`) · build ✓
+Benchmark: see Deviations (p95 86–99 → 65–73 ms, interleaved).
+Next: P40

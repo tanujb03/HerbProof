@@ -2,6 +2,7 @@
 // audit and (later) the Copilot tool.
 import type { prisma } from '../../db/prisma.js';
 import type { Tx } from '../../db/tx.js';
+import type { CodeCursor, CodeRequest } from '../codes/codeGenerator.js';
 import type { Role } from '@herbproof/shared';
 import type { ZodType } from 'zod';
 
@@ -66,6 +67,7 @@ export interface AuditEntry {
 }
 
 export type Db = typeof prisma;
+export type { CodeCursor, CodeRequest };
 export type IsolationLevel = 'ReadCommitted' | 'Serializable';
 export type Describe = Record<Locale, string>;
 
@@ -83,7 +85,12 @@ export interface CommandDef<I, O, S extends Scope = 'ORG'> {
   isolation?: IsolationLevel;
   policy?: (ctx: CtxFor<S>, input: I, tx: Tx) => Promise<void>;
   preview?: (ctx: CtxFor<S>, input: I, tx: Tx) => Promise<Preview>;
-  handler: (ctx: CtxFor<S>, input: I, tx: Tx) => Promise<O>;
+  /**
+   * Human codes this command will need, allocated by the runner BEFORE its transaction (ADR-0007),
+   * so no transaction holds lot locks while waiting on the code counter. Take them with `codes.take`.
+   */
+  codes?: (input: I) => CodeRequest;
+  handler: (ctx: CtxFor<S>, input: I, tx: Tx, codes: CodeCursor) => Promise<O>;
   audit: (input: I, output: O) => AuditEntry[];
   copilot?: { expose: boolean };
 }

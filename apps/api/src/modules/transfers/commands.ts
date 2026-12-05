@@ -13,7 +13,6 @@ import {
 
 import { orderedPair } from '../../core/authz/policies.js';
 import { roles } from '../../core/authz/roles.js';
-import { nextCode } from '../../core/codes/codeGenerator.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
@@ -81,6 +80,7 @@ export const transferDispatch = defineCommand({
     mr: 'संपूर्ण लॉट भागीदार संस्थेला पाठवा (काही भाग पाठवायचा असल्यास आधी विभागा)',
   },
   criticalFields: ['lotId', 'toOrgId'],
+  codes: () => ({ TR: 1 }),
   preview: async (_ctx, input, tx): Promise<Preview> => {
     const [lot, to] = await Promise.all([
       tx.lot.findUnique({ where: { id: input.lotId }, select: { code: true, qtyG: true } }),
@@ -97,7 +97,7 @@ export const transferDispatch = defineCommand({
       effects: ['The lot goes IN_TRANSIT and cannot be used until received or cancelled'],
     };
   },
-  handler: async (ctx, input, tx) => {
+  handler: async (ctx, input, tx, codes) => {
     if (input.toOrgId === ctx.orgId) {
       throw new AppError('E_VALIDATION', {
         message: 'Choose another organisation.',
@@ -112,7 +112,7 @@ export const transferDispatch = defineCommand({
     const t = await tx.transfer.create({
       data: {
         id: uuidv7(),
-        code: await nextCode(tx, 'TR'),
+        code: codes.take('TR'),
         lotId: lot.id,
         fromOrgId: ctx.orgId,
         toOrgId: input.toOrgId,
@@ -209,6 +209,7 @@ export const transferReceive = defineCommand({
     mr: 'येणारे हस्तांतरण स्वीकारा, मिळालेले प्रमाण आणि नुकसान नोंदवा',
   },
   criticalFields: ['transferId', 'receivedKg', 'damagedKg'],
+  codes: () => ({ OP: 1 }),
   preview: async (ctx, input, tx): Promise<Preview> => {
     const t = await findOwnTransfer(tx, ctx, input.transferId);
     const shortage = t.dispatchedG - input.receivedKg - input.damagedKg;
@@ -228,7 +229,7 @@ export const transferReceive = defineCommand({
       ],
     };
   },
-  handler: async (ctx, input, tx) => {
+  handler: async (ctx, input, tx, codes) => {
     const t = await findOwnTransfer(tx, ctx, input.transferId);
     if (t.toOrgId !== ctx.orgId) {
       throw new AppError('E_FORBIDDEN', {
@@ -294,7 +295,7 @@ export const transferReceive = defineCommand({
     const op = await tx.operation.create({
       data: {
         id: uuidv7(),
-        code: await nextCode(tx, 'OP'),
+        code: codes.take('OP'),
         type: 'RECEIVE',
         orgId: ctx.orgId,
         performedBy: ctx.user.id,

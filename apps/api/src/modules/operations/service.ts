@@ -3,11 +3,10 @@ import { v7 as uuidv7 } from 'uuid';
 
 import { checkBalance, gramsToKgString, type OperationResultDTO } from '@herbproof/shared';
 
-import { nextCode } from '../../core/codes/codeGenerator.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { lockLotsForUpdate } from '../../db/typed.js';
 
-import type { Ctx } from '../../core/command/types.js';
+import type { CodeCursor, Ctx } from '../../core/command/types.js';
 import type { Tx } from '../../db/tx.js';
 import type { OperationType, ProcessStep } from '../../generated/prisma/enums.js';
 import type { LotState, Plan } from './ledger.js';
@@ -57,6 +56,8 @@ export async function lockLots(
 
 export interface ApplyArgs {
   ctx: Ctx;
+  /** Codes reserved by the runner before the transaction (ADR-0007). */
+  codes: CodeCursor;
   type: OperationType;
   plan: Plan;
   lots: Map<string, LockedLotState>;
@@ -73,7 +74,7 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
   const operation = await tx.operation.create({
     data: {
       id: uuidv7(),
-      code: await nextCode(tx, 'OP'),
+      code: a.codes.take('OP'),
       type: a.type,
       orgId: ctx.orgId,
       performedBy: ctx.user.id,
@@ -89,7 +90,7 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
     const lot = await tx.lot.create({
       data: {
         id: uuidv7(),
-        code: await nextCode(tx, 'LOT'),
+        code: a.codes.take('LOT'),
         holderOrgId: ctx.orgId,
         originOrgId: ctx.orgId,
         materialId: a.output.materialId,

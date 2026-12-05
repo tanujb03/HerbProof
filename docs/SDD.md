@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.4.1 (5 Dec 2026: lot declaration columns, submit read-back, storage budget, strict public lot view; v1.4 motion system; see §29) |
+| Version | 1.4.2 (5 Dec 2026: codes allocated before lot locks; v1.4.1 lot declaration columns, submit read-back, storage budget, strict public lot view; v1.4 motion system; see §29) |
 | Date | 5 Dec 2026 |
 | Owner | Tanuj |
 | Executor | Claude Code (implementation), Claude (design/review) |
@@ -517,7 +517,7 @@ herbproof/
 ### 9.1 Conventions
 - PK `id UUID` (uuidv7 generated in app). Timestamps `timestamptz`, UTC.
 - Quantities: `*_g BIGINT NOT NULL CHECK (>= 0)`.
-- Human codes: `LOT-2026-000123`, `SMP-…`, `TO-…`, `TR-…`, `QA-…`, made by `code_counter` (row-locked increment).
+- Human codes: `LOT-2026-000123`, `SMP-…`, `TO-…`, `TR-…`, `QA-…`, made by `code_counter` (row-locked increment), allocated **before** the command's transaction (v1.4.2, ADR-0011).
 - Every tenant-owned table has `org_id`. Every query filters by `ctx.orgId` or an explicit share rule.
 - Optimistic concurrency: `version INT` on `lot`, `spec_version`, `result_set`, `qa_review`. Updates use `WHERE version = $expected`.
 
@@ -631,7 +631,7 @@ Indexes: `(holder_org_id, status)`, `(material_id)`, `(holder_org_id, updated_at
 **copilot_usage**: `user_id, day date, requests int, tokens_in int, tokens_out int` (quota).
 LangGraph checkpoint tables: created by the Postgres checkpointer in schema `langgraph`.
 
-**code_counter**: `prefix, year, value` pk(prefix, year).
+**code_counter**: `prefix, year, value` pk(prefix, year). The year is the year in Asia/Kolkata. Codes are allocated **before** the command's transaction opens (v1.4.2, ADR-0011): each command declares how many codes of which prefix it needs, and the runner reserves a contiguous range with one autocommitted upsert per prefix. The counter row is therefore never held while a transaction holds lot locks. Codes are unique per (prefix, year) but **may have gaps**: codes reserved by a command that is then refused or rolled back are never used. Codes are identifiers only, so nothing may derive counts from them.
 
 **story_runs** (public, v1.4): `id, initials char(3), ms int, day date, ip_hash, created_at`; index (day, ms). Top 10 per day for the sandbox leaderboard.
 **site_counters** (public, v1.4): `key text pk, value bigint` (e.g. `cookies_eaten`). Increment-only, rate-limited.
@@ -1337,6 +1337,11 @@ NEXT_PUBLIC_APP_NAME=HerbProof
 ---
 
 ## 29. Change log
+
+### v1.4.2 (5 Dec 2026): code allocation before lot locks
+| # | Change | Where |
+|---|---|---|
+| 1 | Human codes are allocated by the runner before the command's transaction (one short autocommitted upsert per prefix), so operations no longer queue on `code_counter` while holding lot locks. Codes stay unique per (prefix, year in Asia/Kolkata); **gaps** from refused or rolled-back commands are accepted | §9.1, §9.2 `code_counter`, ADR-0011 |
 
 ### v1.4.1 (5 Dec 2026): lot declaration, read-back, storage budget, public lot view
 | # | Change | Where |

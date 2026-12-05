@@ -50,6 +50,7 @@ export const operationMerge = defineCommand({
     mr: 'एकाच साहित्य व स्वरूपाचे दोन किंवा अधिक पूर्ण लॉट एका नव्या लॉटमध्ये एकत्र करा',
   },
   criticalFields: ['lotIds'],
+  codes: () => ({ OP: 1, LOT: 1 }),
   preview: async (_ctx, input, tx): Promise<Preview> => {
     const labels = await codesOf(tx, input.lotIds);
     return {
@@ -61,7 +62,7 @@ export const operationMerge = defineCommand({
       effects: ['The inputs become DEPLETED', 'One new lot with the combined quantity'],
     };
   },
-  handler: async (ctx, input, tx) => {
+  handler: async (ctx, input, tx, codes) => {
     const lots = await lockLots(tx, ctx, input.lotIds);
     const inputs = input.lotIds.map((id) => lots.get(id)).filter((l) => l !== undefined);
     const plan = planMerge(ctx.orgId, inputs);
@@ -69,6 +70,7 @@ export const operationMerge = defineCommand({
     if (!first) throw new AppError('E_VALIDATION');
     return applyPlan(tx, {
       ctx,
+      codes,
       type: 'MERGE',
       plan,
       lots,
@@ -92,6 +94,7 @@ export const operationSplit = defineCommand({
     mr: 'लॉटचा भाग एक किंवा अधिक नव्या लॉटमध्ये विभागा; उरलेले मूळ लॉटमध्ये राहते',
   },
   criticalFields: ['lotId', 'outputsKg'],
+  codes: (input) => ({ OP: 1, LOT: input.outputsKg.length }),
   preview: async (_ctx, input, tx): Promise<Preview> => {
     const labels = await codesOf(tx, [input.lotId]);
     const taken = input.outputsKg.reduce((a, g) => a + g, 0n);
@@ -108,13 +111,14 @@ export const operationSplit = defineCommand({
       ],
     };
   },
-  handler: async (ctx, input, tx) => {
+  handler: async (ctx, input, tx, codes) => {
     const lots = await lockLots(tx, ctx, [input.lotId]);
     const lot = lots.get(input.lotId);
     if (!lot) throw new AppError('E_NOT_FOUND');
     const plan = planSplit(ctx.orgId, lot, input.outputsKg);
     return applyPlan(tx, {
       ctx,
+      codes,
       type: 'SPLIT',
       plan,
       lots,
@@ -138,6 +142,7 @@ export const operationProcess = defineCommand({
     mr: 'लॉटवर प्रक्रिया करा (स्वच्छता, वाळवणे, दळणे…) आणि तूट अचूक नोंदवा',
   },
   criticalFields: ['inputs', 'outputKg', 'losses'],
+  codes: () => ({ OP: 1, LOT: 1 }),
   preview: async (_ctx, input, tx): Promise<Preview> => {
     const labels = await codesOf(
       tx,
@@ -161,7 +166,7 @@ export const operationProcess = defineCommand({
       effects: ['One new output lot', 'Inputs reduced by what was taken (DEPLETED at zero)'],
     };
   },
-  handler: async (ctx, input, tx) => {
+  handler: async (ctx, input, tx, codes) => {
     const lots = await lockLots(
       tx,
       ctx,
@@ -190,6 +195,7 @@ export const operationProcess = defineCommand({
     );
     return applyPlan(tx, {
       ctx,
+      codes,
       type: 'PROCESS',
       plan,
       lots,

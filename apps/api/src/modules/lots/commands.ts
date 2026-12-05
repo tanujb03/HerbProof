@@ -13,7 +13,6 @@ import {
 } from '@herbproof/shared';
 
 import { roles } from '../../core/authz/roles.js';
-import { nextCode } from '../../core/codes/codeGenerator.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 
@@ -177,7 +176,8 @@ export const lotSubmit = defineCommand({
     mr: 'मसुदा लॉट सादर करा: त्याला LOT कोड मिळतो आणि तो ACTIVE होतो',
   },
   criticalFields: ['qtyKg', 'materialId', 'siteId', 'harvestDate'],
-  handler: async (ctx, input, tx) => {
+  codes: () => ({ LOT: 1, OP: 1 }),
+  handler: async (ctx, input, tx, codes) => {
     const draft = await loadOwnDraft(tx, ctx.orgId, input.lotId);
     // What was confirmed must be exactly what is stored.
     const confirmed =
@@ -193,7 +193,7 @@ export const lotSubmit = defineCommand({
     }
     await assertOwnSite(tx, ctx.orgId, input.siteId);
 
-    const code = await nextCode(tx, 'LOT');
+    const code = codes.take('LOT');
     const done = await tx.lot.updateMany({
       where: { id: draft.id, status: 'DRAFT', rowVersion: input.expectedRowVersion },
       data: {
@@ -210,7 +210,7 @@ export const lotSubmit = defineCommand({
     const operation = await tx.operation.create({
       data: {
         id: uuidv7(),
-        code: await nextCode(tx, 'OP'),
+        code: codes.take('OP'),
         type: 'CREATE',
         orgId: ctx.orgId,
         performedBy: ctx.user.id,
