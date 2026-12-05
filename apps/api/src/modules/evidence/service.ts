@@ -113,6 +113,19 @@ export async function assertCanLink(
   type: EvidenceDTO['linkedType'],
   id: string,
 ): Promise<void> {
+  // R15: attaching is a write to the record. Seeing another org's lot (a transfer party, an
+  // investigation flag) is not enough: only the org that holds the lot may add to its evidence.
+  if (type === 'LOT' || type === 'SAMPLE') {
+    const lotId =
+      type === 'LOT'
+        ? id
+        : (await db.sample.findUnique({ where: { id }, select: { lotId: true } }))?.lotId;
+    const lot = lotId
+      ? await db.lot.findUnique({ where: { id: lotId }, select: { holderOrgId: true } })
+      : null;
+    if (lot?.holderOrgId !== ctx.orgId) throw forbidden();
+    return;
+  }
   if (!(await canAccessLinked(db, ctx, type, id))) throw forbidden();
 }
 

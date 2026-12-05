@@ -150,6 +150,10 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P31 · Receive:** a RECEIVE operation in the receiver's org with the lot as input (dispatched) and output (received), plus TRANSIT_DAMAGE / TRANSIT_SHORTAGE losses, so the conservation invariant holds across orgs. Received 0 → the lot is DEPLETED. Receipt notes are appended to the dispatch note. "Optional evidence" = `evidenceIds` already uploaded to the transfer (evidence `linkedType TRANSFER`, P23 route); each must belong to this transfer and the receiver's org; recorded in the operation's params.
 - **P31 · Notifications:** `core/notify/notify.ts` writes `notification` rows in the command's transaction. Besides "notify the sender" on receipt (`TRANSFER_RECEIVED[_WITH_DISCREPANCY]`), the receiver is told about dispatch (`TRANSFER_INCOMING`) and cancel (`TRANSFER_CANCELLED`); the inbox UI comes later.
 - **P31 · Transfer DTO:** both parties see the same record with `direction` from the viewer's side; lot info is code, material and form only (no collector names, notes or coordinates). `transfer.list` pages by uuidv7 id (time-ordered).
+- **P32 · R15 fix found by the matrix:** evidence attach used the read rule (`canSeeLot`), so an org with an investigation flag (or a former sender) could add evidence to another org's lot. Attaching to a LOT or SAMPLE now requires the org that **holds** the lot; reading/downloading keeps the §4.4 visibility rule.
+- **P32 · Matrix design:** C runs every registry entry with **all six roles**, so a refusal must come from the record rules, not the role check. Each entry is `deny` (aimed at A's record → must be `E_NOT_FOUND`/`E_FORBIDDEN`) or `own` (works only inside the caller's org, its own user or the global catalog; it may succeed, with a written reason). After every call, A's state snapshot (lots, specs, versions, sites, members, transfers, evidence, amendments, operations, org) must be byte-identical and `expectNoLeak` scans the body or error for A's ids, codes, site name/coordinates, collector names and notes (values the caller itself sent are ignored).
+- **P32 · By design, not a leak:** `partner.request` (by slug) and `partner.list` show the requested org's public identity (id, slug, name); the matrix allows exactly those values for those two entries. Materials are a global catalog (SDD §9.2).
+- **P32 · R15 check:** the investigator org runs every `deny` entry against A's records: only `lot.get`/`lot.history` on the flagged lot succeed (shared view, no personal data); everything else is refused and A's state is unchanged. Partner B sees only the transferred lot (shared view) and its transfer; not A's other lots, drafts, specs, sites or evidence attach.
 
 ## Design drift
 
@@ -306,3 +310,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 258: transfer
 Deviations: rules, receive operation, notifications, DTO; see Deviations.
 Design drift: none
 Next: P32
+
+### P32 · Tenant-isolation matrix (R12, R15)
+Changes: `test/isolation.matrix.test.ts` (orgs A, B, C + investigator I; 46 registry entries = 100% coverage, asserted both ways), `test/helpers/noLeak.ts` (`expectNoLeak`, `errorBody`); evidence attach rule tightened (R15).
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 333: matrix 75 = coverage 1 + C over all 46 entries + investigator 1 + investigator over 26 deny entries + partner 1) · build ✓
+Deviations: R15 evidence fix, matrix design, partner identity allowance; see Deviations.
+Design drift: none
+Next: P40 (chapter 05), after the owner reviews the chapter 04 report
