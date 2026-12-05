@@ -24,6 +24,20 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "material.create",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Add a material (botanical name + plant part) to the shared catalog",
+        "hi": "साझा सूची में एक सामग्री (वानस्पतिक नाम + पौधे का भाग) जोड़ें",
+        "mr": "सामायिक यादीत एक साहित्य (वनस्पती नाव + वनस्पतीचा भाग) जोडा"
+      }
+    },
+    {
       "name": "member.invite",
       "tier": "WRITE",
       "scope": "ORG",
@@ -124,9 +138,88 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "hi": "साझेदारी समाप्त करें (या लंबित अनुरोध वापस लें)",
         "mr": "भागीदारी संपवा (किंवा प्रलंबित विनंती मागे घ्या)"
       }
+    },
+    {
+      "name": "spec.create",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Create a specification for a material and form",
+        "hi": "किसी सामग्री और रूप के लिए विनिर्देश बनाएँ",
+        "mr": "साहित्य आणि स्वरूपासाठी विनिर्देश तयार करा"
+      }
+    },
+    {
+      "name": "specVersion.approve",
+      "tier": "RESERVED",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Approve a draft spec version (retires the previously approved one). Human only.",
+        "hi": "ड्राफ़्ट विनिर्देश संस्करण स्वीकृत करें (पिछला स्वीकृत संस्करण सेवानिवृत्त होता है)। केवल मनुष्य।",
+        "mr": "मसुदा विनिर्देश आवृत्ती मंजूर करा (आधीची मंजूर आवृत्ती निवृत्त होते). फक्त मनुष्य."
+      }
+    },
+    {
+      "name": "specVersion.createDraft",
+      "tier": "DRAFT",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Start a new draft version of a spec (copies the latest parameters)",
+        "hi": "विनिर्देश का नया ड्राफ़्ट संस्करण शुरू करें (पिछले पैरामीटर कॉपी होते हैं)",
+        "mr": "विनिर्देशाची नवी मसुदा आवृत्ती सुरू करा (शेवटचे पॅरामीटर कॉपी होतात)"
+      }
+    },
+    {
+      "name": "specVersion.retire",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Retire an approved spec version",
+        "hi": "स्वीकृत विनिर्देश संस्करण सेवानिवृत्त करें",
+        "mr": "मंजूर विनिर्देश आवृत्ती निवृत्त करा"
+      }
+    },
+    {
+      "name": "specVersion.updateDraft",
+      "tier": "DRAFT",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Edit a draft spec version's parameters and notes",
+        "hi": "ड्राफ़्ट विनिर्देश संस्करण के पैरामीटर और नोट्स संपादित करें",
+        "mr": "मसुदा विनिर्देश आवृत्तीचे पॅरामीटर आणि नोंदी संपादित करा"
+      }
     }
   ],
   "queries": [
+    {
+      "name": "material.search",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Search the material catalog by botanical or common name",
+        "hi": "वानस्पतिक या सामान्य नाम से सामग्री खोजें",
+        "mr": "वनस्पती किंवा सामान्य नावाने साहित्य शोधा"
+      }
+    },
     {
       "name": "me",
       "tier": "READ",
@@ -158,6 +251,39 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "List partner organisations and pending partner requests",
         "hi": "साझेदार संगठनों और लंबित अनुरोधों की सूची",
         "mr": "भागीदार संस्था आणि प्रलंबित विनंत्यांची यादी"
+      }
+    },
+    {
+      "name": "spec.compare",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Compare two spec versions: added, removed and changed parameters",
+        "hi": "दो विनिर्देश संस्करणों की तुलना: जोड़े, हटाए और बदले गए पैरामीटर",
+        "mr": "दोन विनिर्देश आवृत्त्यांची तुलना: जोडलेले, काढलेले आणि बदललेले पॅरामीटर"
+      }
+    },
+    {
+      "name": "spec.get",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show a specification with all its versions and parameters",
+        "hi": "विनिर्देश उसके सभी संस्करणों और पैरामीटरों के साथ दिखाएँ",
+        "mr": "विनिर्देश त्याच्या सर्व आवृत्त्या आणि पॅरामीटरसह दाखवा"
+      }
+    },
+    {
+      "name": "spec.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List your organisation's specifications",
+        "hi": "अपने संगठन के विनिर्देशों की सूची",
+        "mr": "तुमच्या संस्थेच्या विनिर्देशांची यादी"
       }
     }
   ]

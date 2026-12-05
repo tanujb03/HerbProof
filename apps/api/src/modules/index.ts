@@ -2,3 +2,5 @@
 // Every module is listed here; app.ts and scripts/emit-manifest.ts import this file.
 import './org/commands.js';
 import './org/queries.js';
+import './catalog/commands.js';
+import './catalog/queries.js';

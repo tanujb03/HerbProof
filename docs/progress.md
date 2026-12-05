@@ -116,6 +116,12 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P14 · Render build:** `NODE_ENV=development pnpm install --frozen-lockfile` (instead of `--prod=false`), plus `pnpm --filter @herbproof/shared build` before the API build (the API imports `@herbproof/shared`, which the blueprint missed). Service created through the Render connector (not the blueprint), so the blueprint's `generateValue` secrets were generated in the dashboard by the owner. `infra/render.yaml` matches the live settings.
 - **P14 · Secrets handling:** I never read `.env` (protected) or put secrets in tool calls. The owner pasted `DATABASE_URL`, `DIRECT_URL`, `GOOGLE_API_KEY` and generated `BETTER_AUTH_SECRET`/`COPILOT_CONFIRM_SECRET` in the Render dashboard.
 - **P14 · Gemini model and limits (updated 5 Dec, owner):** the AI Studio rate-limit page lists only `gemini-3.5-flash-lite` on the free tier (RPD 500), so `LLM_MODEL` defaults to it and `COPILOT_GLOBAL_DAILY_CAP` defaults to 400 (80%); both set on Render by the owner. Thinking level `low` (never `minimal`) in the model config. Probe latency with thinking `low`: plain 1.6–1.9 s, tool call 3.1 s; deployed Copilot turn (tool call + streamed answer) 3.7 s. The earlier `gemini-3.5-flash` notes are superseded.
+- **P20 · Search:** `material.search` matches botanical, common and regional (Hindi/Marathi) names with `ILIKE` and ranks by `pg_trgm` similarity (also catches typos like "Withnia"). Migration `catalog_search` creates the extension and a GIN trigram index; the index is also declared in `schema.prisma` (`ops: raw("gin_trgm_ops")`, `type: Gin`), otherwise Prisma treats it as drift and its next `migrate dev` would drop it (that drift caused an interactive prompt that hung once).
+- **P20 · Limits are exact decimals:** spec limits are lab values (`numeric(24,8)`), not quantities. They travel as normalized decimal strings ("2.00" = "2"); `min < max` uses an integer-scaled comparison in `packages/shared/src/decimal.ts` (no floats).
+- **P20 · Drafts:** one DRAFT per spec at a time (`E_ALREADY_EXISTS`); `updateDraft` requires `expectedRowVersion` (optimistic concurrency, SDD §9.1) → `E_CONFLICT_VERSION` on a stale save; only DRAFT versions are editable.
+- **P20 · Approve:** every state change is a conditional update on the state that was read, so two approvals of the same draft can't both succeed; two different drafts racing hit the partial unique index → `E_CONFLICT_VERSION`. `effective_from` defaults to today. Approve/retire audit both affected versions.
+- **P20 · Materials are global** (SDD §9.2): any org's ORG_ADMIN/QA can add one; `created_by_org` records who. Sandbox orgs share the same global catalog (noted for P48).
+- **P20 · Tests:** the race test forces a real overlap (an open transaction holds one approval while the API approves the other); a plain `Promise.all` race was timing-dependent. Catalog tests use a fresh app per test because the real 60 commands/min/user limiter trips across the file.
 
 ## Design drift
 
@@ -217,3 +223,12 @@ Acceptance: on https://herbproof.vercel.app a signed-in user's Copilot request s
 Deviations: model, web package, spike page, SSE fix, telemetry off, security pins + one ignored advisory, DIRECT_URL, Render build, secrets via dashboard, Gemini limits pending; see Deviations.
 Design drift: none (spike page is not a designed screen)
 Next: chapter 03 (P20). Chapter 01–02 report: `docs/reports/chapters-01-02.md`.
+
+## 2026-12-05 · Chapter 03
+
+### P20 · Catalog: materials, specs, versions, parameters, compare
+Changes: `modules/catalog/{service,commands,queries}.ts`: commands `material.create`, `spec.create`, `specVersion.createDraft` (DRAFT; copies latest parameters), `specVersion.updateDraft` (DRAFT; wholesale parameter replace, limit rules, unique codes, optimistic concurrency), `specVersion.approve` (**RESERVED**, QA; retires the previous APPROVED in the same tx; ≥ 1 REQUIRED parameter), `specVersion.retire`; queries `material.search`, `spec.list`, `spec.get`, `spec.compare`; `demoLabel` on demo versions; shared `schemas/catalog.ts` + `decimal.ts`; migration `catalog_search` (pg_trgm); manifest regenerated.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 43, api 147: catalog 14 incl. limit validation, stale rowVersion, one-draft rule, approve retires previous, deterministic unique-index race → `E_CONFLICT_VERSION`, same-draft double approve, Copilot can't approve (R11), compare added/removed/changed, demo label, other org → not found (R12); the non-member matrix now covers the catalog too) · build ✓
+Deviations: search details, exact decimals, one draft + optimistic concurrency, conditional approve, global materials, test approach; see Deviations.
+Design drift: none
+Next: P21

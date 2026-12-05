@@ -434,6 +434,8 @@ model Material {
   lots       Lot[]
 
   @@unique([botanicalName, plantPart])
+  /// material.search: trigram similarity (pg_trgm, created in migration catalog_search).
+  @@index([botanicalName(ops: raw("gin_trgm_ops"))], type: Gin, map: "material_botanical_name_trgm_idx")
   @@map("material")
 }
 
