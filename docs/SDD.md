@@ -259,7 +259,8 @@ Same as §6.3, except:
 | Files | `StoragePort` with default **Postgres `evidence_blob` (bytea) adapter**, 5 MB/file cap; S3-compatible adapter kept as a swap-in | One fewer vendor; no inactivity pause; evidence volume is tiny | Supabase Storage (free projects pause after a week of low **database** activity), Cloudflare R2 (may need a card) |
 | AI UI | CopilotKit (OSS React SDK + TS runtime v2, MIT). Mount with the fetch-native `createCopilotRuntimeHandler({ runtime, basePath: '/api/copilotkit' })`, bridged into Express (`Readable.fromWeb`), as the CopilotKit docs recommend for new code | Chat, context, frontend tools, HITL | Hand-built chat |
 | Agent | LangGraph JS + Postgres checkpointer | Interrupt/resume, explicit graph | Plain loop (fallback only) |
-| LLM | Gemini (free tier) via LangChain Google adapter; fallback provider configurable | Free; tool calling | Paid APIs |
+| Hosting region | **Singapore everywhere**: Vercel functions `sin1`, Render `singapore`, Neon `aws-ap-southeast-1` (Gemini API region is not selectable on the free tier) | Closest free regions to India | US defaults |
+| LLM | Gemini 3.5 Flash-Lite (free tier; model id in env `LLM_MODEL`, thinking level ≥ low) via LangChain Google adapter; fallback provider configurable | Free; tool calling | Paid APIs |
 | STT | Web Speech API (`en-IN`, `hi-IN`, `mr-IN`). By default the browser sends audio to its vendor's recognition service; use on-device mode (`processLocally`) when the browser reports the language pack as available | Free | Sarvam (credits; opt-in adapter) |
 | TTS | `speechSynthesis` | Free | Sarvam TTS (opt-in) |
 | Logging | pino + pino-http (JSON) | Structured, fast | winston |
@@ -1140,6 +1141,8 @@ BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:3000
 COPILOT_CONFIRM_SECRET=
 LLM_PRIMARY=gemini
+LLM_MODEL=gemini-3.5-flash-lite           # the free-tier model shown in AI Studio's rate-limit page
+COPILOT_GLOBAL_DAILY_CAP=               # ~80% of that model's free RPD
 GOOGLE_API_KEY=
 LLM_FALLBACK=                           # optional provider id
 LLM_FALLBACK_API_KEY=
