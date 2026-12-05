@@ -15,6 +15,7 @@ import { AppError } from './core/errors/AppError.js';
 import { errorHandler } from './core/errors/errorHandler.js';
 import { logger } from './core/logger.js';
 import { originCheck } from './core/originCheck.js';
+import { evidenceRouter } from './routes/evidence.js';
 import { healthRouter } from './routes/health.js';
 import { publicRouter } from './routes/public.js';
 import './modules/index.js';
@@ -84,6 +85,9 @@ export function createApp(): Express {
 
   // 7. Generated command/query routes (the only API surface besides the listed exceptions).
   app.use(commandRouter());
+
+  // 7a. Evidence upload/download (multipart in, binary out); rules live in registry commands.
+  app.use(evidenceRouter());
 
   // 7b. Health/readiness are infrastructure routes, allowed outside the command registry.
   app.use(healthRouter);

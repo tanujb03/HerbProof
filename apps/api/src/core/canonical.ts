@@ -1,9 +1,13 @@
 // Deterministic JSON for hashing (idempotency R8, confirmation tokens R14) and JSON-safe audit data.
 import { createHash } from 'node:crypto';
 
-/** BigInt → string, Date → ISO, Decimal-like → string; drops undefined. */
+/** BigInt → string, Date → ISO, Decimal-like → string, bytes → { $bytes: sha256, size }; drops undefined. */
 export function toJsonSafe(value: unknown): unknown {
   if (typeof value === 'bigint') return value.toString();
+  // File contents never go into hashes or audit rows as data: only their digest and size.
+  if (value instanceof Uint8Array) {
+    return { $bytes: createHash('sha256').update(value).digest('hex'), size: value.byteLength };
+  }
   if (value instanceof Date) return value.toISOString();
   if (Array.isArray(value)) return value.map(toJsonSafe);
   if (value !== null && typeof value === 'object') {

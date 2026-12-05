@@ -922,6 +922,8 @@ model Evidence {
 model EvidenceBlob {
   storageKey String   @id @map("storage_key")
   bytes      Bytes
+  /// Sniffed content type (StoragePort.get returns it with the bytes).
+  mime       String
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@map("evidence_blob")

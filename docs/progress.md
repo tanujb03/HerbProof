@@ -131,6 +131,13 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P22 · Amend:** only the origin (declaring) org; not on drafts; one `lot_amendment` row and one audit event per changed field, plus the LOT event; needs a reason. Unknown/quantity keys are caught with the exact message "Quantity changes only through operations".
 - **P22 · Visibility:** `lot.list` shows lots the org holds; `lot.get`/`lot.history` follow `canSeeLot` (drafts: origin org only). Other orgs see the site only at public precision and no collector names/notes. In `lot.history`, other orgs' events appear without `before`/`after` (R12).
 - **P22 · Transaction limits:** `withTx` now waits up to 10 s for a connection and allows 15 s per transaction (Prisma defaults 2 s / 5 s failed a 10-way concurrent code test under the full Turborepo load; Render's free CPU is slower still).
+- **P23 · Routes:** `POST /api/evidence` (multipart) and `GET /api/evidence/:id/download` are a prompt-mandated exception to "generated routes only" (binary in/out). The upload route only parses; all rules (sniffing, 5 MB, link permission, sandbox cap) live in the registry commands `evidence.upload` / `evidence.supersede`, which run through the normal runner (validation, idempotency, one transaction with the blob, audit). Neither is a Copilot tool (uploads are human, SDD §15.12). Same 60/min/user limit as commands.
+- **P23 · Bytes in hashes and audits:** `toJsonSafe` turns any `Uint8Array` into `{ $bytes: sha256, size }`, so idempotency hashes and audit rows never contain file contents.
+- **P23 · Schema:** `evidence_blob.mime` added (the prompt's `StoragePort.get` returns `{ bytes, mime }`); CHECKs: allowed MIME types on both tables, `evidence.size_bytes` in 1..5 MB.
+- **P23 · Limits:** Content-Length over 5 MB + 64 KB is refused before reading; busboy's per-file limit is set one byte above 5 MB (it signals on reaching the limit), so exactly 5 MB passes and 5 MB + 1 is rejected without ever buffering more. Messages: "Files are limited to 5 MB.", "Only PDF, PNG, JPEG or WebP files are accepted."
+- **P23 · Access:** attaching needs access to the linked record (lot via `canSeeLot`, own drafts, own site/review, transfer/test-order parties); download is allowed for the uploading org or an org that can access the linked record, else **403** (the prompt's case). Download headers: `attachment` (ASCII fallback + RFC 5987 UTF-8 name), `nosniff`, `private, no-store`; `?org=` works for plain links.
+- **P23 · Supersede:** a new row with `supersedes_id`, same link, old file kept; a file already replaced can't be replaced again (`E_CONFLICT_VERSION`).
+- **P23 · S3:** `s3Storage` is a stub that fails loudly (`STORAGE_DRIVER=s3` not implemented), per D4.
 
 ## Design drift
 
@@ -255,3 +262,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 43, api 179: lots 15 
 Deviations: table additions, submit confirmation, draft rules, amend rules, visibility, transaction limits; see Deviations.
 Design drift: none
 Next: P23
+
+### P23 · Evidence uploads (Postgres blob storage)
+Changes: `core/storage/{StoragePort,postgresBlobStorage,s3Storage,index}.ts`; `modules/evidence/{service,commands}.ts` (`evidence.upload`, `evidence.supersede`, sniffing, file-name hygiene, link checks, sandbox cap 50); `routes/evidence.ts` (busboy streaming upload, download); shared `schemas/evidence.ts`; migration `evidence_blob_mime` (+ CHECKs); `canonical.ts` bytes → digest; `busboy@1.6.0`; manifest regenerated.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 43, api 192: evidence 11 incl. wrong magic bytes → 400, exactly 5 MB ok / 5 MB + 1 → 400 with no rows, foreign org download → 403, attach to another org's lot → 404, sha256 + blob stored, digest-only audit, idempotent replay, supersede keeps the old file, sandbox cap message, sniffing PDF/PNG/JPEG/WebP, file-name cleaning) · build ✓ · audit ✓
+Deviations: route exception, bytes digest, schema + CHECKs, limits, access rules, supersede, S3 stub; see Deviations.
+Design drift: none
+Next: chapter 03 report, then P30 (chapter 04)

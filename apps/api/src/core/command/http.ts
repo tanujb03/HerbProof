@@ -15,18 +15,21 @@ import type { AnyCommandDef, AnyQueryDef, Ctx, CtxUser, Locale, UserCtx } from '
 const IdempotencyKey = z.uuid();
 const LOCALES = new Set<string>(['en', 'hi', 'mr']);
 
-function sessionUser(req: Request): CtxUser {
+export function sessionUser(req: Request): CtxUser {
   const u = req.ctx.user;
   if (!u) throw new AppError('E_UNAUTHENTICATED');
   return { id: u.id, name: u.name, locale: (LOCALES.has(u.locale) ? u.locale : 'en') as Locale };
 }
 
-const requireSession: RequestHandler = (req, _res, next) => {
+export const requireSession: RequestHandler = (req, _res, next) => {
   sessionUser(req);
   next();
 };
 
-async function buildCtx(req: Request, def: AnyCommandDef | AnyQueryDef): Promise<Ctx | UserCtx> {
+export async function buildCtx(
+  req: Request,
+  def: AnyCommandDef | AnyQueryDef,
+): Promise<Ctx | UserCtx> {
   const user = sessionUser(req);
   const base = { requestId: req.ctx.requestId, user, via: 'UI' as const };
   if ((def.scope ?? 'ORG') === 'USER') {

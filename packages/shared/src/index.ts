@@ -5,6 +5,7 @@ export * from './enums.js';
 export * from './errors.js';
 export * from './geo/states.js';
 export * from './schemas/catalog.js';
+export * from './schemas/evidence.js';
 export * from './schemas/lots.js';
 export * from './schemas/org.js';
 export * from './schemas/sites.js';

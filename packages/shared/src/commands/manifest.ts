@@ -13,6 +13,28 @@ export interface ManifestEntry {
 export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly ManifestEntry[] } = {
   "commands": [
     {
+      "name": "evidence.supersede",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Replace a file with a newer version (the old one is kept)",
+        "hi": "फ़ाइल को नए संस्करण से बदलें (पुरानी फ़ाइल रखी जाती है)",
+        "mr": "फाइल नव्या आवृत्तीने बदला (जुनी फाइल ठेवली जाते)"
+      }
+    },
+    {
+      "name": "evidence.upload",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Attach a file (PDF, PNG, JPEG, WebP; up to 5 MB) to a record",
+        "hi": "किसी रिकॉर्ड से फ़ाइल जोड़ें (PDF, PNG, JPEG, WebP; 5 MB तक)",
+        "mr": "नोंदीला फाइल जोडा (PDF, PNG, JPEG, WebP; 5 MB पर्यंत)"
+      }
+    },
+    {
       "name": "invite.accept",
       "tier": "WRITE",
       "scope": "USER",

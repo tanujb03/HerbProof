@@ -7,3 +7,4 @@ import './catalog/queries.js';
 import './sites/commands.js';
 import './lots/commands.js';
 import './lots/queries.js';
+import './evidence/commands.js';
