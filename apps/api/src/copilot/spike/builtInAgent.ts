@@ -2,7 +2,7 @@
 import { BuiltInAgent, defineTool } from '@copilotkit/runtime/v2';
 import { z } from 'zod';
 
-import { SPIKE_MODEL, SYSTEM_PROMPT } from './model.js';
+import { GOOGLE_PROVIDER_OPTIONS, SPIKE_MODEL, SYSTEM_PROMPT } from './model.js';
 import { ME_SUMMARY_DESCRIPTION, meSummary } from './tools.js';
 
 export function createBuiltInAgent(): BuiltInAgent {
@@ -18,5 +18,6 @@ export function createBuiltInAgent(): BuiltInAgent {
       }),
     ],
     maxSteps: 3,
+    providerOptions: GOOGLE_PROVIDER_OPTIONS,
   });
 }

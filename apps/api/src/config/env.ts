@@ -39,7 +39,8 @@ const EnvSchema = z
     BETTER_AUTH_URL: withDefault(z.url(), 'http://localhost:3000'),
     COPILOT_CONFIRM_SECRET: optional(z.string().min(32)),
     LLM_PRIMARY: withDefault(z.enum(['gemini']), 'gemini'),
-    LLM_MODEL: optional(z.string()),
+    // Free-tier model on the owner's AI Studio project (ADR-0006): gemini-3.5-flash-lite, RPD 500.
+    LLM_MODEL: withDefault(z.string().min(1), 'gemini-3.5-flash-lite'),
     GOOGLE_API_KEY: optional(z.string()),
     LLM_FALLBACK: optional(z.string()),
     LLM_FALLBACK_API_KEY: optional(z.string()),
@@ -48,7 +49,8 @@ const EnvSchema = z
     S3_KEY: optional(z.string()),
     S3_SECRET: optional(z.string()),
     S3_BUCKET: optional(z.string()),
-    COPILOT_GLOBAL_DAILY_CAP: optional(z.coerce.number().int().positive()),
+    // ≈80% of the model's free-tier RPD (500), per project (SDD §15.10, ADR-0006).
+    COPILOT_GLOBAL_DAILY_CAP: withDefault(z.coerce.number().int().positive(), 400),
     SARVAM_API_KEY: optional(z.string()),
     SANDBOX_ENABLED: withDefault(booleanString, 'true'),
     LOG_LEVEL: withDefault(

@@ -8,7 +8,7 @@
 - **Deployed (free tiers), all in Singapore:** web https://herbproof.vercel.app (functions `sin1`) · API https://herbproof-api.onrender.com · DB Neon `herbproof`. A signed-in user can chat with the Copilot spike there and gets a streamed, registry-backed answer.
 - **Key decision:** Copilot wiring **Option A** (LangGraph JS in-process with `interrupt()` + Postgres checkpoints, behind our own AG-UI adapter), with Option B as a documented fallback (ADR-0004).
 - **Owner decisions taken (all recorded):** test DB rebuilt by "drop + deploy" instead of `prisma migrate reset`; one zod advisory ignored with a mitigation; Node 24 per-project via launcher (system Node 22 kept); same GitHub repo for everything.
-- **Owner to-dos:** read Gemini free-tier limits in AI Studio and set `COPILOT_GLOBAL_DAILY_CAP` (§8).
+- **Owner to-dos:** none open (the Gemini limit item is closed: flash-lite, RPD 500, cap 400).
 
 ## 2. Environment and toolchain
 | Item | Value | Why |
@@ -69,8 +69,8 @@
 
 ## 5. Decisions (with reasons)
 1. **Copilot = Option A** (ADR-0004): LangGraph's `interrupt()` + Postgres checkpointer is the exact shape of §15.4/§15.6 (server-held confirm token never reaches the model). Fallback triggers to Option B are written down.
-2. **Free-tier stack verified** (ADR-0006): Render 15-min spin-down / ~1 min wake / 750 h; Neon 100 CU-h, 1 GB, 5 GB egress, scale-to-zero 5 min; Vercel 120 s proxied-request timeout bounds a Copilot turn; Gemini free tier uses prompts to improve Google products (privacy notice needed).
-3. **Model `gemini-3.5-flash`**: fastest free model in a live probe (~4 s); `gemini-2.5-flash` is closed to new users.
+2. **Free-tier stack verified** (ADR-0006): Render 15-min spin-down / ~1 min wake / 750 h; Neon 100 CU-h, 1 GB, 5 GB egress, scale-to-zero 5 min; Vercel 120 s proxied-request timeout bounds a Copilot turn; Gemini free tier (flash-lite, RPD 500) uses prompts to improve Google products (privacy notice needed).
+3. **Model `gemini-3.5-flash-lite`** (updated 5 Dec): the only free-tier model on the owner's AI Studio project (RPD 500, cap 400), thinking level `low`; tool call + streamed answer in 3.7 s on the live stack.
 4. **Scope on commands** (`ORG` default, `USER` for `org.create`/`invite.accept`/`me`) so org-less actions work without weakening org checks.
 5. **Kind → role mapping** on org creation (LAB gives LAB_TECH + LAB_SIGNATORY; R4 still separates them per action) and **last-admin protection**.
 6. **New error codes**: `E_ALREADY_EXISTS`, `E_LAST_ADMIN`, `E_INVITE_EXPIRED`, `E_INVITE_USED`, `E_INVITE_EMAIL_MISMATCH` (mirrored in `packages/shared/src/errors.ts`, parity-tested).
@@ -102,7 +102,7 @@
 ## 8. Open items and owner actions
 | # | Item | Who | When |
 |---|---|---|---|
-| 1 | Read the free-tier RPM/RPD for `gemini-3.5-flash` at https://aistudio.google.com/rate-limit and set `COPILOT_GLOBAL_DAILY_CAP` ≈ 80% of RPD on Render | Owner | Before P78 (quota) |
+| 1 | ~~Read the Gemini free-tier limits and set `COPILOT_GLOBAL_DAILY_CAP`~~ **Closed 5 Dec:** AI Studio shows only `gemini-3.5-flash-lite` (RPD 500); owner set `LLM_MODEL=gemini-3.5-flash-lite` and `COPILOT_GLOBAL_DAILY_CAP=400` on Render | Owner | Done |
 | 2 | `/app` is a spike page (bare form, hard-coded English) | Agent | Replaced in P5x/P6x |
 | 3 | Copilot spike code in `apps/api/src/copilot/spike/` | Agent | Becomes the real agent in P74–P76 |
 | 4 | Production DB holds one test user `p14-deploy-check-…@test.local` (+ org "P14 Deploy Check Org") | Agent/owner | Remove with the sandbox reset tooling (P48) or keep as smoke-test account |

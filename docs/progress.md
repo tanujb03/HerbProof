@@ -106,7 +106,7 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P13 · Audit `orgId` override:** USER-scoped commands that act on an org (`org.create`, `invite.accept`) set the audit row's `org_id` to that org via `AuditEntry.orgId`.
 - **P13 · Registry names:** single-segment names are allowed (the prompt's `me` query).
 - **P13 · Test helper lesson:** `signUpAndIn` signs in through a fresh app per user, because the real 5/min/IP sign-in limiter trips after five users in one file, and it now fails loudly on a non-200 or missing cookie. (A first fix silently didn't apply because an exact-match edit missed a Prettier-reformatted file; edits are now verified.)
-- **P14 · Model:** `gemini-3.5-flash` (free tier, ~4 s per call on 5 Dec); `gemini-2.5-flash` is closed to new users and `gemini-3.8-flash` took ~46 s. `LLM_MODEL` defaults to it.
+- **P14 · Model (superseded the same day, see below):** first chose `gemini-3.5-flash` (~4 s); `gemini-2.5-flash` is closed to new users and `gemini-3.8-flash` took ~46 s.
 - **P14 · Web package:** only `@copilotkit/react-core` is installed (`CopilotKit` + `CopilotSidebar` from `@copilotkit/react-core/v2`); `@copilotkit/react-ui` is the deprecated v1 UI, so it isn't installed.
 - **P14 · Spike page:** `/app` is a temporary spike page with a bare sign-up/sign-in form and hard-coded copy (no auth UI exists yet); the real app shell replaces it (P5x/P6x).
 - **P14 · SSE through the rewrite:** buffered under `next start` (gzip of proxied responses). Fixed with `Cache-Control: no-cache, no-transform` + `X-Accel-Buffering: no` on the stream; verified locally and on Vercel. No CORS fallback (ADR-0007 unchanged).
@@ -115,7 +115,7 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P14 · `DIRECT_URL`:** optional env var; `prisma.config.ts` prefers it so migrations bypass Neon's pooler. Locally unset (both URLs are direct).
 - **P14 · Render build:** `NODE_ENV=development pnpm install --frozen-lockfile` (instead of `--prod=false`), plus `pnpm --filter @herbproof/shared build` before the API build (the API imports `@herbproof/shared`, which the blueprint missed). Service created through the Render connector (not the blueprint), so the blueprint's `generateValue` secrets were generated in the dashboard by the owner. `infra/render.yaml` matches the live settings.
 - **P14 · Secrets handling:** I never read `.env` (protected) or put secrets in tool calls. The owner pasted `DATABASE_URL`, `DIRECT_URL`, `GOOGLE_API_KEY` and generated `BETTER_AUTH_SECRET`/`COPILOT_CONFIRM_SECRET` in the Render dashboard.
-- **P14 · Gemini rate limits:** Google's docs no longer publish per-model free-tier RPM/RPD; they're only on the signed-in AI Studio page. Owner to read them and set `COPILOT_GLOBAL_DAILY_CAP` (ADR-0006).
+- **P14 · Gemini model and limits (updated 5 Dec, owner):** the AI Studio rate-limit page lists only `gemini-3.5-flash-lite` on the free tier (RPD 500), so `LLM_MODEL` defaults to it and `COPILOT_GLOBAL_DAILY_CAP` defaults to 400 (80%); both set on Render by the owner. Thinking level `low` (never `minimal`) in the model config. Probe latency with thinking `low`: plain 1.6–1.9 s, tool call 3.1 s; deployed Copilot turn (tool call + streamed answer) 3.7 s. The earlier `gemini-3.5-flash` notes are superseded.
 
 ## Design drift
 

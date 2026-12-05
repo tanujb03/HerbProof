@@ -38,8 +38,8 @@ services:
         generateValue: true
       - key: LLM_PRIMARY
         value: gemini
-      - key: LLM_MODEL # free-tier model verified in ADR-0006
-        value: gemini-3.5-flash
+      - key: LLM_MODEL # the free-tier model on AI Studio (ADR-0006)
+        value: gemini-3.5-flash-lite
       - key: GOOGLE_API_KEY
         sync: false
       - key: LLM_FALLBACK
@@ -48,8 +48,8 @@ services:
         sync: false
       - key: STORAGE_DRIVER
         value: postgres
-      - key: COPILOT_GLOBAL_DAILY_CAP
-        sync: false
+      - key: COPILOT_GLOBAL_DAILY_CAP # 80% of RPD 500 (ADR-0006)
+        value: '400'
       - key: SARVAM_API_KEY # optional, off by default
         sync: false
       - key: SANDBOX_ENABLED

@@ -19,7 +19,7 @@ import { z } from 'zod';
 
 import { env } from '../../config/env.js';
 
-import { SPIKE_MODEL, SYSTEM_PROMPT } from './model.js';
+import { LANGCHAIN_THINKING_CONFIG, SPIKE_MODEL, SYSTEM_PROMPT } from './model.js';
 import { ME_SUMMARY_DESCRIPTION, meSummary } from './tools.js';
 
 import type { AIMessage, BaseMessage } from '@langchain/core/messages';
@@ -35,6 +35,7 @@ function model() {
     model: SPIKE_MODEL,
     apiKey: env.GOOGLE_API_KEY,
     temperature: 0,
+    thinkingConfig: LANGCHAIN_THINKING_CONFIG,
   });
 }
 

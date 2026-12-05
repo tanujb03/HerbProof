@@ -8,7 +8,7 @@
 HerbProof must cost ₹0/month (G6, S8): no card-required or metered plans. The SDD asked P14 to verify each provider's limits and record them with dates and sources, because they shape the architecture (cold starts, pool sizes, Copilot quota, evidence size caps).
 
 ## Decision
-Web on **Vercel Hobby**, API on **Render free** (Singapore), Postgres on **Neon free** (Singapore, `aws-ap-southeast-1`), LLM **Gemini API free tier** with `gemini-3.5-flash`. Deployed 5 Dec 2026:
+Web on **Vercel Hobby**, API on **Render free** (Singapore), Postgres on **Neon free** (Singapore, `aws-ap-southeast-1`), LLM **Gemini API free tier** with `gemini-3.5-flash-lite` (RPD 500, cap 400). Deployed 5 Dec 2026:
 - Web: Vercel project `herbproof` (root `apps/web`, Node 24, pnpm 11 via corepack).
 - API: Render `herbproof-api` → https://herbproof-api.onrender.com
 - DB: Neon project `herbproof` (`icy-waterfall-24792829`, Postgres 18), branches `main` (production) and `dev`. The app uses the pooled URL; migrations use the direct URL (`DIRECT_URL`).
@@ -33,10 +33,13 @@ Web on **Vercel Hobby**, API on **Render free** (Singapore), Postgres on **Neon 
 - Implications: evidence blobs stay capped (5 MB/file, ~50 sandbox files); LangGraph checkpoints share the 1 GB; Prisma pool `max: 5` (SDD §18).
 
 ### Gemini API free tier ([rate limits](https://aistudio.google.com/docs/rate-limits), [pricing](https://aistudio.google.com/docs/pricing))
-- Limits are **per project, not per API key**; RPD resets at **midnight Pacific**.
-- Per-model free-tier **RPM/TPM/RPD are no longer published on the docs pages**: they appear only on the signed-in AI Studio rate-limit page (https://aistudio.google.com/rate-limit). **Owner to read the numbers for `gemini-3.5-flash` there and set `COPILOT_GLOBAL_DAILY_CAP` ≈ 80% of RPD (SDD §15.10).** Until then the cap stays unset (Copilot quota is built in P78).
-- Free-tier content **is used to improve Google's products** (pricing tables: "Used to improve our products: Yes" on free tiers). Real workspaces show the "don't enter confidential data" notice (`docs/privacy.md`); the sandbox is synthetic.
-- Model probe on 5 Dec 2026 (one "reply ok" call each): `gemini-3.5-flash` ~4 s, `gemini-3.1-flash-lite` ~1.3 s, `gemini-flash-lite-latest` ~7 s, `gemini-3.7-flash` ~28 s, `gemini-3.8-flash` ~46 s, `gemini-2.5-flash` closed to new users. Chosen: **`gemini-3.5-flash`** (speed + tool calling); fallback candidate `gemini-3.1-flash-lite`.
+- Limits are **per project, not per API key**; RPD resets at **midnight Pacific**. Per-model free-tier numbers are no longer on the docs pages, only on the signed-in AI Studio rate-limit page.
+- **Owner's AI Studio rate-limit page (5 Dec 2026) lists only `gemini-3.5-flash-lite` on the free tier, at 500 requests/day (RPD).** So `gemini-3.5-flash` is not available to us, even though a single probe call to it answered earlier the same day.
+- **Model: `gemini-3.5-flash-lite`** (`LLM_MODEL` default). **Daily cap: `COPILOT_GLOBAL_DAILY_CAP=400`** (80% of RPD 500, SDD §15.10), set on Render by the owner and the documented default in the env schema and `.env.example`.
+- **Thinking level `low`** (never `minimal`: Google warns it can end multi-step tool use early). Set once in the model config (`apps/api/src/copilot/spike/model.ts` → real agent in P74).
+- Live probe (5 Dec 2026, thinking `low`): plain answer 1.6–1.9 s; a `me_summary` function call 3.1 s; deployed Copilot turn on https://herbproof.vercel.app (tool call + streamed answer) complete in 3.7 s.
+- Free-tier content **is used to improve Google's products** (pricing tables: "Used to improve our products: Yes"). Real workspaces show the "don't enter confidential data" notice (`docs/privacy.md`); the sandbox is synthetic.
+- Earlier probe (same day): `gemini-2.5-flash` is closed to new users; `gemini-3.7-flash`/`3.8-flash` answered in 28–46 s.
 
 ### Vercel Hobby ([hobby](https://vercel.com/docs/plans/hobby) updated 2026-11-12, [limits](https://vercel.com/docs/limits) updated 2026-09-16)
 - Functions: **300 s** max duration, 2 GB / 1 vCPU; **1,000,000** invocations; 4 active CPU-hours; 360 GB-hrs memory.
@@ -56,8 +59,8 @@ Web on **Vercel Hobby**, API on **Render free** (Singapore), Postgres on **Neon 
 ## Consequences
 - First request after 15 min idle takes ~1 min (Render). The landing warm-up + waking state are mandatory UX (P86, P5x).
 - 750 hours/month is enough for one always-running service only; no second Render service (another reason ADR-0004 keeps LangGraph in-process).
-- Revisit when: Gemini RPD turns out too low for the eval suite (then `gemini-3.1-flash-lite` for evals), Neon storage passes 700 MB, or Vercel/Render change their free plans.
+- Revisit when: 500 RPD (cap 400) turns out too low for real use plus the eval suite (evals run against recorded fixtures where possible), Neon storage passes 700 MB, or Vercel/Render change their free plans.
 
 ## Verification
-- Pages read on 2026-12-05 (URLs above). Render, Neon and Vercel numbers quoted from those pages; Gemini per-model limits pending the owner's AI Studio check.
+- Pages read on 2026-12-05 (URLs above). Render, Neon and Vercel numbers quoted from those pages; Gemini limits from the owner's AI Studio rate-limit page (flash-lite, RPD 500).
 - Deployed services verified 2026-12-05: `GET https://herbproof-api.onrender.com/api/health` → `{"ok":true}`, `/api/ready` → `{"ok":true}` (Neon reachable), `/api/copilotkit/info` without a session → 401.
