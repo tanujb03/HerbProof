@@ -7,13 +7,15 @@ services:
     plan: free
     region: singapore
     rootDir: .
-    # --prod=false: Render sets NODE_ENV=production, but the build needs devDependencies (prisma, tsc).
-    # `generate` runs explicitly because a filtered build bypasses Turborepo's generate task.
+    # NODE_ENV=development for the install only: the build needs devDependencies (prisma, tsc) while the
+    # service runs with NODE_ENV=production. `generate` and the shared build run explicitly because a
+    # filtered build bypasses Turborepo's task graph. Migrations use DIRECT_URL (prisma.config.ts).
     buildCommand: >-
       corepack enable &&
-      pnpm install --frozen-lockfile --prod=false &&
+      NODE_ENV=development pnpm install --frozen-lockfile &&
       pnpm --filter @herbproof/api exec prisma migrate deploy &&
       pnpm --filter @herbproof/api generate &&
+      pnpm --filter @herbproof/shared build &&
       pnpm --filter @herbproof/api build
     startCommand: node apps/api/dist/main.js
     healthCheckPath: /api/health
