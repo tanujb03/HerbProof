@@ -375,6 +375,51 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "hi": "ड्राफ़्ट विनिर्देश संस्करण के पैरामीटर और नोट्स संपादित करें",
         "mr": "मसुदा विनिर्देश आवृत्तीचे पॅरामीटर आणि नोंदी संपादित करा"
       }
+    },
+    {
+      "name": "transfer.cancel",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "COLLECTOR",
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Cancel a dispatched transfer before it is received; the lot becomes usable again",
+        "hi": "प्राप्ति से पहले भेजे गए ट्रांसफ़र को रद्द करें; लॉट फिर से उपयोग योग्य होगा",
+        "mr": "स्वीकारण्यापूर्वी पाठवलेले हस्तांतरण रद्द करा; लॉट पुन्हा वापरता येईल"
+      }
+    },
+    {
+      "name": "transfer.dispatch",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "COLLECTOR",
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Dispatch a whole lot to a partner organisation (split first to send part of it)",
+        "hi": "पूरा लॉट किसी साझेदार संगठन को भेजें (हिस्सा भेजने के लिए पहले बाँटें)",
+        "mr": "संपूर्ण लॉट भागीदार संस्थेला पाठवा (काही भाग पाठवायचा असल्यास आधी विभागा)"
+      }
+    },
+    {
+      "name": "transfer.receive",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "COLLECTOR",
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Receive an incoming transfer, recording the quantity received and any damage",
+        "hi": "आने वाला ट्रांसफ़र प्राप्त करें, प्राप्त मात्रा और कोई नुक़सान दर्ज करें",
+        "mr": "येणारे हस्तांतरण स्वीकारा, मिळालेले प्रमाण आणि नुकसान नोंदवा"
+      }
     }
   ],
   "queries": [
@@ -508,6 +553,28 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "How much file storage your organisation uses, and what's left",
         "hi": "आपका संगठन कितना फ़ाइल संग्रहण इस्तेमाल करता है, और कितना बचा है",
         "mr": "तुमची संस्था किती फाइल साठवण वापरते आणि किती उरली आहे"
+      }
+    },
+    {
+      "name": "transfer.get",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show a transfer by its code: lot, parties, quantities and discrepancy",
+        "hi": "कोड से ट्रांसफ़र दिखाएँ: लॉट, पक्ष, मात्रा और अंतर",
+        "mr": "कोडनुसार हस्तांतरण दाखवा: लॉट, पक्ष, प्रमाण आणि तफावत"
+      }
+    },
+    {
+      "name": "transfer.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List incoming or outgoing transfers, newest first (filter by status)",
+        "hi": "आने वाले या जाने वाले ट्रांसफ़र की सूची, नवीनतम पहले (स्थिति से छाँटें)",
+        "mr": "येणारी किंवा जाणारी हस्तांतरणे, नवीनतम आधी (स्थितीनुसार)"
       }
     }
   ]

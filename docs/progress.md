@@ -146,6 +146,10 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P30 · Rules as implemented:** merge needs ≥ 2 whole lots of one material + form; split keeps the remainder (DEPLETED at 0); process needs one material across inputs, output form chosen, losses only MOISTURE/FOREIGN_MATTER/DUST/SPILLAGE/OTHER (transit losses belong to receive), edges allocate the output by input share with the largest-remainder method (`allocateProportionally`, shared). A lot the org neither holds nor originated → `E_NOT_FOUND` (no existence leak); originated but no longer held → `E_NOT_HOLDER`. Output lots are DERIVED, ACTIVE, coded `LOT-…`, operation coded `OP-…`.
 - **P30 · `checkBalance` in shared:** exact, no tolerance, also rejects negative amounts; the web MassBalanceBar must import it from `@herbproof/shared`.
 - **P30 · Lock-hold timing (owner request):** `core/metrics/lockTiming.ts` records lock-acquired → commit/rollback per transaction; the runner logs it at debug (`lockHeldMs`). Under 20 mixed concurrent operations on 6 overlapping lots (local Docker Postgres, 3 samples): **p50 ≈ 2.5 ms, p95 51–71 ms, max 64–82 ms**. The tail is dominated by waits on the shared `code_counter` row (every operation takes an `OP` code and output `LOT` codes).
+- **P31 · Transfer rules as implemented:** dispatch locks the lot, requires holder + ACTIVE/non-recalled (R6) + an ACTIVE partner link (PENDING/REVOKED/none → `E_PARTNER_REQUIRED`); the holder stays the sender until receipt (the lot is IN_TRANSIT, so nobody can use it). Cancel/receive change the transfer only `WHERE status = 'DISPATCHED'` after locking the lot row: a second receive, a receive after cancel and a cancel after receive are all `E_CONFLICT_VERSION` (409), including when they race. The sender trying to receive or the receiver trying to cancel → `E_FORBIDDEN`; a third org → `E_NOT_FOUND`. Receive does not re-check the partner link, so goods already in transit are never stranded by a revoke.
+- **P31 · Receive:** a RECEIVE operation in the receiver's org with the lot as input (dispatched) and output (received), plus TRANSIT_DAMAGE / TRANSIT_SHORTAGE losses, so the conservation invariant holds across orgs. Received 0 → the lot is DEPLETED. Receipt notes are appended to the dispatch note. "Optional evidence" = `evidenceIds` already uploaded to the transfer (evidence `linkedType TRANSFER`, P23 route); each must belong to this transfer and the receiver's org; recorded in the operation's params.
+- **P31 · Notifications:** `core/notify/notify.ts` writes `notification` rows in the command's transaction. Besides "notify the sender" on receipt (`TRANSFER_RECEIVED[_WITH_DISCREPANCY]`), the receiver is told about dispatch (`TRANSFER_INCOMING`) and cancel (`TRANSFER_CANCELLED`); the inbox UI comes later.
+- **P31 · Transfer DTO:** both parties see the same record with `direction` from the viewer's side; lot info is code, material and form only (no collector names, notes or coordinates). `transfer.list` pages by uuidv7 id (time-ordered).
 
 ## Design drift
 
@@ -295,3 +299,10 @@ Lock-hold p95 under contention: 51–71 ms (see Deviations).
 Deviations: ledger design, ReadCommitted, TypedSQL/CI order, rule details, shared balance, lock timing; see Deviations.
 Design drift: none
 Next: P31
+
+### P31 · Transfers
+Changes: shared `schemas/transfers.ts`; `modules/transfers/{dto,commands,queries}.ts` (`transfer.dispatch`, `transfer.cancel`, `transfer.receive`, `transfer.list`, `transfer.get`, all with previews/`criticalFields` where they write); `core/notify/notify.ts`; manifest regenerated.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 258: transfers 15 — no/PENDING/REVOKED partner → `E_PARTNER_REQUIRED`, dispatch to IN_TRANSIT + TR code + notify, R6 refusals, foreign lot, self-dispatch, receive math 185 → 180 + 4 + 1 short with RECEIVE op + transit losses + sender notification + holder change, clean receipt, over-receipt, double receive sequential + concurrent → conflict, only receiver receives, evidence check, cancel by sender only, cancel after receipt rejected, cancel racing receive, list/get by direction and code, receiver's shared lot view, roles; the non-member 403 matrix picked up all five automatically) · build ✓
+Deviations: rules, receive operation, notifications, DTO; see Deviations.
+Design drift: none
+Next: P32
