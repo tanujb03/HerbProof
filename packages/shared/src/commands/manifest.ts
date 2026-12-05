@@ -174,6 +174,48 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "operation.merge",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Merge two or more whole lots of the same material and form into one new lot",
+        "hi": "एक ही सामग्री और रूप के दो या अधिक पूरे लॉट को एक नए लॉट में मिलाएँ",
+        "mr": "एकाच साहित्य व स्वरूपाचे दोन किंवा अधिक पूर्ण लॉट एका नव्या लॉटमध्ये एकत्र करा"
+      }
+    },
+    {
+      "name": "operation.process",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "PROCESSOR"
+      ],
+      "describe": {
+        "en": "Process lots (clean, dry, grind…) into one output lot, recording losses exactly",
+        "hi": "लॉट को प्रोसेस करें (सफ़ाई, सुखाना, पीसना…) और नुक़सान ठीक-ठीक दर्ज करें",
+        "mr": "लॉटवर प्रक्रिया करा (स्वच्छता, वाळवणे, दळणे…) आणि तूट अचूक नोंदवा"
+      }
+    },
+    {
+      "name": "operation.split",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "COLLECTOR",
+        "PROCESSOR",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Split part of a lot into one or more new lots; the rest stays in the original",
+        "hi": "लॉट के हिस्से को एक या अधिक नए लॉट में बाँटें; बाक़ी मूल लॉट में रहता है",
+        "mr": "लॉटचा भाग एक किंवा अधिक नव्या लॉटमध्ये विभागा; उरलेले मूळ लॉटमध्ये राहते"
+      }
+    },
+    {
       "name": "org.create",
       "tier": "WRITE",
       "scope": "USER",

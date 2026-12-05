@@ -11,6 +11,8 @@ import {
   requestHash,
   storeResponse,
 } from '../idempotency/idempotency.js';
+import { logger } from '../logger.js';
+import { recordLockRelease } from '../metrics/lockTiming.js';
 
 import { verify } from './confirmation.js';
 import { getCommand, getQuery } from './registry.js';
@@ -32,6 +34,14 @@ function assertAllowed(def: AnyCommandDef | AnyQueryDef, ctx: AnyCtx): void {
   if (def.roles === 'ANY_MEMBER') return;
   const held: readonly string[] = ctx.roles;
   if (!def.roles.some((r) => held.includes(r))) throw new AppError('E_FORBIDDEN');
+}
+
+/** Lot row locks are released at commit/rollback: record how long they were held. */
+function reportLockHold(tx: object | null, command: string, ok: boolean): void {
+  if (!tx) return;
+  const ms = recordLockRelease(tx, command, ok);
+  if (ms !== null)
+    logger.debug({ command, lockHeldMs: Math.round(ms * 10) / 10, ok }, 'lot locks released');
 }
 
 export async function runCommand(
@@ -65,10 +75,12 @@ export async function runCommand(
     if (replay !== null) return replay as CommandResult<unknown>;
   }
 
+  let lastTx: object | null = null;
   try {
     // 6. One transaction for everything below.
-    return await withTx(
+    const result = await withTx(
       async (tx) => {
+        lastTx = tx;
         // 7. Record-level policy, then the domain logic.
         if (def.policy) await def.policy(ctx, input, tx);
         const output: unknown = def.output.parse(await def.handler(ctx, input, tx));
@@ -101,7 +113,10 @@ export async function runCommand(
       },
       { isolationLevel: def.isolation ?? 'ReadCommitted' },
     );
+    reportLockHold(lastTx, def.name, true);
+    return result;
   } catch (err) {
+    reportLockHold(lastTx, def.name, false);
     // A concurrent request with the same key committed first: replay it (or report a mismatch).
     if (useIdempotency && isDuplicateKeyError(err)) {
       const replay = await findReplay(ctx.user.id, key, hash);

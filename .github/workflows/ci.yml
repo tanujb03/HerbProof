@@ -56,14 +56,15 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # Before lint/typecheck: TypedSQL (`prisma generate --sql`) reads the migrated schema.
+      - name: Migrate test database
+        run: pnpm --filter @herbproof/api exec prisma migrate deploy
+
       - name: Lint
         run: pnpm lint
 
       - name: Typecheck
         run: pnpm typecheck
-
-      - name: Migrate test database
-        run: pnpm --filter @herbproof/api exec prisma migrate deploy
 
       - name: Test
         run: pnpm test
