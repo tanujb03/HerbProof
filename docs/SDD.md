@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.4 (4 Dec 2026: motion system + micro-interaction catalogue, HUD page headers; v1.3 visible-agent Copilot, rendered hero; see §29) |
-| Date | 4 Dec 2026 |
+| Version | 1.4.1 (5 Dec 2026: lot declaration columns, submit read-back, storage budget, strict public lot view; v1.4 motion system; see §29) |
+| Date | 5 Dec 2026 |
 | Owner | Tanuj |
 | Executor | Claude Code (implementation), Claude (design/review) |
 | Supersedes | Build plan v2.1 (scope and schedule carried forward); v1.5 handoff (background only) |
@@ -557,7 +557,7 @@ herbproof/
 | col | type | notes |
 |---|---|---|
 | id | uuid | |
-| code | text unique | |
+| code | text unique **null** | `LOT-2026-000123`, assigned at submit; NULL only while DRAFT (CHECK `status = 'DRAFT' OR code IS NOT NULL`) |
 | holder_org_id | uuid | current custodian |
 | origin_org_id | uuid | org that created it |
 | material_id | uuid | |
@@ -571,10 +571,17 @@ herbproof/
 | harvest_date | date null | SOURCE only |
 | declared_by | uuid | |
 | submitted_at | timestamptz null | |
-| row_version | int | |
+| package_count | int null | ≥ 0 (CHECK) |
+| package_type | text null | e.g. jute bags |
+| collector_names | text[] default {} | **personal data**: own view only, never public or cross-org (§17) |
+| notes | text null | **own view only**, never public or cross-org |
+| row_version | int | optimistic concurrency for drafts |
 | created_at | timestamptz | |
+| updated_at | timestamptz | `lot.list` cursor `(updated_at, id)` |
 
-Indexes: `(holder_org_id, status)`, `(material_id)`.
+Indexes: `(holder_org_id, status)`, `(material_id)`, `(holder_org_id, updated_at desc, id desc)`. Cultivation (cultivated/wild) is read from the site, not stored on the lot.
+
+**Lot views (v1.4.1):** the declaring (origin) org gets the own view (`view: 'OWN'`). Every other org, and every public surface, gets only the strict public view (`PublicLotDTO`, `view: 'SHARED'`): no collector names, notes, `declared_by`, site name or coordinates; the site appears at its public precision (`toPublicSite`). Both DTOs give `qtyG` as a string and `qtyKg` with 3 decimals.
 
 **Displayed alert (derived, not stored):** `RECALLED` if `recalled_at` is set; else `UNDER_INVESTIGATION` if the lot has any OPEN `investigation_flag`; else `NONE`.
 
@@ -651,12 +658,15 @@ audit_event (append-only, references everything by type/id)
 
 **Lot.status**
 ```
-DRAFT --submit--> ACTIVE
+DRAFT --submit--> ACTIVE   (read-back rule, below)
+DRAFT --discard--> (deleted; the audit event keeps it)
 ACTIVE --dispatch--> IN_TRANSIT --receive--> ACTIVE (holder changes)
 ACTIVE --consumed fully by op--> DEPLETED
 QA disposition creates child lots: ACCEPT→ACTIVE, QUARANTINE→QUARANTINED, REJECT→REJECTED; parent→DEPLETED
 QUARANTINED --qa.release (RESERVED) --> ACTIVE ; QUARANTINED --qa.reject (RESERVED)--> REJECTED
 ```
+**Submit read-back rule (v1.4.1):** `lot.submit` carries `expectedRowVersion` and the critical values the person (or the Copilot read-back) confirmed: `qtyKg`, `materialId`, `siteId`, `harvestDate`. The server refuses with `E_CONFLICT_VERSION` unless they equal the stored draft exactly, so nothing other than what was seen can be submitted. Submit assigns the code, sets `submitted_at` and `initial_qty_g = qty_g`, and writes a CREATE operation whose single output is the lot (lineage root). Drafts may lack site and harvest date; submit requires both (harvest date not in the future, Asia/Kolkata). After submit, declaration fields change only through `lot.amend` (one `lot_amendment` row per field, with a reason) and quantity only through operations (R3).
+
 **Investigation flag:** `OPEN → CLEARED`. Raising a flag on a root lot creates one flag per lot in the recall impact set (§12.5), with each flag getting its own audit event. A lot's displayed alert is derived (§9.2).
 **Recall:** `lot.recall` (RESERVED, holder QA only) sets `recalled_at`; it is terminal.
 
@@ -1088,7 +1098,7 @@ Motion is a system, not decoration: the catalogue MI-01…MI-32 (design-system.m
 | Rate limits | Global 300 req/min/IP; commands 60/min/user; Copilot per §15.10 |
 | Prompt injection | Record text is fenced as data in prompts; no tool can change permissions; confirmation tokens; RESERVED never executable via Copilot; evidence file contents are never sent to the LLM in v1 |
 | Secrets | Env vars only; `.env.example` documents them; no secrets in the client bundle (only `NEXT_PUBLIC_*` that are safe) |
-| Privacy | Site coordinates never public; public passport whitelist; free-tier LLM notice; HerbProof never receives or stores audio (browser speech services may, as disclosed, §15.9); account deletion → anonymise the user (keep the audit actor as "deleted user #id") |
+| Privacy | Site coordinates never public; collector names and lot notes are personal data, shown only to the declaring org (strict `PublicLotDTO` everywhere else, v1.4.1); public passport whitelist; free-tier LLM notice; HerbProof never receives or stores audio (browser speech services may, as disclosed, §15.9); account deletion → anonymise the user (keep the audit actor as "deleted user #id") |
 | Audit | Append-only trigger; audit view for admins |
 | Dependencies | `pnpm audit` in CI (fail on high/critical in prod deps); Renovate optional |
 
@@ -1327,6 +1337,16 @@ NEXT_PUBLIC_APP_NAME=HerbProof
 ---
 
 ## 29. Change log
+
+### v1.4.1 (5 Dec 2026): lot declaration, read-back, storage budget, public lot view
+| # | Change | Where |
+|---|---|---|
+| 1 | `lot` gains `package_count`, `package_type`, `collector_names`, `notes`, `updated_at`; `code` is NULL until submit, with a CHECK that only drafts may lack it; list index `(holder_org_id, updated_at, id)` | §9.2 lot |
+| 2 | Submit read-back rule: submit carries the confirmed critical values and refuses on any difference | §10 |
+| 3 | Strict public lot view (`PublicLotDTO`): collector names, notes and site coordinates never leave the declaring org; the passport builds on it | §9.2 lot, §17 |
+| 4 | Evidence storage budget: `storage_counter`, global 400 MB, 50 MB per org, shared 100 MB sandbox pool, race-safe in the upload transaction | §9.2, §17, ADR-0006 |
+| 5 | `evidence_blob.mime`; WebP allowed; MIME/size CHECKs | §9.2, §17 |
+
 
 ### v1.1 (4 Dec 2026): verification pass
 | # | Issue in v1.0 | Fix |
