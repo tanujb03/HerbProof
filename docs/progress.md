@@ -139,6 +139,7 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P23 · Supersede:** a new row with `supersedes_id`, same link, old file kept; a file already replaced can't be replaced again (`E_CONFLICT_VERSION`).
 - **P23 · S3:** `s3Storage` is a stub that fails loudly (`STORAGE_DRIVER=s3` not implemented), per D4.
 - **Storage budget (owner request, 5 Dec):** `storage_counter` (scopes `GLOBAL`, `SANDBOX`, `ORG:<uuid>`; CHECK ≥ 0; seeded from existing files by the migration). The upload transaction reserves space with a row-locked upsert, GLOBAL first then the org's pool, before writing the blob; over a limit → `E_STORAGE_FULL` (global 400 MB) or `E_ORG_QUOTA` (50 MB per org, or the shared 100 MB sandbox pool), both HTTP 422, and the whole transaction (increments included) rolls back. `releaseStorage` exists for the sandbox reset (P48) and future deletions; nothing deletes evidence yet (supersede keeps the old file, so replaced files still count). Messages: API English with the limit; web `errors.E_STORAGE_FULL` / `errors.E_ORG_QUOTA` in en/hi/mr. Query `storage.usage` (any member) for the settings screen.
+- **Strict public lot view (owner request, 5 Dec):** `PublicLotDTO` / `toPublicLot()` in `packages/shared/src/schemas/lots.ts`, same pattern as `toPublicSite`: `view: 'SHARED'`, `.strict()` at every level (lot, material, orgs, public site). Collector names, notes, `declared_by`, site name/id and coordinates can never appear; a stray field fails parsing. The own view carries `view: 'OWN'` and is only for the declaring (origin) org; `lot.list` / `lot.get` return the discriminated union `LotView`. **P47 (public passport) and any lineage/recall summary for other orgs must build only on `PublicLotDTO` (via `toPublicLot`), never on the own `LotDTO` or a Prisma row.**
 
 ## Design drift
 
@@ -274,3 +275,7 @@ Next: chapter 03 report, then P30 (chapter 04)
 ### Owner change · storage budget
 Changes: migration `storage_budget`, `core/storage/budget.ts` (reserve/release/usage), upload path reserves before writing, `storage.usage` query, env `EVIDENCE_TOTAL_BUDGET_MB=400` / `EVIDENCE_ORG_QUOTA_MB=50` / `EVIDENCE_SANDBOX_POOL_MB=100` (env schema, `.env.example`, `render.yaml`), error codes `E_STORAGE_FULL` / `E_ORG_QUOTA` (API + shared + web messages en/hi/mr), ADR-0006, SDD §9.2/§17.
 Tests: storage-budget 6 (usage, org quota with full rollback, org-quota race → exactly one succeeds, shared sandbox pool, global-budget race across two orgs, release never below zero) + evidence 11 still green.
+
+### Owner change · strict public lot view
+Changes: shared `PublicLotDTO`, `toPublicLot`, `LotView`, `view` discriminator on `LotDTO`; API `toLotDTO` (own only) + `toLotView` (own vs shared) used by `lot.list` / `lot.get`.
+Tests: public-lot 4 (unit: no personal data even from a full row; stray fields fail at top level and nested; integration: the declaring org sees `OWN`, a partner holding the lot after a transfer sees only `SHARED` from `lot.get` and `lot.list`, with no names, notes, site name or coordinates anywhere in the JSON) + lots 15 green.

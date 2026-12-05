@@ -1,5 +1,5 @@
 // Lot DTO mapping (P22 step 3): qtyG as a BigInt-safe string AND qtyKg with 3 decimals.
-import { gramsToKgString, toPublicSite, type LotDTO } from '@herbproof/shared';
+import { gramsToKgString, toPublicLot, type LotDTO, type LotView } from '@herbproof/shared';
 
 import type { Prisma } from '../../generated/prisma/client.js';
 
@@ -22,21 +22,10 @@ export function deriveAlert(lot: {
   return lot.flags.length > 0 ? 'UNDER_INVESTIGATION' : 'NONE';
 }
 
-export function toLotDTO(lot: LotWithRefs, viewerOrgId: string): LotDTO {
-  const ownSite = lot.originOrgId === viewerOrgId;
-  const site = lot.site
-    ? ownSite
-      ? {
-          id: lot.site.id,
-          name: lot.site.name,
-          type: lot.site.type,
-          district: lot.site.district,
-          state: lot.site.state,
-        }
-      : // Other orgs see the site only at its public precision (SDD §4.4, §17): no id, name or coordinates.
-        { id: null, name: null, ...toPublicSite(lot.site) }
-    : null;
+/** The declaring org's own view (personal data included). Only for the origin org. */
+export function toLotDTO(lot: LotWithRefs): LotDTO {
   return {
+    view: 'OWN',
     id: lot.id,
     code: lot.code,
     status: lot.status,
@@ -50,19 +39,36 @@ export function toLotDTO(lot: LotWithRefs, viewerOrgId: string): LotDTO {
     initialQtyKg: gramsToKgString(lot.initialQtyG),
     holderOrg: lot.holderOrg,
     originOrg: lot.originOrg,
-    site,
+    site: lot.site
+      ? {
+          id: lot.site.id,
+          name: lot.site.name,
+          type: lot.site.type,
+          district: lot.site.district,
+          state: lot.site.state,
+        }
+      : null,
     cultivation: lot.site?.type ?? null,
     harvestDate: lot.harvestDate ? lot.harvestDate.toISOString().slice(0, 10) : null,
     packageCount: lot.packageCount,
     packageType: lot.packageType,
-    collectorNames: ownSite ? lot.collectorNames : [],
-    notes: ownSite ? lot.notes : null,
+    collectorNames: lot.collectorNames,
+    notes: lot.notes,
     declaredBy: lot.declaredBy,
     submittedAt: lot.submittedAt?.toISOString() ?? null,
     rowVersion: lot.rowVersion,
     createdAt: lot.createdAt.toISOString(),
     updatedAt: lot.updatedAt.toISOString(),
   };
+}
+
+/**
+ * What a viewer may see: the own view for the declaring (origin) org, otherwise the strict public
+ * view: no collector names, notes, site name or coordinates (SDD §4.4, §17).
+ */
+export function toLotView(lot: LotWithRefs, viewerOrgId: string): LotView {
+  if (lot.originOrgId === viewerOrgId) return toLotDTO(lot);
+  return toPublicLot({ ...lot, alert: deriveAlert(lot) });
 }
 
 export const toDate = (ymd: string): Date => new Date(`${ymd}T00:00:00Z`);

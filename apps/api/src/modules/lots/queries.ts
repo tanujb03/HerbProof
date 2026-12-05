@@ -12,7 +12,7 @@ import { canSeeLot } from '../../core/authz/policies.js';
 import { defineQuery } from '../../core/command/defineQuery.js';
 import { AppError } from '../../core/errors/AppError.js';
 
-import { lotInclude, toLotDTO } from './dto.js';
+import { lotInclude, toLotView } from './dto.js';
 
 import type { Prisma } from '../../generated/prisma/client.js';
 
@@ -78,7 +78,7 @@ export const lotList = defineQuery({
     const page = rows.slice(0, input.limit);
     const last = page.at(-1);
     return {
-      items: page.map((l) => toLotDTO(l, ctx.orgId)),
+      items: page.map((l) => toLotView(l, ctx.orgId)),
       nextCursor: rows.length > input.limit && last ? encodeCursor(last.updatedAt, last.id) : null,
     };
   },
@@ -127,7 +127,7 @@ export const lotGet = defineQuery({
       db.auditEvent.count({ where: { entityId: { in: [lot.id, ...amendmentIds] } } }),
     ]);
     return {
-      ...toLotDTO(lot, ctx.orgId),
+      ...toLotView(lot, ctx.orgId),
       counts: { lineage, custody, lab, qa, evidence, history },
     };
   },

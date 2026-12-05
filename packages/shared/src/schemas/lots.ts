@@ -3,7 +3,9 @@ import { z } from 'zod';
 
 import { isFutureDateInIndia } from '../dates.js';
 import { Form, LotStatus, OriginType, PlantPart, SiteType, Via } from '../enums.js';
-import { kgToGrams } from '../units.js';
+import { gramsToKgString, kgToGrams } from '../units.js';
+
+import { PublicSiteDTO, toPublicSite } from './sites.js';
 
 /** Quantity typed in kg (≤ 3 decimals), carried as exact integer grams. Must be > 0. */
 export const QtyKg = z
@@ -109,7 +111,9 @@ export const LotAlert = z.enum(['NONE', 'UNDER_INVESTIGATION', 'RECALLED']);
 
 const OrgRef = z.object({ id: z.uuid(), name: z.string() });
 
+/** The declaring/holding org's own view (personal data included). */
 export const LotDTO = z.object({
+  view: z.literal('OWN'),
   id: z.uuid(),
   code: z.string().nullable(),
   status: z.enum(LotStatus),
@@ -160,7 +164,106 @@ export const LotCounts = z.object({
   evidence: z.number().int(),
   history: z.number().int(),
 });
-export const LotDetailDTO = LotDTO.extend({ counts: LotCounts });
+/**
+ * The ONLY lot shape for public or cross-org output (SDD §4.4, §17): no collector names, no notes,
+ * no site name or coordinates (the site is the strict public view at its public precision).
+ * `.strict()` at every level, so a stray field is a hard error, never a leak. The passport (P47)
+ * and lineage summaries must build on this DTO.
+ */
+export const PublicLotDTO = z
+  .object({
+    view: z.literal('SHARED'),
+    id: z.uuid(),
+    code: z.string().nullable(),
+    status: z.enum(LotStatus),
+    alert: LotAlert,
+    originType: z.enum(OriginType),
+    material: z
+      .object({
+        id: z.uuid(),
+        botanicalName: z.string(),
+        plantPart: z.enum(PlantPart),
+        commonNames: z.array(z.string()),
+      })
+      .strict(),
+    form: z.enum(Form),
+    qtyG: z.string(),
+    qtyKg: z.string(),
+    initialQtyG: z.string(),
+    initialQtyKg: z.string(),
+    holderOrg: OrgRef.strict(),
+    originOrg: OrgRef.strict(),
+    site: PublicSiteDTO.nullable(),
+    cultivation: z.enum(SiteType).nullable(),
+    harvestDate: z.string().nullable(),
+    submittedAt: z.string().nullable(),
+    updatedAt: z.string(),
+  })
+  .strict();
+export type PublicLotDTO = z.infer<typeof PublicLotDTO>;
+
+/** Structural input for toPublicLot (a lot row with its material, orgs and site). */
+export interface PublicLotSource {
+  id: string;
+  code: string | null;
+  status: z.infer<typeof PublicLotDTO>['status'];
+  alert: z.infer<typeof LotAlert>;
+  originType: z.infer<typeof PublicLotDTO>['originType'];
+  material: {
+    id: string;
+    botanicalName: string;
+    plantPart: z.infer<typeof PublicLotDTO>['material']['plantPart'];
+    commonNames: string[];
+  };
+  form: z.infer<typeof PublicLotDTO>['form'];
+  qtyG: bigint;
+  initialQtyG: bigint;
+  holderOrg: { id: string; name: string };
+  originOrg: { id: string; name: string };
+  site: Parameters<typeof toPublicSite>[0] | null;
+  harvestDate: Date | null;
+  submittedAt: Date | null;
+  updatedAt: Date;
+}
+
+/** Build the public view field by field (never by spreading a row), then validate strictly. */
+export function toPublicLot(lot: PublicLotSource): PublicLotDTO {
+  return PublicLotDTO.parse({
+    view: 'SHARED',
+    id: lot.id,
+    code: lot.code,
+    status: lot.status,
+    alert: lot.alert,
+    originType: lot.originType,
+    material: {
+      id: lot.material.id,
+      botanicalName: lot.material.botanicalName,
+      plantPart: lot.material.plantPart,
+      commonNames: lot.material.commonNames,
+    },
+    form: lot.form,
+    qtyG: lot.qtyG.toString(),
+    qtyKg: gramsToKgString(lot.qtyG),
+    initialQtyG: lot.initialQtyG.toString(),
+    initialQtyKg: gramsToKgString(lot.initialQtyG),
+    holderOrg: { id: lot.holderOrg.id, name: lot.holderOrg.name },
+    originOrg: { id: lot.originOrg.id, name: lot.originOrg.name },
+    site: lot.site ? toPublicSite(lot.site) : null,
+    cultivation: lot.site?.type ?? null,
+    harvestDate: lot.harvestDate ? lot.harvestDate.toISOString().slice(0, 10) : null,
+    submittedAt: lot.submittedAt?.toISOString() ?? null,
+    updatedAt: lot.updatedAt.toISOString(),
+  });
+}
+
+/** What lot queries return: exactly one of the two shapes, told apart by `view`. */
+export const LotView = z.discriminatedUnion('view', [LotDTO, PublicLotDTO]);
+export type LotView = z.infer<typeof LotView>;
+
+export const LotDetailDTO = z.discriminatedUnion('view', [
+  LotDTO.extend({ counts: LotCounts }),
+  PublicLotDTO.extend({ counts: LotCounts }),
+]);
 
 const csv = <T extends z.ZodType>(item: T) =>
   z.preprocess(
@@ -178,7 +281,7 @@ export const LotListInput = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(25),
 });
 export const LotListOutput = z.object({
-  items: z.array(LotDTO),
+  items: z.array(LotView),
   nextCursor: z.string().nullable(),
 });
 

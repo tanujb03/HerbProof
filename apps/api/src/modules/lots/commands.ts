@@ -89,7 +89,7 @@ export const lotCreateDraft = defineCommand({
       },
       include: lotInclude,
     });
-    return toLotDTO(lot, ctx.orgId);
+    return toLotDTO(lot);
   },
   audit: (_input, out) => [{ entityType: 'LOT', entityId: out.id, after: out }],
   copilot: { expose: true },
@@ -131,7 +131,7 @@ export const lotUpdateDraft = defineCommand({
     });
     if (res.count === 0) throw stale();
     const after = await tx.lot.findUniqueOrThrow({ where: { id: before.id }, include: lotInclude });
-    return { ...toLotDTO(after, ctx.orgId), before: toLotDTO(before, ctx.orgId) };
+    return { ...toLotDTO(after), before: toLotDTO(before) };
   },
   audit: (_input, out) => {
     const { before, ...after } = out;
@@ -156,7 +156,7 @@ export const lotDiscardDraft = defineCommand({
     const lot = await loadOwnDraft(tx, ctx.orgId, input.lotId);
     const gone = await tx.lot.deleteMany({ where: { id: lot.id, status: 'DRAFT' } });
     if (gone.count === 0) throw stale();
-    return { discarded: toLotDTO(lot, ctx.orgId) };
+    return { discarded: toLotDTO(lot) };
   },
   // The row is gone; the audit trail keeps what was discarded.
   audit: (_input, out) => [
@@ -219,7 +219,7 @@ export const lotSubmit = defineCommand({
     });
     const lot = await tx.lot.findUniqueOrThrow({ where: { id: draft.id }, include: lotInclude });
     return {
-      ...toLotDTO(lot, ctx.orgId),
+      ...toLotDTO(lot),
       operationId: operation.id,
       operationCode: operation.code,
     };
@@ -309,7 +309,7 @@ export const lotAmend = defineCommand({
       },
     });
     const after = await tx.lot.findUniqueOrThrow({ where: { id: before.id }, include: lotInclude });
-    return { ...toLotDTO(after, ctx.orgId), amendments };
+    return { ...toLotDTO(after), amendments };
   },
   audit: (input, out) => {
     const { amendments, ...lot } = out;
