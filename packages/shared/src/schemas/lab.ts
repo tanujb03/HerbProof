@@ -243,3 +243,44 @@ export const ResultSetDTO = z.object({
   results: z.array(ResultDTO),
 });
 export type ResultSetDTO = z.infer<typeof ResultSetDTO>;
+
+// ── Evaluation (P42; SDD §12.6, R9) ──
+export const Verdict = z.enum([
+  'CONFORMING',
+  'NON_CONFORMING',
+  'MISSING',
+  'NOT_TESTED',
+  'INCONCLUSIVE',
+  'REPORTED',
+]);
+export const Overall = z.enum(['PASS', 'FAIL', 'INCOMPLETE']);
+
+export const EvaluationDTO = z.object({
+  overall: Overall,
+  specVersionId: z.uuid(),
+  specVersion: z.number().int(),
+  /** The result set evaluated, or null for an unsaved draft preview. */
+  resultSetId: z.uuid().nullable(),
+  resultSetVersion: z.number().int().nullable(),
+  source: z.enum(['SIGNED', 'RESULT_SET', 'DRAFT_PREVIEW']),
+  rows: z.array(
+    z.object({
+      code: z.string(),
+      name: z.string(),
+      verdict: Verdict,
+      value: z.string().nullable(),
+      unit: z.string().nullable(),
+      limit: z.string().nullable(),
+      rule: z.string(),
+      note: z.string().nullable(),
+    }),
+  ),
+});
+export type EvaluationDTO = z.infer<typeof EvaluationDTO>;
+
+export const ResultSetEvaluateInput = z.union([
+  z.object({ resultSetId: z.uuid() }).strict(),
+  z.object({ testOrderId: z.uuid() }).strict(),
+  /** Lab only: evaluate results being entered, without saving them. */
+  z.object({ testOrderId: z.uuid(), draft: z.array(ResultInput).max(60) }).strict(),
+]);

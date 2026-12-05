@@ -354,3 +354,9 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 404: lab-resu
 Deviations: see Deviations (P41).
 Design drift: none
 Next: P42
+
+### P42 · Spec evaluator (IN PROGRESS, session paused at the usage limit)
+Done: pure `modules/lab/evaluator.ts` (SDD §12.6 order: missing/not-tested → unit/method → REPORT_ONLY → "< LOQ" → limits; overall FAIL > INCOMPLETE > PASS), rule strings, 41 table-driven tests incl. 34 single-parameter cases; shared `EvaluationDTO` + `ResultSetEvaluateInput`. Fix: `core/decimal.ts` `decimalToString` (Prisma Decimal#toString gave "1e-8"), used by catalog and result DTOs.
+Extension where §12.6 is silent: "< LOQ" vs MIN/RANGE → NON_CONFORMING when LOQ ≤ min (certainly below), else INCONCLUSIVE; text values vs numeric limits → INCONCLUSIVE; unit/method compare ignores case and spacing.
+Left: query `resultSet.evaluate` (resultSetId | testOrderId → latest SIGNED | testOrderId + draft preview, lab only), its integration tests, isolation-matrix entry, full checks, final P42 commit, then the chapter 05 report (with the ADR-0011 before/after lock numbers).
+Next: finish P42

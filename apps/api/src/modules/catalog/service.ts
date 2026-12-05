@@ -6,14 +6,13 @@ import {
   type SpecVersionDTO,
 } from '@herbproof/shared';
 
+import { decimalToString, type DecimalLike } from '../../core/decimal.js';
 import { AppError } from '../../core/errors/AppError.js';
 
 import type { Db } from '../../core/command/types.js';
 import type { Tx } from '../../db/tx.js';
 
-type DecimalLike = { toString(): string } | null;
-
-const dec = (v: DecimalLike): string | null => (v === null ? null : v.toString());
+const dec = decimalToString;
 
 export function toMaterialDTO(m: {
   id: string;

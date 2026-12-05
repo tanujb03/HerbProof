@@ -14,6 +14,7 @@ import {
 
 import { roles } from '../../core/authz/roles.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
+import { decimalToString } from '../../core/decimal.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
 import { isUniqueViolation } from '../catalog/service.js';
@@ -33,7 +34,7 @@ export const resultSetInclude = {
 } satisfies Prisma.ResultSetInclude;
 export type ResultSetRow = Prisma.ResultSetGetPayload<{ include: typeof resultSetInclude }>;
 
-const dec = (d: { toString(): string } | null) => (d === null ? null : d.toString());
+const dec = decimalToString;
 
 export function toResultSetDTO(rs: ResultSetRow, viewerOrgId: string): ResultSetDTO {
   const isLab = rs.testOrder.labOrgId === viewerOrgId;
