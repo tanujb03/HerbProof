@@ -11,6 +11,7 @@ export * from './schemas/lab.js';
 export * from './schemas/lots.js';
 export * from './schemas/operations.js';
 export * from './schemas/org.js';
+export * from './schemas/qa.js';
 export * from './schemas/sites.js';
 export * from './schemas/transfers.js';
 export * from './units.js';

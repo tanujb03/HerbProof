@@ -279,6 +279,58 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "qa.decide",
+      "tier": "RESERVED",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Decide a QA review: split the reviewed quantity into accepted, quarantined and rejected lots",
+        "hi": "QA समीक्षा का निर्णय: समीक्षित मात्रा को स्वीकृत, क्वारंटीन और अस्वीकृत लॉट में बाँटें",
+        "mr": "QA पुनरावलोकनाचा निर्णय: तपासलेले प्रमाण स्वीकृत, क्वारंटाईन आणि नाकारलेल्या लॉटमध्ये विभागा"
+      }
+    },
+    {
+      "name": "qa.openReview",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Open a QA review of a lot with signed lab results against a spec version",
+        "hi": "हस्ताक्षरित लैब परिणामों वाले लॉट की QA समीक्षा खोलें",
+        "mr": "स्वाक्षरी झालेल्या प्रयोगशाळा निकालांसह लॉटचे QA पुनरावलोकन सुरू करा"
+      }
+    },
+    {
+      "name": "qa.rejectQuarantine",
+      "tier": "RESERVED",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Reject a quarantined lot, with a reason",
+        "hi": "क्वारंटीन लॉट को कारण सहित अस्वीकार करें",
+        "mr": "क्वारंटाईन लॉट कारणासह नाकारा"
+      }
+    },
+    {
+      "name": "qa.releaseQuarantine",
+      "tier": "RESERVED",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Release a quarantined lot back to ACTIVE, with a reason",
+        "hi": "क्वारंटीन लॉट को कारण सहित फिर से सक्रिय करें",
+        "mr": "क्वारंटाईन लॉट कारणासह पुन्हा सक्रिय करा"
+      }
+    },
+    {
       "name": "resultSet.return",
       "tier": "WRITE",
       "scope": "ORG",
@@ -647,6 +699,28 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "List partner organisations and pending partner requests",
         "hi": "साझेदार संगठनों और लंबित अनुरोधों की सूची",
         "mr": "भागीदार संस्था आणि प्रलंबित विनंत्यांची यादी"
+      }
+    },
+    {
+      "name": "qa.dossier",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show the QA dossier of a review: quantities, custody, sample, signed results, evaluation, origins, evidence",
+        "hi": "QA समीक्षा का डोज़ियर दिखाएँ: मात्रा, हस्तांतरण, नमूना, परिणाम, मूल्यांकन, मूल, साक्ष्य",
+        "mr": "QA पुनरावलोकनाचे दस्तऐवज दाखवा: प्रमाण, हस्तांतरण, नमुना, निकाल, मूल्यमापन, मूळ, पुरावे"
+      }
+    },
+    {
+      "name": "qa.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List QA reviews of your organisation, newest first (filter by status)",
+        "hi": "आपके संगठन की QA समीक्षाओं की सूची, नवीनतम पहले",
+        "mr": "तुमच्या संस्थेची QA पुनरावलोकने, नवीनतम आधी"
       }
     },
     {

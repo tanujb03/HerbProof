@@ -16,3 +16,5 @@ import './lab/samples.js';
 import './lab/testOrders.js';
 import './lab/resultSets.js';
 import './lab/queries.js';
+import './qa/commands.js';
+import './qa/queries.js';

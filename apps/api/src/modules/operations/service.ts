@@ -8,7 +8,7 @@ import { lockLotsForUpdate } from '../../db/typed.js';
 
 import type { CodeCursor, Ctx } from '../../core/command/types.js';
 import type { Tx } from '../../db/tx.js';
-import type { OperationType, ProcessStep } from '../../generated/prisma/enums.js';
+import type { LotStatus, OperationType, ProcessStep } from '../../generated/prisma/enums.js';
 import type { LotState, Plan } from './ledger.js';
 
 export interface LockedLotState extends LotState {
@@ -63,6 +63,8 @@ export interface ApplyArgs {
   lots: Map<string, LockedLotState>;
   output: { materialId: string; form: LotState['form'] };
   processSteps?: ProcessStep[];
+  /** Status of each output lot (DISPOSE: ACTIVE / QUARANTINED / REJECTED); default ACTIVE. */
+  outputStatuses?: LotStatus[];
   params?: Record<string, unknown>;
   notes?: string | undefined;
 }
@@ -86,7 +88,7 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
   });
 
   const outputs: OperationResultDTO['outputs'] = [];
-  for (const o of plan.outputs) {
+  for (const [index, o] of plan.outputs.entries()) {
     const lot = await tx.lot.create({
       data: {
         id: uuidv7(),
@@ -97,7 +99,7 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
         form: a.output.form as never,
         qtyG: o.qtyG,
         initialQtyG: o.qtyG,
-        status: 'ACTIVE',
+        status: a.outputStatuses?.[index] ?? 'ACTIVE',
         originType: 'DERIVED',
         declaredBy: ctx.user.id,
         submittedAt: now,

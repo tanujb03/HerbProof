@@ -46,6 +46,7 @@ interface Fixtures {
   sampleId: string;
   testOrderId: string;
   resultSetId: string;
+  reviewId: string;
 }
 
 let fx: Fixtures;
@@ -112,68 +113,97 @@ async function makeLot(x: Actor, over: Record<string, unknown> = {}) {
 /** A's state that no other org may change (R15). */
 async function snapshotA(): Promise<string> {
   const org = fx.a.orgId;
-  const [lots, specs, versions, sites, members, transfers, evidence, amendments, ops, lab] =
-    await Promise.all([
-      prisma.lot.findMany({
-        where: { OR: [{ holderOrgId: org }, { originOrgId: org }] },
-        orderBy: { id: 'asc' },
-        select: {
-          id: true,
-          qtyG: true,
-          status: true,
-          holderOrgId: true,
-          rowVersion: true,
-          recalledAt: true,
-          siteId: true,
-          notes: true,
-        },
-      }),
-      prisma.spec.findMany({ where: { orgId: org }, orderBy: { id: 'asc' } }),
-      prisma.specVersion.findMany({
-        where: { spec: { orgId: org } },
-        orderBy: { id: 'asc' },
-        select: { id: true, status: true, rowVersion: true },
-      }),
-      prisma.site.findMany({ where: { orgId: org }, orderBy: { id: 'asc' } }),
-      prisma.membership.findMany({
-        where: { orgId: org },
-        orderBy: { id: 'asc' },
-        select: { userId: true, roles: true, status: true },
-      }),
-      prisma.transfer.findMany({
-        where: { OR: [{ fromOrgId: org }, { toOrgId: org }] },
-        orderBy: { id: 'asc' },
-        select: { id: true, status: true, receivedG: true },
-      }),
-      prisma.evidence.findMany({
-        where: {
-          OR: [
-            { orgId: org },
-            { linkedId: { in: [fx.lot1.id, fx.lot3.id, fx.shipped.id, fx.draftLotId] } },
-          ],
-        },
-        orderBy: { id: 'asc' },
-        select: { id: true },
-      }),
-      prisma.lotAmendment.count({ where: { lot: { originOrgId: org } } }),
-      prisma.operation.count({ where: { orgId: org } }),
-      prisma.testOrder.findMany({
-        where: { requestingOrgId: org },
-        orderBy: { id: 'asc' },
-        select: {
-          id: true,
-          status: true,
-          sample: { select: { status: true } },
-          resultSets: { select: { status: true, rowVersion: true } },
-        },
-      }),
-    ]);
+  const [
+    lots,
+    specs,
+    versions,
+    sites,
+    members,
+    transfers,
+    evidence,
+    amendments,
+    ops,
+    lab,
+    reviews,
+  ] = await Promise.all([
+    prisma.lot.findMany({
+      where: { OR: [{ holderOrgId: org }, { originOrgId: org }] },
+      orderBy: { id: 'asc' },
+      select: {
+        id: true,
+        qtyG: true,
+        status: true,
+        holderOrgId: true,
+        rowVersion: true,
+        recalledAt: true,
+        siteId: true,
+        notes: true,
+      },
+    }),
+    prisma.spec.findMany({ where: { orgId: org }, orderBy: { id: 'asc' } }),
+    prisma.specVersion.findMany({
+      where: { spec: { orgId: org } },
+      orderBy: { id: 'asc' },
+      select: { id: true, status: true, rowVersion: true },
+    }),
+    prisma.site.findMany({ where: { orgId: org }, orderBy: { id: 'asc' } }),
+    prisma.membership.findMany({
+      where: { orgId: org },
+      orderBy: { id: 'asc' },
+      select: { userId: true, roles: true, status: true },
+    }),
+    prisma.transfer.findMany({
+      where: { OR: [{ fromOrgId: org }, { toOrgId: org }] },
+      orderBy: { id: 'asc' },
+      select: { id: true, status: true, receivedG: true },
+    }),
+    prisma.evidence.findMany({
+      where: {
+        OR: [
+          { orgId: org },
+          { linkedId: { in: [fx.lot1.id, fx.lot3.id, fx.shipped.id, fx.draftLotId] } },
+        ],
+      },
+      orderBy: { id: 'asc' },
+      select: { id: true },
+    }),
+    prisma.lotAmendment.count({ where: { lot: { originOrgId: org } } }),
+    prisma.operation.count({ where: { orgId: org } }),
+    prisma.testOrder.findMany({
+      where: { requestingOrgId: org },
+      orderBy: { id: 'asc' },
+      select: {
+        id: true,
+        status: true,
+        sample: { select: { status: true } },
+        resultSets: { select: { status: true, rowVersion: true } },
+      },
+    }),
+    prisma.qaReview.findMany({
+      where: { orgId: org },
+      orderBy: { id: 'asc' },
+      select: { id: true, status: true, rowVersion: true },
+    }),
+  ]);
   const org_ = await prisma.organization.findUniqueOrThrow({
     where: { id: org },
     select: { name: true, kinds: true },
   });
   return JSON.stringify(
-    { lots, specs, versions, sites, members, transfers, evidence, amendments, ops, lab, org_ },
+    {
+      lots,
+      specs,
+      versions,
+      sites,
+      members,
+      transfers,
+      evidence,
+      amendments,
+      ops,
+      lab,
+      reviews,
+      org_,
+    },
     (_k, v: unknown) => (typeof v === 'bigint' ? v.toString() : v),
   );
 }
@@ -356,6 +386,18 @@ const MATRIX: Record<string, Entry> = {
   })),
   'resultSet.get': deny((f) => ({ testOrderId: f.testOrderId })),
   'resultSet.evaluate': deny((f) => ({ testOrderId: f.testOrderId })),
+  // QA (P45)
+  'qa.openReview': deny((f) => ({ lotId: f.lot1.id, specVersionId: f.approvedVersionId })),
+  'qa.decide': deny((f) => ({
+    reviewId: f.reviewId,
+    expectedRowVersion: 1,
+    reason: 'decided by a stranger',
+    allocations: [{ kind: 'REJECT', qtyKg: '1' }],
+  })),
+  'qa.releaseQuarantine': deny((f) => ({ lotId: f.lot1.id, reason: 'released by a stranger' })),
+  'qa.rejectQuarantine': deny((f) => ({ lotId: f.lot1.id, reason: 'rejected by a stranger' })),
+  'qa.list': own('lists the active org’s reviews'),
+  'qa.dossier': deny((f) => ({ reviewId: f.reviewId })),
 };
 
 const registry = [
@@ -517,6 +559,18 @@ beforeAll(async () => {
     },
   });
 
+  const review = await prisma.qaReview.create({
+    data: {
+      id: uuidv7(),
+      code: `QA-ISO-${uuidv7().slice(-6)}`,
+      lotId: lot1.id,
+      orgId: a.orgId,
+      qtyUnderReviewG: 1_000n,
+      specVersionId: approved.id,
+      openedBy: a.userId,
+    },
+  });
+
   const token = invite.token ?? invite.url?.split('/').pop() ?? '';
   Object.assign(fx, {
     lab,
@@ -524,6 +578,7 @@ beforeAll(async () => {
     sampleId: sample.id,
     testOrderId: order.id,
     resultSetId: resultSet.id,
+    reviewId: review.id,
     specId: spec.id,
     draftVersionId: draft.id,
     draftLotId: lotDraft.id,
@@ -567,6 +622,8 @@ beforeAll(async () => {
     order.id,
     order.code,
     resultSet.id,
+    review.id,
+    review.code,
   ].filter((s) => s.length > 0);
 });
 
