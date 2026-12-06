@@ -15,6 +15,7 @@ import {
 import { logger } from '../logger.js';
 import { recordLockRelease } from '../metrics/lockTiming.js';
 
+import { settle } from './afterCommit.js';
 import { verify } from './confirmation.js';
 import { getCommand, getQuery } from './registry.js';
 
@@ -120,9 +121,11 @@ export async function runCommand(
       { isolationLevel: def.isolation ?? 'ReadCommitted' },
     );
     reportLockHold(lastTx, def.name, true);
+    settle(lastTx, true);
     return result;
   } catch (err) {
     reportLockHold(lastTx, def.name, false);
+    settle(lastTx, false);
     // A concurrent request with the same key committed first: replay it (or report a mismatch).
     if (useIdempotency && isDuplicateKeyError(err)) {
       const replay = await findReplay(ctx.user.id, key, hash);

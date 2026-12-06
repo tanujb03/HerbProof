@@ -8,6 +8,7 @@ export * from './massBalance.js';
 export * from './schemas/catalog.js';
 export * from './schemas/evidence.js';
 export * from './schemas/lab.js';
+export * from './schemas/lineage.js';
 export * from './schemas/lots.js';
 export * from './schemas/operations.js';
 export * from './schemas/org.js';

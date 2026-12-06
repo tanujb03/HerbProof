@@ -88,12 +88,12 @@ export async function buildDossier(db: Db | Tx, ctx: Ctx, reviewId: string): Pro
       botanicalName: s.material.botanicalName,
       originOrgName: s.originOrg.name,
       site: s.site ? toPublicSite(s.site) : null,
-      share: shares.get(s.id) ?? { n: 0n, d: 1n },
+      share: shares.get(s.id) ?? 0n,
     }))
-    .filter((o) => o.share.n > 0n)
+    .filter((o) => o.share > 0n)
     .sort(
       (a, b) =>
-        Number(b.share.n * a.share.d - a.share.n * b.share.d) ||
+        (b.share > a.share ? 1 : b.share < a.share ? -1 : 0) ||
         (a.code ?? '').localeCompare(b.code ?? ''),
     )
     .map(({ share, ...o }) => ({ ...o, sharePct: toPercent(share) }));

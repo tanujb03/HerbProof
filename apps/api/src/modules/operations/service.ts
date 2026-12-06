@@ -5,6 +5,7 @@ import { checkBalance, gramsToKgString, type OperationResultDTO } from '@herbpro
 
 import { AppError } from '../../core/errors/AppError.js';
 import { lockLotsForUpdate } from '../../db/typed.js';
+import { invalidateLineage } from '../lineage/cache.js';
 
 import type { CodeCursor, Ctx } from '../../core/command/types.js';
 import type { Tx } from '../../db/tx.js';
@@ -160,6 +161,8 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
       },
     });
   }
+
+  invalidateLineage(tx, [...plan.consumed.map((c) => c.lotId), ...outputs.map((o) => o.lotId)]);
 
   const bal = checkBalance({
     inputs: plan.consumed.map((c) => c.qtyG),

@@ -1,5 +1,9 @@
 // Lineage helpers shared by QA (P45) and the lineage queries (P46).
+import { lineageDownstream } from '../../generated/prisma/sql/lineageDownstream.js';
 import { lineageUpstream } from '../../generated/prisma/sql/lineageUpstream.js';
+import { recallImpact } from '../../generated/prisma/sql/recallImpact.js';
+
+import { cachedImpact, storeImpact } from './cache.js';
 
 import type { Db } from '../../core/command/types.js';
 import type { Tx } from '../../db/tx.js';
@@ -54,4 +58,41 @@ export async function creatorsOf(db: Db | Tx, lotId: string): Promise<Set<string
     ...lots.map((l) => l.declaredBy),
     ...submits.flatMap((s) => (s.actorUserId ? [s.actorUserId] : [])),
   ]);
+}
+
+/** All edges below `lotId` (its descendants), at most `depth` levels. */
+export async function downstreamEdges(
+  db: Db | Tx,
+  lotId: string,
+  depth = MAX_DEPTH,
+): Promise<Edge[]> {
+  const rows = await db.$queryRawTyped(lineageDownstream(lotId, Math.min(depth, MAX_DEPTH)));
+  return rows.flatMap((r) =>
+    r.parent_lot_id && r.lot_id && r.qty_g !== null
+      ? [{ parent: r.parent_lot_id, child: r.lot_id, qtyG: r.qty_g }]
+      : [],
+  );
+}
+
+/** Grams flowing into each of `childIds` from all of its parents. */
+export async function inflowOf(
+  db: Db | Tx,
+  childIds: readonly string[],
+): Promise<Map<string, bigint>> {
+  if (childIds.length === 0) return new Map();
+  const sums = await db.lineageEdge.groupBy({
+    by: ['childLotId'],
+    where: { childLotId: { in: [...childIds] } },
+    _sum: { qtyG: true },
+  });
+  return new Map(sums.map((s) => [s.childLotId, s._sum.qtyG ?? 0n]));
+}
+
+/** Recall impact rows (root ∪ ancestors ∪ their descendants), cached 60 s unless `fresh`. */
+export async function impactRows(db: Db | Tx, rootLotId: string, fresh = false) {
+  const hit = fresh ? undefined : cachedImpact(rootLotId);
+  if (hit) return hit;
+  const rows = await db.$queryRawTyped(recallImpact(rootLotId));
+  storeImpact(rootLotId, rows);
+  return rows;
 }

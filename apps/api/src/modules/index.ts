@@ -18,3 +18,5 @@ import './lab/resultSets.js';
 import './lab/queries.js';
 import './qa/commands.js';
 import './qa/queries.js';
+import './lineage/commands.js';
+import './lineage/queries.js';

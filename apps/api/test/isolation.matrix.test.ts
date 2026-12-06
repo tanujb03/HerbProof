@@ -47,6 +47,7 @@ interface Fixtures {
   testOrderId: string;
   resultSetId: string;
   reviewId: string;
+  aFlagId: string;
 }
 
 let fx: Fixtures;
@@ -124,6 +125,7 @@ async function snapshotA(): Promise<string> {
     amendments,
     ops,
     lab,
+    flags,
     reviews,
   ] = await Promise.all([
     prisma.lot.findMany({
@@ -179,6 +181,11 @@ async function snapshotA(): Promise<string> {
         resultSets: { select: { status: true, rowVersion: true } },
       },
     }),
+    prisma.investigationFlag.findMany({
+      where: { OR: [{ raisedByOrgId: org }, { lot: { holderOrgId: org } }] },
+      orderBy: { id: 'asc' },
+      select: { id: true, status: true },
+    }),
     prisma.qaReview.findMany({
       where: { orgId: org },
       orderBy: { id: 'asc' },
@@ -201,6 +208,7 @@ async function snapshotA(): Promise<string> {
       amendments,
       ops,
       lab,
+      flags,
       reviews,
       org_,
     },
@@ -398,6 +406,12 @@ const MATRIX: Record<string, Entry> = {
   'qa.rejectQuarantine': deny((f) => ({ lotId: f.lot1.id, reason: 'rejected by a stranger' })),
   'qa.list': own('lists the active org’s reviews'),
   'qa.dossier': deny((f) => ({ reviewId: f.reviewId })),
+  // Lineage, investigations, recall (P46). The investigator may read the flagged lot's lineage.
+  'lineage.trace': deny((f) => ({ code: f.lot1.code }), true),
+  'lineage.recallImpact': deny((f) => ({ code: f.lot1.code }), true),
+  'investigation.raise': deny((f) => ({ rootLotId: f.lot3.id, reason: 'raised by a stranger' })),
+  'investigation.clear': deny((f) => ({ flagId: f.aFlagId, reason: 'cleared by a stranger' })),
+  'lot.recall': deny((f) => ({ lotId: f.lot1.id, reason: 'recalled by a stranger' })),
 };
 
 const registry = [
@@ -571,6 +585,18 @@ beforeAll(async () => {
     },
   });
 
+  // A flag A raised itself (on lot3): nobody else may clear it.
+  const aFlag = await prisma.investigationFlag.create({
+    data: {
+      id: uuidv7(),
+      lotId: lot3.id,
+      raisedByOrgId: a.orgId,
+      raisedByUserId: a.userId,
+      rootLotId: lot3.id,
+      reason: 'internal check',
+    },
+  });
+
   const token = invite.token ?? invite.url?.split('/').pop() ?? '';
   Object.assign(fx, {
     lab,
@@ -579,6 +605,7 @@ beforeAll(async () => {
     testOrderId: order.id,
     resultSetId: resultSet.id,
     reviewId: review.id,
+    aFlagId: aFlag.id,
     specId: spec.id,
     draftVersionId: draft.id,
     draftLotId: lotDraft.id,
@@ -624,6 +651,7 @@ beforeAll(async () => {
     resultSet.id,
     review.id,
     review.code,
+    aFlag.id,
   ].filter((s) => s.length > 0);
 });
 

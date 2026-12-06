@@ -15,6 +15,7 @@ import { roles } from '../../core/authz/roles.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
+import { invalidateLineage } from '../lineage/cache.js';
 import { creatorsOf } from '../lineage/service.js';
 import { lotInclude, toLotView } from '../lots/dto.js';
 import { assertUsableLot, planDispose } from '../operations/ledger.js';
@@ -281,6 +282,7 @@ function quarantineCommand(name: 'qa.releaseQuarantine' | 'qa.rejectQuarantine',
         });
       }
       await assertNotCreator(tx, ctx, lot.id);
+      invalidateLineage(tx, [lot.id]);
       const updated = await tx.lot.update({
         where: { id: lot.id },
         data: { status: to, rowVersion: { increment: 1 } },

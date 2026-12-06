@@ -17,6 +17,7 @@ import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
 import { lockLotsForUpdate } from '../../db/typed.js';
+import { invalidateLineage } from '../lineage/cache.js';
 import { assertDispatchable, planReceive } from '../operations/ledger.js';
 import { lockLots } from '../operations/service.js';
 
@@ -127,6 +128,7 @@ export const transferDispatch = defineCommand({
       where: { id: lot.id },
       data: { status: 'IN_TRANSIT', rowVersion: { increment: 1 } },
     });
+    invalidateLineage(tx, [lot.id]);
     await notify(tx, {
       orgId: input.toOrgId,
       type: 'TRANSFER_INCOMING',
@@ -180,6 +182,7 @@ export const transferCancel = defineCommand({
       where: { id: t.lotId },
       data: { status: 'ACTIVE', rowVersion: { increment: 1 } },
     });
+    invalidateLineage(tx, [t.lotId]);
     await notify(tx, {
       orgId: t.toOrgId,
       type: 'TRANSFER_CANCELLED',
@@ -330,6 +333,7 @@ export const transferReceive = defineCommand({
         rowVersion: { increment: 1 },
       },
     });
+    invalidateLineage(tx, [t.lotId]);
     await notify(tx, {
       orgId: t.fromOrgId,
       type: discrepancy ? 'TRANSFER_RECEIVED_WITH_DISCREPANCY' : 'TRANSFER_RECEIVED',

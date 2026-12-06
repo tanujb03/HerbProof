@@ -35,6 +35,32 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "investigation.clear",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Clear an investigation flag (the raising organisation or the lot’s holder)",
+        "hi": "जाँच का चिह्न हटाएँ (जाँच शुरू करने वाला संगठन या लॉट धारक)",
+        "mr": "तपासाचे चिन्ह काढा (तपास सुरू करणारी संस्था किंवा लॉट धारक)"
+      }
+    },
+    {
+      "name": "investigation.raise",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Raise an investigation: flag every lot related to this one and notify their holders",
+        "hi": "जाँच शुरू करें: इस लॉट से जुड़े हर लॉट को चिह्नित करें और धारकों को सूचित करें",
+        "mr": "तपास सुरू करा: या लॉटशी संबंधित प्रत्येक लॉट चिन्हांकित करा आणि धारकांना कळवा"
+      }
+    },
+    {
       "name": "invite.accept",
       "tier": "WRITE",
       "scope": "USER",
@@ -88,6 +114,19 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "Discard (delete) a draft lot",
         "hi": "ड्राफ़्ट लॉट हटाएँ",
         "mr": "मसुदा लॉट काढून टाका"
+      }
+    },
+    {
+      "name": "lot.recall",
+      "tier": "RESERVED",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Recall a lot your organisation holds (final; it can never be used again)",
+        "hi": "अपने संगठन के पास का लॉट वापस बुलाएँ (अंतिम; फिर कभी उपयोग नहीं होगा)",
+        "mr": "तुमच्या संस्थेकडील लॉट परत मागवा (अंतिम; पुन्हा कधीही वापरता येणार नाही)"
       }
     },
     {
@@ -624,6 +663,28 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
     }
   ],
   "queries": [
+    {
+      "name": "lineage.recallImpact",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show every lot and organisation a recall of this lot would affect (its sources and their other products)",
+        "hi": "इस लॉट की वापसी से प्रभावित हर लॉट और संगठन दिखाएँ",
+        "mr": "या लॉटच्या परत मागवण्याने प्रभावित होणारे सर्व लॉट आणि संस्था दाखवा"
+      }
+    },
+    {
+      "name": "lineage.trace",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Trace a lot up to its sources and down to what it became, with each lot’s share",
+        "hi": "लॉट को उसके स्रोतों तक और आगे बने उत्पादों तक ट्रेस करें, हर लॉट के हिस्से के साथ",
+        "mr": "लॉट त्याच्या स्रोतांपर्यंत आणि पुढील उत्पादनांपर्यंत शोधा, प्रत्येक लॉटच्या वाट्यासह"
+      }
+    },
     {
       "name": "lot.get",
       "tier": "READ",

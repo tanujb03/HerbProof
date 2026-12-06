@@ -178,6 +178,14 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P45 · Dossier hash** = sha256 of canonical JSON of the reviewed content (review id/code/qty/version, lot view, quantities, transfers, sample, order, signed set, evaluation, origins, evidence) — not the decision fields. Stable across reads; changes when e.g. evidence is added.
 - **P45 · Quarantine commands** return the view-aware `LotView`, so a received lot never exposes the origin org's collector names or notes. ADR-0009 (child lots) filled in and Accepted.
 - **P45 · New query `qa.list`** (SDD §12.4 lists it) for the review list / My Work.
+- **P46 · Performance (prompt item 7):** 2,000 lots in a deterministic **layered** random DAG (8 layers × 250, 1–3 parents from the layer below, ~3,400 edges; the largest impact set is 1,779 lots), 60 random lots, local Postgres 16, 3 runs: **`lineage.trace` p50 15–16 ms, p95 68–71 ms; `lineage.recallImpact` (uncached) p50 28 ms, p95 39–40 ms** (target < 200 ms). The first generator (parents among the previous 40 lots) built ~1,900-level chains, unlike any supply chain, and was replaced. The test asserts < 200 ms locally, < 1,000 ms on CI runners, and writes `test-results/lineage-perf.json`.
+- **P46 · JIT off (migration `disable_jit`):** recall impact first measured p95 439 ms; `EXPLAIN ANALYZE` showed **372 ms of JIT compilation for a 15 ms query** (the recursive CTE's estimate, 230k rows vs ~950 actual, crosses `jit_above_cost`). `ALTER ROLE CURRENT_USER SET jit = off` (own-role setting, no superuser needed, works on Neon; new connections). **P95:** the least-privilege app role must get `jit = off` too.
+- **P46 · Recall impact query** recurses on lot ids only (no depth column): `UNION` visits each lot once and ends even on a corrupt cyclic graph, and a recall covers the **whole** lineage (no depth cap). `lineageUpstream`/`lineageDownstream` keep depth ≤ 50 (SDD §12.5) for traces.
+- **P46 · Shares** moved from exact rationals to **18-decimal integer fixed point** (bigint, still no floats): exact fractions' denominators grew to thousands of digits on the large DAG. Error < 1e-15 %, far below the 0.1 % shown. Shares are computed over the full closure and the display is cut to `depth` (default 3, max 10), so a node reachable by a longer path still gets its full share; `truncated` says more exists.
+- **P46 · Visibility in traces (SDD §4.4):** any lot the viewer may see can be traced (holder/origin, transfer party with an active link, investigator); nodes of lots the viewer doesn't hold show identity, holder name, alert and share only (`status`/`qtyKg` null), edge grams only next to an own lot. Recall impact rows likewise.
+- **P46 · Cache:** 60 s per root lot; invalidated **after commit** through a new per-transaction `afterCommit` hook in the runner (rolled-back commands never invalidate; nothing re-caches state that is about to change) by `applyPlan` (all operations, samples, dispositions), transfers, quarantine release/reject, flags and recall.
+- **P46 · Investigations:** the raiser's org must have held, originated or moved a lot in the impact set (else not-found). Flags are skipped for recalled lots and for lots the **same org** already flagged OPEN (another org's flag doesn't stop this org's own investigation, so it gets its own read access). Every holder and origin org gets a system notification linking `/app/trace/<root code>`. Nothing left to flag → `E_VALIDATION` (an audit needs an entity). `investigation.clear` takes a `flagId` (raiser or the lot's holder) or a `rootLotId` (the raiser closes all its flags); reason required (audited).
+- **P46 · Recall:** RESERVED, holder's QA; terminal (`E_CONFLICT_VERSION` the second time); orgs with an OPEN flag on the lot are notified (`LOT_RECALLED`); output is the view-aware `LotView`.
 
 ## Design drift
 
@@ -388,3 +396,11 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 486: qa 13 �
 Deviations: see Deviations (P45).
 Design drift: none
 Next: P46
+
+### P46 · Lineage CTEs, recall impact, investigations, recall
+Changes: TypedSQL `lineageDownstream.sql`, `recallImpact.sql` (with `lineageUpstream.sql` from P45); shared `schemas/lineage.ts`; `modules/lineage/{queries,commands,cache,service,shares}.ts` (`lineage.trace`, `lineage.recallImpact`, `investigation.raise`, `investigation.clear`, `lot.recall` RESERVED); `core/command/afterCommit.ts` + runner hook; invalidation in operations, transfers, QA; migration `disable_jit`; matrix entries; manifest regenerated.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 512: lineage 10 — upstream shares 100/100/100/66.7/33.3, downstream shares, depth truncation, foreign redaction + no private data + stranger not found, impact set + counts + redaction, cache stale-until-commit then refreshed, after-commit only on commit, **R15** raise changes no status/qty (state snapshot) + notifications with trace link + audits + alert, raise rights, clear by holder / raiser / root, recall RESERVED + holder only + terminal + R6 refusal + skipped by later raises; perf 1; matrix 126 over 71 entries) · build ✓
+Perf: trace p95 68–71 ms, recall impact p95 39–40 ms (2,000-lot DAG; see Deviations).
+Deviations: see Deviations (P46).
+Design drift: none
+Next: P47

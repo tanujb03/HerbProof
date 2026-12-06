@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { toPercent, upstreamShares } from './shares.js';
+import { ONE, toPercent, upstreamShares } from './shares.js';
 
-const pct = (m: Map<string, { n: bigint; d: bigint }>, k: string) => {
+const pct = (m: Map<string, bigint>, k: string) => {
   const f = m.get(k);
   return f ? toPercent(f) : undefined;
 };
@@ -16,7 +16,7 @@ describe('upstreamShares', () => {
     expect([pct(s, 'M'), pct(s, 'A'), pct(s, 'B')]).toEqual(['100.0', '60.0', '40.0']);
   });
 
-  it('chains multiply and diamonds add up (exactly, no floats)', () => {
+  it('chains multiply and diamonds add up (integer fixed point, no floats)', () => {
     // S1 → X (1/3 of X), S2 → X (2/3); X → P with Y (X gives 3 of P's 4 parts); S1 → Y.
     const s = upstreamShares('P', [
       { parent: 'S1', child: 'X', qtyG: 1n },
@@ -35,9 +35,10 @@ describe('upstreamShares', () => {
   });
 
   it('rounds half up to one decimal', () => {
-    expect(toPercent({ n: 1n, d: 3n })).toBe('33.3');
-    expect(toPercent({ n: 2n, d: 3n })).toBe('66.7');
-    expect(toPercent({ n: 1n, d: 2000n })).toBe('0.1'); // 0.05 % → 0.1
-    expect(toPercent({ n: 0n, d: 1n })).toBe('0.0');
+    expect(toPercent(ONE / 3n)).toBe('33.3');
+    expect(toPercent((2n * ONE) / 3n)).toBe('66.7');
+    expect(toPercent(ONE / 2000n)).toBe('0.1'); // 0.05 % → 0.1
+    expect(toPercent(0n)).toBe('0.0');
+    expect(toPercent(ONE)).toBe('100.0');
   });
 });
