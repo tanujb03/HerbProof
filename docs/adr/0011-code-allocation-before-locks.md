@@ -37,4 +37,4 @@ The runner allocates the codes a command declares (`codes: (input) => ({ OP: 1, 
 
 ## Verification
 - `apps/api/src/core/codes/codeGenerator.test.ts`: contiguous ranges, fresh cursor per attempt, 20 concurrent allocations → 60 distinct codes, the year boundary in India, gap-not-duplicate, no `nextCode(` under `src/modules`.
-- `apps/api/test/operations.test.ts` "20 mixed concurrent operations…" writes `apps/api/test-results/lock-timing.json`. Numbers checked 5 Dec 2026 on local Docker Postgres 18.
+- `apps/api/test/operations.test.ts` "20 mixed concurrent operations…" writes `apps/api/test-results/lock-timing.json`. Numbers checked 5 Dec 2026 on local Docker Postgres 16 (`postgres:16-alpine`; production Neon runs 18).

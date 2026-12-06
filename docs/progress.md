@@ -365,3 +365,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 453: evaluato
 Deviations: see Deviations (P42).
 Design drift: none
 Next: chapter 05 report, then P45 (chapter 06) after owner review
+
+## 2026-12-06 · Owner requests before chapter 06
+- **SDD v1.4.2 additions** (`e3bd494`): §12.6 "< LOQ" vs MIN (and RANGE's lower bound) and the INCONCLUSIVE fall-backs; §9.2 test-request rules (material **and form** match, sample ownership, in-house lab, retest pinning); change-log rows 2–3.
+- **Disk cleanup (D:), HerbProof only:** before 8.8 GB free → after **9.2 GB** (343 MB freed). `docker system df`: images 844 MB (postgres:16-alpine for HerbProof, postgres:17-alpine for spring-boot, both in use), 3 containers 49 kB, 15 volumes 1.3 GB (other projects' volumes untouched), build cache 0 B. Done: `docker builder prune -f` (0 B), `docker image prune -f` (no dangling images), removed HerbProof's two stopped compose containers (named volume `herbproof_herbproof-db`, 68 MB, kept; recreate with `docker compose up -d`), `pnpm store prune` (1 package), deleted `.turbo` (115 MB), `apps/web/.next` (229 MB), per-package `.turbo` and `test-results`. Not touched: `D:\Tools\cache
+pm` (648 MB, the launcher's npm cache), the pnpm store (1.6 GB, shared by hard links with `node_modules`).
+- **Where D: actually goes (read-only survey):** `D:\DockerDesktopWSL` 31 GB although Docker uses ~2.2 GB: the WSL virtual disk grows but doesn't shrink by itself, so compacting it (owner action, admin, affects all projects' Docker data without deleting it) would likely return ~25 GB. Also `SteamLibrary` 59 GB, `D:\Projects` 9.2 GB.
+- **Correction:** local and CI Postgres is **16** (`postgres:16-alpine`, SDD §8); only production (Neon) is 18. The chapter 04/05 reports and ADR-0011 said "local Postgres 18"; fixed.

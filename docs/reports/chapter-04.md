@@ -53,7 +53,7 @@
 - The command runner logs the difference at debug level as `lockHeldMs`.
 - The contention test writes the stats to `apps/api/test-results/lock-timing.json`.
 
-**Scenario:** 20 merge/split/process commands started at once on 6 overlapping lots. Local Docker Postgres 18, while another Claude session was also using the machine.
+**Scenario:** 20 merge/split/process commands started at once on 6 overlapping lots. Local Docker Postgres 16 (production Neon is 18), while another Claude session was also using the machine.
 
 | Run | n | p50 | **p95** | max |
 |---|---|---|---|---|

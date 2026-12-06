@@ -21,7 +21,7 @@
 - **Guard:** a test fails if any module calls the old in-transaction `nextCode(`.
 
 ## 3. Lock-hold time, before and after
-Scenario as in chapter 04: 20 merge/split/process commands started at once on 6 overlapping lots, local Docker Postgres 18.
+Scenario as in chapter 04: 20 merge/split/process commands started at once on 6 overlapping lots, local Docker Postgres 16 (production Neon runs 18).
 
 | Series | p50 | **p95** | max |
 |---|---|---|---|
