@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.4.2 (5–6 Dec 2026: codes allocated before lot locks, evaluator "< LOQ" vs MIN, test-request form rule; v1.4.1 lot declaration columns, submit read-back, storage budget, strict public lot view; v1.4 motion system; see §29) |
+| Version | 1.4.3 (6 Dec 2026: quarantine release only through a review with new evidence; v1.4.2 5–6 Dec 2026: codes allocated before lot locks, evaluator "< LOQ" vs MIN, test-request form rule; v1.4.1 lot declaration columns, submit read-back, storage budget, strict public lot view; v1.4 motion system; see §29) |
 | Date | 5 Dec 2026 |
 | Owner | Tanuj |
 | Executor | Claude Code (implementation), Claude (design/review) |
@@ -847,6 +847,8 @@ Material (botanical + common name, plant part, form), lot code, current status +
 6. Mark the review DECIDED; deplete the parent.
 7. Audit + notify the sender org.
 
+**Quarantine release or rejection (v1.4.3):** a QUARANTINED lot leaves quarantine only through a **new QA review** opened on that lot (whole lot; judged on the signed results of the lot or of the lot it is a portion of), decided by `qa.releaseQuarantine` (→ ACTIVE) or `qa.rejectQuarantine` (→ REJECTED), both RESERVED. The decision requires the review's `row_version`, a reason (≥ 10 characters) and the **dossier hash the decider saw** (any change since → `E_CONFLICT_VERSION`); it stores the review's own evaluation snapshot and dossier hash. **Release additionally requires something new since the quarantine decision**: at least one evidence item attached to the lot (or the review), or a result set signed, after the DISPOSE that quarantined it; otherwise `E_VALIDATION`. A one-click release is impossible. Rejection needs no new proof. R13 applies: whoever declared or submitted the lot or its sources can't decide; children of a disposition don't make the QA decider their creator, so the decider may release a quarantine they set, but only on new evidence.
+
 **13.4 Sign result set:**
 1. Check status SUBMITTED and R4.
 2. Set SIGNED and the test order to SIGNED.
@@ -1340,6 +1342,11 @@ NEXT_PUBLIC_APP_NAME=HerbProof
 ---
 
 ## 29. Change log
+
+### v1.4.3 (6 Dec 2026): quarantine release rule
+| # | Change | Where |
+|---|---|---|
+| 1 | Quarantine release/rejection only as the decision of a new QA review on the quarantined lot, with a reason and the dossier hash read back; release also needs new evidence or newly signed results since the quarantine decision (no one-click release) | §13.3 |
 
 ### v1.4.2 (5–6 Dec 2026): code allocation before lot locks, evaluator and test-request rules
 | # | Change | Where |

@@ -7,7 +7,7 @@ import { AppError } from '../../core/errors/AppError.js';
 import { testOrderInclude, toTestOrderDTO } from '../lab/dto.js';
 import { evaluate } from '../lab/evaluator.js';
 import { resultSetInclude, toResultSetDTO } from '../lab/resultSets.js';
-import { upstreamEdges } from '../lineage/service.js';
+import { testedChain, upstreamEdges } from '../lineage/service.js';
 import { toPercent, upstreamShares } from '../lineage/shares.js';
 import { lotInclude, toLotView } from '../lots/dto.js';
 import { toTransferDTO, transferInclude } from '../transfers/dto.js';
@@ -20,10 +20,12 @@ import type { Tx } from '../../db/tx.js';
 const qty = (g: bigint) => ({ qtyG: g.toString(), qtyKg: gramsToKgString(g) });
 const kgOrNull = (g: bigint | null) => (g === null ? null : gramsToKgString(g));
 
-/** The latest SIGNED result set on a test order of one of this lot's samples, pinned to `specVersionId`. */
+/** The latest SIGNED result set pinned to `specVersionId`, on a sample of this lot or of the lot it is a portion of. */
 export async function signedSetFor(db: Db | Tx, lotId: string, specVersionId: string) {
+  // A split or disposed portion (e.g. a quarantined child lot) is described by its parent's tests.
+  const chain = await testedChain(db, lotId);
   return db.resultSet.findFirst({
-    where: { status: 'SIGNED', testOrder: { specVersionId, sample: { lotId } } },
+    where: { status: 'SIGNED', testOrder: { specVersionId, sample: { lotId: { in: chain } } } },
     orderBy: [{ testOrderId: 'desc' }, { version: 'desc' }],
     include: { ...resultSetInclude, submitter: { select: { name: true } } },
   });

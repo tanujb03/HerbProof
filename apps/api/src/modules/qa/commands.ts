@@ -5,9 +5,8 @@ import { v7 as uuidv7 } from 'uuid';
 import {
   QaDecideInput,
   QaOpenReviewInput,
-  QaQuarantineInput,
+  QaQuarantineDecisionInput,
   QaReviewDTO,
-  LotView,
   gramsToKgString,
 } from '@herbproof/shared';
 
@@ -16,8 +15,7 @@ import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
 import { invalidateLineage } from '../lineage/cache.js';
-import { creatorsOf } from '../lineage/service.js';
-import { lotInclude, toLotView } from '../lots/dto.js';
+import { creatorsOf, testedChain } from '../lineage/service.js';
 import { assertUsableLot, planDispose } from '../operations/ledger.js';
 import { applyPlan, lockLots } from '../operations/service.js';
 
@@ -60,7 +58,19 @@ export const qaOpenReview = defineCommand({
     const lot = (await lockLots(tx, ctx, [input.lotId])).get(input.lotId);
     if (!lot) throw new AppError('E_NOT_FOUND');
     if (lot.holderOrgId !== ctx.orgId) throw new AppError('E_NOT_HOLDER');
-    assertUsableLot(lot);
+    // ACTIVE lots are reviewed for disposition; QUARANTINED lots for release or rejection (whole lot).
+    const quarantined = lot.status === 'QUARANTINED' && lot.recalledAt === null;
+    if (!quarantined) assertUsableLot(lot);
+    if (
+      quarantined &&
+      input.qtyUnderReviewKg !== undefined &&
+      input.qtyUnderReviewKg !== lot.qtyG
+    ) {
+      throw new AppError('E_VALIDATION', {
+        message: 'A quarantine review covers the whole lot.',
+        field: 'qtyUnderReviewKg',
+      });
+    }
     const underReview = input.qtyUnderReviewKg ?? lot.qtyG;
     if (underReview <= 0n || underReview > lot.qtyG) {
       throw new AppError('E_QTY_EXCEEDS_AVAILABLE', {
@@ -252,28 +262,78 @@ export const qaDecide = defineCommand({
   copilot: { expose: true },
 });
 
+/** When the lot entered quarantine: the QA disposition that created it, else its submission. */
+async function quarantinedSince(tx: Tx, lot: { id: string }): Promise<Date> {
+  const op = await tx.operation.findFirst({
+    where: { type: 'DISPOSE', outputs: { some: { lotId: lot.id } } },
+    orderBy: { performedAt: 'desc' },
+    select: { performedAt: true },
+  });
+  if (op) return op.performedAt;
+  const row = await tx.lot.findUniqueOrThrow({
+    where: { id: lot.id },
+    select: { submittedAt: true, updatedAt: true },
+  });
+  return row.submittedAt ?? row.updatedAt;
+}
+
+/** Evidence attached, or lab results signed, after `since` for this lot (or the lot it is a portion of). */
+async function newSince(
+  tx: Tx,
+  lotId: string,
+  reviewId: string,
+  since: Date,
+): Promise<{ evidence: number; results: number }> {
+  const chain = await testedChain(tx, lotId);
+  const [evidence, results] = await Promise.all([
+    tx.evidence.count({
+      where: {
+        createdAt: { gt: since },
+        OR: [
+          { linkedType: 'LOT', linkedId: lotId },
+          { linkedType: 'QA_REVIEW', linkedId: reviewId },
+        ],
+      },
+    }),
+    tx.resultSet.count({
+      where: {
+        status: 'SIGNED',
+        signedAt: { gt: since },
+        testOrder: { sample: { lotId: { in: chain } } },
+      },
+    }),
+  ]);
+  return { evidence, results };
+}
+
 function quarantineCommand(name: 'qa.releaseQuarantine' | 'qa.rejectQuarantine', to: LotStatus) {
   const release = to === 'ACTIVE';
   return defineCommand({
     name,
     tier: 'RESERVED',
     roles: roles('qa'),
-    input: QaQuarantineInput,
-    output: LotView,
+    input: QaQuarantineDecisionInput,
+    output: QaReviewDTO,
     describe: release
       ? {
-          en: 'Release a quarantined lot back to ACTIVE, with a reason',
-          hi: 'क्वारंटीन लॉट को कारण सहित फिर से सक्रिय करें',
-          mr: 'क्वारंटाईन लॉट कारणासह पुन्हा सक्रिय करा',
+          en: 'Release a quarantined lot to ACTIVE through its QA review (needs new evidence or results)',
+          hi: 'QA समीक्षा द्वारा क्वारंटीन लॉट को सक्रिय करें (नए साक्ष्य या परिणाम आवश्यक)',
+          mr: 'QA पुनरावलोकनाद्वारे क्वारंटाईन लॉट सक्रिय करा (नवे पुरावे किंवा निकाल आवश्यक)',
         }
       : {
-          en: 'Reject a quarantined lot, with a reason',
-          hi: 'क्वारंटीन लॉट को कारण सहित अस्वीकार करें',
-          mr: 'क्वारंटाईन लॉट कारणासह नाकारा',
+          en: 'Reject a quarantined lot through its QA review, with a reason',
+          hi: 'QA समीक्षा द्वारा क्वारंटीन लॉट को कारण सहित अस्वीकार करें',
+          mr: 'QA पुनरावलोकनाद्वारे क्वारंटाईन लॉट कारणासह नाकारा',
         },
-    criticalFields: ['lotId', 'reason'],
+    criticalFields: ['reviewId', 'reason', 'dossierHash'],
     handler: async (ctx, input, tx) => {
-      const lot = (await lockLots(tx, ctx, [input.lotId])).get(input.lotId);
+      const found = await tx.qaReview.findUnique({
+        where: { id: input.reviewId },
+        select: { orgId: true, lotId: true },
+      });
+      if (!found || found.orgId !== ctx.orgId)
+        throw new AppError('E_NOT_FOUND', { message: 'QA review not found.' });
+      const lot = (await lockLots(tx, ctx, [found.lotId])).get(found.lotId);
       if (!lot) throw new AppError('E_NOT_FOUND');
       if (lot.holderOrgId !== ctx.orgId) throw new AppError('E_NOT_HOLDER');
       if (lot.status !== 'QUARANTINED' || lot.recalledAt !== null) {
@@ -282,21 +342,62 @@ function quarantineCommand(name: 'qa.releaseQuarantine' | 'qa.rejectQuarantine',
         });
       }
       await assertNotCreator(tx, ctx, lot.id);
+      const review = await loadReview(tx, input.reviewId);
+      if (review.status !== 'OPEN' || review.rowVersion !== input.expectedRowVersion) {
+        throw new AppError('E_CONFLICT_VERSION', {
+          message: 'This review was already decided or changed.',
+        });
+      }
+      // The decider confirms the exact dossier they reviewed (required here, unlike qa.decide).
+      const dossier = await buildDossier(tx, ctx, review.id);
+      if (input.dossierHash !== dossier.hash) {
+        throw new AppError('E_CONFLICT_VERSION', {
+          message: 'The dossier changed since you opened it. Review it again.',
+        });
+      }
+      if (release) {
+        // No one-click release: something must have been learned since the quarantine decision.
+        const since = await quarantinedSince(tx, lot);
+        const fresh = await newSince(tx, lot.id, review.id, since);
+        if (fresh.evidence + fresh.results === 0) {
+          throw new AppError('E_VALIDATION', {
+            message:
+              'Nothing new since the quarantine decision: attach new evidence or get new signed lab results first.',
+            details: { quarantinedSince: since.toISOString() },
+          });
+        }
+      }
       invalidateLineage(tx, [lot.id]);
-      const updated = await tx.lot.update({
+      await tx.lot.update({
         where: { id: lot.id },
         data: { status: to, rowVersion: { increment: 1 } },
-        include: lotInclude,
       });
-      // The view-aware DTO: a lot received from another org never shows its private fields here.
-      return toLotView(updated, ctx.orgId);
+      const { count } = await tx.qaReview.updateMany({
+        where: { id: review.id, status: 'OPEN', rowVersion: input.expectedRowVersion },
+        data: {
+          status: 'DECIDED',
+          decidedBy: ctx.user.id,
+          decidedAt: new Date(),
+          decisionReason: input.reason,
+          evaluationSnapshot: dossier.evaluation,
+          dossierSnapshotHash: dossier.hash,
+          rowVersion: { increment: 1 },
+        },
+      });
+      if (count !== 1) throw new AppError('E_CONFLICT_VERSION');
+      return toQaReviewDTO(await loadReview(tx, review.id));
     },
     audit: (input, out) => [
       {
-        entityType: 'LOT',
+        entityType: 'QA_REVIEW',
         entityId: out.id,
+        after: { status: out.status, hash: out.dossierSnapshotHash, outcome: to },
+      },
+      {
+        entityType: 'LOT',
+        entityId: out.lot.id,
         before: { status: 'QUARANTINED' },
-        after: { status: out.status, reason: input.reason },
+        after: { status: to, reason: input.reason, review: out.code },
       },
     ],
     copilot: { expose: true },

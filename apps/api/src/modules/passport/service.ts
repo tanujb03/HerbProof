@@ -6,7 +6,7 @@ import { PASSPORT_DISCLAIMER, PassportDTO, paramGroup, type ParamGroup } from '@
 import { testOrderInclude, toTestOrderDTO } from '../lab/dto.js';
 import { evaluate } from '../lab/evaluator.js';
 import { resultSetInclude, toResultSetDTO } from '../lab/resultSets.js';
-import { upstreamEdges } from '../lineage/service.js';
+import { testedChain, upstreamEdges } from '../lineage/service.js';
 import { toPercent, upstreamShares } from '../lineage/shares.js';
 import { lotInclude, toPublicLotView } from '../lots/dto.js';
 
@@ -15,25 +15,6 @@ import type { Tx } from '../../db/tx.js';
 
 type Result = PassportDTO['tests'][number]['result'];
 const MAIN_GROUPS: ParamGroup[] = ['HEAVY_METALS', 'PHYSICAL', 'MICROBIAL', 'MARKERS'];
-
-/**
- * Lots whose tests describe this lot: itself, then up through single-parent SPLIT/DISPOSE edges
- * (a portion of the same material). A merge or process makes new material: its inputs' tests stop.
- */
-async function testedChain(db: Db | Tx, lotId: string): Promise<string[]> {
-  const chain = [lotId];
-  for (let id = lotId; chain.length < 50;) {
-    const parents = await db.lineageEdge.findMany({
-      where: { childLotId: id },
-      select: { parentLotId: true, operation: { select: { type: true } } },
-    });
-    const only = parents.length === 1 ? parents[0] : undefined;
-    if (!only || (only.operation.type !== 'SPLIT' && only.operation.type !== 'DISPOSE')) break;
-    id = only.parentLotId;
-    chain.push(id);
-  }
-  return chain;
-}
 
 async function testSummary(db: Db | Tx, lotId: string): Promise<PassportDTO['tests']> {
   const chain = await testedChain(db, lotId);

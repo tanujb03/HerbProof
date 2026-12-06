@@ -41,7 +41,17 @@ export const QaDecideInput = z
     }
   });
 
-export const QaQuarantineInput = z.object({ lotId: z.uuid(), reason });
+/**
+ * Release or reject a quarantined lot (SDD §13.3, v1.4.3): the decision of a QA review opened on
+ * that lot, with its own dossier hash (required read-back) and a reason. Release also needs new
+ * evidence or newly signed results since the quarantine decision.
+ */
+export const QaQuarantineDecisionInput = z.object({
+  reviewId: z.uuid(),
+  expectedRowVersion: z.number().int().positive(),
+  reason,
+  dossierHash: z.string().regex(/^[0-9a-f]{64}$/),
+});
 export const QaReviewRef = z.object({ reviewId: z.uuid() });
 export const QaListInput = z.object({
   status: z.enum(QaReviewStatus).optional(),

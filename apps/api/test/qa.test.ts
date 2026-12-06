@@ -514,87 +514,215 @@ describe('qa.decide', () => {
   });
 });
 
-describe('quarantine release / reject (RESERVED)', () => {
-  it('QUARANTINED → ACTIVE or REJECTED, only from QUARANTINED, no private data in the output', async () => {
+describe('quarantine release / reject (RESERVED, SDD §13.3 v1.4.3)', () => {
+  /** A received lot split by a decision into ACCEPT 100 kg + QUARANTINE 79.5 kg; returns the quarantined child. */
+  async function quarantinedChild() {
     const w = await received();
-    // Two partial reviews of the same lot, each sending part of it to quarantine.
-    const r1 = await open(w, '100');
-    const out1 = (
-      await decide(w, r1, [
-        { kind: 'ACCEPT', qtyKg: '60' },
-        { kind: 'QUARANTINE', qtyKg: '40' },
+    const r = await open(w, '179.5');
+    const out = (
+      await decide(w, r, [
+        { kind: 'ACCEPT', qtyKg: '100' },
+        { kind: 'QUARANTINE', qtyKg: '79.5' },
       ])
     ).data as QaReviewDTO;
-    const r2 = await open(w, '79.5');
-    const out2 = (await decide(w, r2, [{ kind: 'QUARANTINE', qtyKg: '79.5' }])).data as QaReviewDTO;
-    const accepted = out1.allocations.find((x) => x.kind === 'ACCEPT')?.childLotId ?? '';
-    const q1 = out1.allocations.find((x) => x.kind === 'QUARANTINE')?.childLotId ?? '';
-    const q2 = out2.allocations[0]?.childLotId ?? '';
+    const q = out.allocations.find((x) => x.kind === 'QUARANTINE')?.childLotId ?? '';
+    return { w, q };
+  }
+  const openOn = async (w: Awaited<ReturnType<typeof received>>, lotId: string) =>
+    (await runCommand('qa.openReview', { lotId, specVersionId: w.spec.versionId }, asQa(w.qa)))
+      .data as QaReviewDTO;
+  const hashOf = async (w: Awaited<ReturnType<typeof received>>, reviewId: string) =>
+    ((await runQuery('qa.dossier', { reviewId }, asQa(w.qa))).data as DossierDTO).hash;
+  const decideQ = (
+    w: { qa: Actor },
+    name: string,
+    r: QaReviewDTO,
+    dossierHash: string,
+    reason = 'Moisture rechecked at 8%',
+  ) =>
+    runCommand(
+      name,
+      { reviewId: r.id, expectedRowVersion: r.rowVersion, reason, dossierHash },
+      asQa(w.qa),
+    );
 
+  it('no one-click release: a review with its own dossier hash, a reason and something new is required', async () => {
+    const { w, q } = await quarantinedChild();
+    // The old one-click shape is gone.
     expect(
       await codeOf(
         runCommand(
           'qa.releaseQuarantine',
-          { lotId: accepted, reason: 'not quarantined at all' },
+          { lotId: q, reason: 'just release it please' },
           asQa(w.qa),
         ),
       ),
-    ).toBe('E_LOT_NOT_USABLE');
+    ).not.toBe('OK');
+    // A quarantine review covers the whole lot and is judged on the parent's signed results.
     expect(
       await codeOf(
         runCommand(
-          'qa.releaseQuarantine',
-          { lotId: q1, reason: 'copilot release attempt' },
-          ctxOf(w.qa, ['QA_MANAGER'], 'COPILOT'),
+          'qa.openReview',
+          { lotId: q, specVersionId: w.spec.versionId, qtyUnderReviewKg: '10' },
+          asQa(w.qa),
         ),
       ),
-    ).toBe('E_RESERVED_HUMAN_ONLY');
-    expect(
-      await codeOf(
-        runCommand(
-          'qa.releaseQuarantine',
-          { lotId: q1, reason: 'a stranger tries this' },
-          asQa(await newOrg('X')),
-        ),
-      ),
-    ).toBe('E_NOT_FOUND');
-    // The QA manager who quarantined it may release it (a disposition is not production, R13).
-    const released = await runCommand(
-      'qa.releaseQuarantine',
-      { lotId: q1, reason: 'Moisture rechecked at 8%' },
-      asQa(w.qa),
+    ).toBe('E_VALIDATION');
+    const r = await openOn(w, q);
+    expect(r.qtyUnderReview.qtyKg).toBe('79.500');
+    const h = await hashOf(w, r.id);
+    // Nothing new since the quarantine decision → refused, nothing changes.
+    expect(await codeOf(decideQ(w, 'qa.releaseQuarantine', r, h))).toBe('E_VALIDATION');
+    expect(await codeOf(decideQ(w, 'qa.releaseQuarantine', r, h, 'short'))).not.toBe('OK');
+    expect(await codeOf(decideQ(w, 'qa.releaseQuarantine', r, '0'.repeat(64)))).toBe(
+      'E_CONFLICT_VERSION',
     );
-    expect(released.data as { status: string; view: string }).toMatchObject({
-      status: 'ACTIVE',
-      view: 'OWN', // a child lot is the processor's own DERIVED lot
-    });
-    expect(JSON.stringify(released)).not.toMatch(/Private Collector|collector note/);
+    expect((await prisma.lot.findUniqueOrThrow({ where: { id: q } })).status).toBe('QUARANTINED');
+    expect((await prisma.qaReview.findUniqueOrThrow({ where: { id: r.id } })).status).toBe('OPEN');
+    // qa.decide can't be used on a quarantine review.
+    expect(await codeOf(decide(w, r, [{ kind: 'ACCEPT', qtyKg: '79.5' }]))).toBe(
+      'E_LOT_NOT_USABLE',
+    );
+    // New evidence changes the dossier: the old hash is refused, the new one releases it.
     await runCommand(
-      'qa.rejectQuarantine',
-      { lotId: q2, reason: 'Mould found on recheck' },
-      asQa(w.qa),
+      'evidence.upload',
+      { linkedType: 'LOT', linkedId: q, fileName: 'moisture-recheck.pdf', bytes: PDF() },
+      ctxOf(w.proc),
     );
-    expect((await prisma.lot.findUniqueOrThrow({ where: { id: q2 } })).status).toBe('REJECTED');
+    expect(await codeOf(decideQ(w, 'qa.releaseQuarantine', r, h))).toBe('E_CONFLICT_VERSION');
+    const h2 = await hashOf(w, r.id);
+    expect(h2).not.toBe(h);
+    expect(
+      await codeOf(decideQ(w, 'qa.releaseQuarantine', r, h2, 'Moisture recheck at 8% attached')),
+    ).toBe('OK');
+    expect((await prisma.lot.findUniqueOrThrow({ where: { id: q } })).status).toBe('ACTIVE');
+    const done = await prisma.qaReview.findUniqueOrThrow({ where: { id: r.id } });
+    expect(done).toMatchObject({ status: 'DECIDED', dossierSnapshotHash: h2 });
+  });
+
+  it('newly signed lab results (a retest of the retained sample) also count as something new', async () => {
+    const { w, q } = await quarantinedChild();
+    const r = await openOn(w, q);
+    const tech = await colleague(w.lab, ['LAB_TECH']);
+    const signer = await colleague(w.lab, ['LAB_SIGNATORY']);
+    const child = (
+      await runCommand(
+        'testOrder.retest',
+        { parentId: w.order.id, reason: 'Recheck moisture on retained sample' },
+        ctxOf(w.proc),
+      )
+    ).data as TestOrderDTO;
+    await runCommand('testOrder.accept', { testOrderId: child.id }, ctxOf(tech, ['LAB_TECH']));
+    const p = Object.fromEntries(child.spec.parameters.map((x) => [x.code, x.id]));
+    const draft = (
+      await runCommand(
+        'resultSet.saveDraft',
+        {
+          testOrderId: child.id,
+          results: [
+            { parameterId: p.LOD ?? '', valueNum: '7.9', unit: '%', method: 'Gravimetric' },
+            { parameterId: p.WITHANOLIDES ?? '', valueNum: '0.41', unit: '%', method: 'HPLC' },
+            { parameterId: p.PB ?? '', valueNum: '4.0', unit: 'ppm', method: 'ICP-MS' },
+          ],
+        },
+        ctxOf(tech, ['LAB_TECH']),
+      )
+    ).data as ResultSetDTO;
+    const coa = (
+      await runCommand(
+        'evidence.upload',
+        { linkedType: 'TEST_ORDER', linkedId: child.id, fileName: 'coa2.pdf', bytes: PDF() },
+        ctxOf(tech),
+      )
+    ).data as { id: string };
+    const sub = (
+      await runCommand(
+        'resultSet.submit',
+        { resultSetId: draft.id, expectedRowVersion: draft.rowVersion, coaEvidenceId: coa.id },
+        ctxOf(tech, ['LAB_TECH']),
+      )
+    ).data as ResultSetDTO;
+    await runCommand(
+      'resultSet.sign',
+      { resultSetId: sub.id, expectedRowVersion: sub.rowVersion },
+      ctxOf(signer, ['LAB_SIGNATORY']),
+    );
+    expect(await codeOf(decideQ(w, 'qa.releaseQuarantine', r, await hashOf(w, r.id)))).toBe('OK');
+    expect((await prisma.lot.findUniqueOrThrow({ where: { id: q } })).status).toBe('ACTIVE');
+  });
+
+  it('reject needs the review, its hash and a reason, but no new proof; RESERVED; strangers see nothing', async () => {
+    const { w, q } = await quarantinedChild();
+    const r = await openOn(w, q);
+    const h = await hashOf(w, r.id);
     expect(
       await codeOf(
         runCommand(
           'qa.rejectQuarantine',
-          { lotId: q2, reason: 'Mould found on recheck' },
-          asQa(w.qa),
+          {
+            reviewId: r.id,
+            expectedRowVersion: r.rowVersion,
+            reason: 'copilot reject attempt',
+            dossierHash: h,
+          },
+          ctxOf(w.qa, ['QA_MANAGER'], 'COPILOT'),
         ),
       ),
-    ).toBe('E_LOT_NOT_USABLE');
+    ).toBe('E_RESERVED_HUMAN_ONLY');
+    expect(await codeOf(decideQ({ qa: await newOrg('X') }, 'qa.rejectQuarantine', r, h))).toBe(
+      'E_NOT_FOUND',
+    );
+    expect(await codeOf(decideQ(w, 'qa.rejectQuarantine', r, h, 'Mould found on recheck'))).toBe(
+      'OK',
+    );
+    expect((await prisma.lot.findUniqueOrThrow({ where: { id: q } })).status).toBe('REJECTED');
+    expect(
+      await codeOf(
+        decideQ(
+          w,
+          'qa.rejectQuarantine',
+          { ...r, rowVersion: r.rowVersion + 1 },
+          h,
+          'Mould found on recheck',
+        ),
+      ),
+    ).not.toBe('OK');
   });
 
-  it('R13 applies to quarantine decisions: the lot’s declarer cannot release it', async () => {
+  it('R13: the lot’s declarer cannot release it, even with new evidence', async () => {
     const proc = await newOrg('Processor');
+    const lab = await newOrg('Lab', ['LAB']);
+    await partner(proc, lab);
     const declarer = await colleague(proc, ['QA_MANAGER', 'COLLECTOR']);
-    const q = await lot(declarer, mat, 10_000n, { status: 'QUARANTINED' });
+    const l = await lot(declarer, mat, 10_000n);
+    const spec = await specVersion(proc, mat);
+    await signedResults(proc, lab, l.id, spec.versionId);
+    await prisma.lot.update({ where: { id: l.id }, data: { status: 'QUARANTINED' } });
+    const r = (
+      await runCommand(
+        'qa.openReview',
+        { lotId: l.id, specVersionId: spec.versionId },
+        asQa(declarer),
+      )
+    ).data as QaReviewDTO;
+    await runCommand(
+      'evidence.upload',
+      { linkedType: 'LOT', linkedId: l.id, fileName: 'new.pdf', bytes: PDF() },
+      ctxOf(proc),
+    );
+    const h = (
+      (await runQuery('qa.dossier', { reviewId: r.id }, asQa(declarer))).data as DossierDTO
+    ).hash;
     expect(
       await codeOf(
         runCommand(
           'qa.releaseQuarantine',
-          { lotId: q.id, reason: 'releasing my own lot' },
+          {
+            reviewId: r.id,
+            expectedRowVersion: r.rowVersion,
+            reason: 'releasing my own lot',
+            dossierHash: h,
+          },
           asQa(declarer),
         ),
       ),

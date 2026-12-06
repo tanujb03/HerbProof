@@ -15,7 +15,7 @@ A QA review often splits a lot. For example, 150 kg is accepted, 20 kg of damp b
 - **Quantity rules:** the ledger's `planDispose`. R5: Σ allocations = qty_under_review, each > 0, else `E_DISPOSITION_SUM`. Each kind appears at most once.
 - **Real codes:** the children get normal `LOT-…` codes. `<PARENT>-A|-Q|-R` is used only by the sandbox seed.
 - **What the review stores:** the evaluation snapshot and `dossier_snapshot_hash`, the sha256 of the canonical dossier JSON. A decider may send the hash they saw, and a changed dossier is then refused.
-- **Quarantined children:** they are later released (→ ACTIVE) or rejected (→ REJECTED) by the RESERVED commands `qa.releaseQuarantine` / `qa.rejectQuarantine`.
+- **Quarantined children:** they leave quarantine only through a **new QA review** on that lot, decided by the RESERVED `qa.releaseQuarantine` (→ ACTIVE) or `qa.rejectQuarantine` (→ REJECTED), with a reason and the dossier hash read back. Release also needs new evidence or newly signed results since the quarantine decision (SDD §13.3, v1.4.3).
 
 ## Alternatives considered
 | Option | Pros | Cons | Why not |
@@ -29,7 +29,7 @@ A QA review often splits a lot. For example, 150 kg is accepted, 20 kg of damp b
 - **R13 (segregation of duties):**
   - Whoever declared or submitted the lot or any of its sources can't decide it.
   - Operations make their performer the declarer of derived lots, so a processor can't approve their own output.
-  - Exception: child lots of a disposition are "declared" by the QA decider, and that doesn't count. The same QA manager may therefore release a quarantine they set, while the lot's production ancestors still count.
+  - Exception: child lots of a disposition are "declared" by the QA decider, and that doesn't count. The same QA manager may therefore release a quarantine they set, while the lot's production ancestors still count. The exception is bounded: a release needs a new review, its dossier hash and new evidence or results, never one click (v1.4.3).
 - **Watch for:** reviews that need more than three kinds (e.g. "accept for extraction only"). That would need a new kind and status, not a different design.
 
 ## Verification

@@ -412,8 +412,18 @@ const MATRIX: Record<string, Entry> = {
     reason: 'decided by a stranger',
     allocations: [{ kind: 'REJECT', qtyKg: '1' }],
   })),
-  'qa.releaseQuarantine': deny((f) => ({ lotId: f.lot1.id, reason: 'released by a stranger' })),
-  'qa.rejectQuarantine': deny((f) => ({ lotId: f.lot1.id, reason: 'rejected by a stranger' })),
+  'qa.releaseQuarantine': deny((f) => ({
+    reviewId: f.reviewId,
+    expectedRowVersion: 1,
+    reason: 'released by a stranger',
+    dossierHash: '0'.repeat(64),
+  })),
+  'qa.rejectQuarantine': deny((f) => ({
+    reviewId: f.reviewId,
+    expectedRowVersion: 1,
+    reason: 'rejected by a stranger',
+    dossierHash: '0'.repeat(64),
+  })),
   'qa.list': own('lists the active org’s reviews'),
   'qa.dossier': deny((f) => ({ reviewId: f.reviewId })),
   // Lineage, investigations, recall (P46). The investigator may read the flagged lot's lineage.

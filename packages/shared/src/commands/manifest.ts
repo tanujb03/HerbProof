@@ -399,9 +399,9 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "QA_MANAGER"
       ],
       "describe": {
-        "en": "Reject a quarantined lot, with a reason",
-        "hi": "क्वारंटीन लॉट को कारण सहित अस्वीकार करें",
-        "mr": "क्वारंटाईन लॉट कारणासह नाकारा"
+        "en": "Reject a quarantined lot through its QA review, with a reason",
+        "hi": "QA समीक्षा द्वारा क्वारंटीन लॉट को कारण सहित अस्वीकार करें",
+        "mr": "QA पुनरावलोकनाद्वारे क्वारंटाईन लॉट कारणासह नाकारा"
       }
     },
     {
@@ -412,9 +412,9 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "QA_MANAGER"
       ],
       "describe": {
-        "en": "Release a quarantined lot back to ACTIVE, with a reason",
-        "hi": "क्वारंटीन लॉट को कारण सहित फिर से सक्रिय करें",
-        "mr": "क्वारंटाईन लॉट कारणासह पुन्हा सक्रिय करा"
+        "en": "Release a quarantined lot to ACTIVE through its QA review (needs new evidence or results)",
+        "hi": "QA समीक्षा द्वारा क्वारंटीन लॉट को सक्रिय करें (नए साक्ष्य या परिणाम आवश्यक)",
+        "mr": "QA पुनरावलोकनाद्वारे क्वारंटाईन लॉट सक्रिय करा (नवे पुरावे किंवा निकाल आवश्यक)"
       }
     },
     {

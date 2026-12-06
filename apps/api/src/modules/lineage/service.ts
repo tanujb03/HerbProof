@@ -96,3 +96,22 @@ export async function impactRows(db: Db | Tx, rootLotId: string, fresh = false) 
   storeImpact(rootLotId, rows);
   return rows;
 }
+
+/**
+ * Lots whose tests describe this lot: itself, then up through single-parent SPLIT/DISPOSE edges
+ * (a portion of the same material). A merge or process makes new material: its inputs' tests stop.
+ */
+export async function testedChain(db: Db | Tx, lotId: string): Promise<string[]> {
+  const chain = [lotId];
+  for (let id = lotId; chain.length < 50;) {
+    const parents = await db.lineageEdge.findMany({
+      where: { childLotId: id },
+      select: { parentLotId: true, operation: { select: { type: true } } },
+    });
+    const only = parents.length === 1 ? parents[0] : undefined;
+    if (!only || (only.operation.type !== 'SPLIT' && only.operation.type !== 'DISPOSE')) break;
+    id = only.parentLotId;
+    chain.push(id);
+  }
+  return chain;
+}
