@@ -417,3 +417,4 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 537: passport
 Deviations: see Deviations (P47).
 Design drift: none
 Next: chapter 06 report; P48 (chapter 07) after owner review
+Deploy note (P47): the first Render build failed at `prisma migrate deploy` with **P1001 (can't reach the Neon server)**, most likely because the suspended free-tier compute was still waking when Prisma's default 5 s connect timeout ran out. Nothing was applied; the previous deploy stayed live. A manual redeploy of the same commit succeeded (migration `passport_issuer` applied; `/api/public/passport/:slug` → 404 for unknown, `/api/public/live-lot` → 200). Suggested fix (owner, env on Render): append `connect_timeout=30` to `DIRECT_URL`.
