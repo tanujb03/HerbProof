@@ -650,6 +650,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "resultSet.evaluate",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Evaluate results against the test order’s pinned spec version: PASS, FAIL or INCOMPLETE per parameter",
+        "hi": "परिणामों को टेस्ट ऑर्डर के पिन किए गए स्पेक संस्करण से जाँचें: हर पैरामीटर पर PASS, FAIL या INCOMPLETE",
+        "mr": "निकाल चाचणी ऑर्डरच्या पिन केलेल्या स्पेक आवृत्तीशी तपासा: प्रत्येक घटकासाठी PASS, FAIL किंवा INCOMPLETE"
+      }
+    },
+    {
       "name": "resultSet.get",
       "tier": "READ",
       "scope": "ORG",

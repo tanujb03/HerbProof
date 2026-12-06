@@ -167,6 +167,10 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P41 · Submit:** needs ≥ 1 result and a CoA evidence id uploaded **by the lab** to this test order (or this result set); completeness of REQUIRED parameters is left to the evaluator (P42: INCOMPLETE). Lab signatories get a role-targeted notification.
 - **P41 · Sign (SDD §13.4):** R4 compares with the stored `submitted_by`, so it holds even for a user with both roles. An amendment's signature flips the previous version to SUPERSEDED (the only change the R3 trigger allows) in the same transaction; the order stays SIGNED throughout an amendment (SDD §10), so submit/return of an amendment don't touch the order. The requester is notified (`RESULT_SET_SIGNED` / `RESULT_SET_AMENDED`).
 - **P41 · Visibility:** new query `resultSet.get(testOrderId, version?)`: the lab sees every version incl. drafts; the requesting org sees only SIGNED/SUPERSEDED versions (default: the current SIGNED one) and no lab internals (`lab: null`: entered/submitted by, return reason). The signatory's name is shown, as on a CoA.
+- **P42 · Evaluator order (SDD §12.6):** missing/not-tested → unit/method mismatch (case- and space-insensitive, no conversions) → REPORT_ONLY → "< LOQ" → MAX/MIN/RANGE (inclusive limits, exact decimals). "< LOQ" is `value_text` matching `< LOQ` (any case/spacing) with `loq` set.
+- **P42 · Where §12.6 is silent (never pass on uncertainty):** "< LOQ" against MIN/RANGE → NON_CONFORMING when LOQ ≤ min (the value is certainly below the minimum), else INCONCLUSIVE; "< LOQ" without an LOQ → INCONCLUSIVE; a text value against a numeric limit → INCONCLUSIVE; a spec parameter without its limit → INCONCLUSIVE. Rule strings: `MAX ≤ 10 · v2` etc. with limits in canonical form (`10`, not `10.0`); the "< LOQ" rule reads `LOQ 0.2 ≤ max · v2` / `LOQ 0.5 > max · v2` / `LOQ 0.5 ≤ min · v2`. Each row also carries a human `note`.
+- **P42 · `resultSet.evaluate` input:** `{ resultSetId }` (that set; the requester only SIGNED/SUPERSEDED), `{ testOrderId }` (latest SIGNED, both parties), `{ testOrderId, draft }` (lab only: unsaved results, for live preview while typing). Always the order's pinned version (R9). Output adds `source`, `resultSetId/Version`, `specVersion`.
+- **P42 · Decimal strings:** Prisma's `Decimal#toString()` prints `1e-8` for small values, which `DECIMAL_RE`/`compareDecimal` reject; `decimalToString` (`toFixed()` + normalize) is now used for spec limits and results.
 
 ## Design drift
 
@@ -355,8 +359,9 @@ Deviations: see Deviations (P41).
 Design drift: none
 Next: P42
 
-### P42 · Spec evaluator (IN PROGRESS, session paused at the usage limit)
-Done: pure `modules/lab/evaluator.ts` (SDD §12.6 order: missing/not-tested → unit/method → REPORT_ONLY → "< LOQ" → limits; overall FAIL > INCOMPLETE > PASS), rule strings, 41 table-driven tests incl. 34 single-parameter cases; shared `EvaluationDTO` + `ResultSetEvaluateInput`. Fix: `core/decimal.ts` `decimalToString` (Prisma Decimal#toString gave "1e-8"), used by catalog and result DTOs.
-Extension where §12.6 is silent: "< LOQ" vs MIN/RANGE → NON_CONFORMING when LOQ ≤ min (certainly below), else INCONCLUSIVE; text values vs numeric limits → INCONCLUSIVE; unit/method compare ignores case and spacing.
-Left: query `resultSet.evaluate` (resultSetId | testOrderId → latest SIGNED | testOrderId + draft preview, lab only), its integration tests, isolation-matrix entry, full checks, final P42 commit, then the chapter 05 report (with the ADR-0011 before/after lock numbers).
-Next: finish P42
+### P42 · Spec evaluator
+Changes: pure `modules/lab/evaluator.ts` + shared `EvaluationDTO` / `ResultSetEvaluateInput` (part 1, `4a6ea64`); query `resultSet.evaluate`; `core/decimal.ts` (`decimalToString`); matrix entry; manifest regenerated.
+Tests: lint ✓ typecheck ✓ unit+integration ✓ (shared 49, api 453: evaluator 41 (34 single-parameter table cases covering every branch + overall + rule strings), decimal 1, evaluate 5 — PASS, FAIL, **R9** pinned version used after a stricter v2 is approved, REQUIRED without result → MISSING → INCOMPLETE, draft preview lab-only / requester sees no unsigned set / stranger nothing; matrix 105 over 60 entries) · build ✓ · audit ✓
+Deviations: see Deviations (P42).
+Design drift: none
+Next: chapter 05 report, then P45 (chapter 06) after owner review

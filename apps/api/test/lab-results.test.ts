@@ -491,3 +491,114 @@ describe('amendments', () => {
     ).toBe('E_NOT_FOUND');
   });
 });
+
+describe('resultSet.evaluate (P42, R9)', () => {
+  type Evaluation = {
+    overall: string;
+    specVersionId: string;
+    source: string;
+    resultSetVersion: number | null;
+    rows: { code: string; verdict: string; rule: string }[];
+  };
+  const evaluateAs = async (input: unknown, ctx: ReturnType<typeof ctxOf>) =>
+    (await runQuery('resultSet.evaluate', input, ctx)).data as Evaluation;
+
+  async function signedOrder(pb: string) {
+    const w = await acceptedOrder();
+    const sub = await submit(w, await save(w, undefined, pb));
+    await runCommand(
+      'resultSet.sign',
+      { resultSetId: sub.id, expectedRowVersion: sub.rowVersion },
+      asSigner(w),
+    );
+    return w;
+  }
+
+  it('evaluates the latest SIGNED set against the pinned version: PASS', async () => {
+    const w = await signedOrder('4.2');
+    const e = await evaluateAs({ testOrderId: w.order.id }, ctxOf(w.proc));
+    expect(e).toMatchObject({
+      overall: 'PASS',
+      specVersionId: w.order.spec.id,
+      source: 'SIGNED',
+      resultSetVersion: 1,
+    });
+    expect(e.rows.map((r) => [r.code, r.verdict, r.rule])).toEqual([
+      ['LOD', 'CONFORMING', 'MAX ≤ 10 · v1'],
+      ['WITHANOLIDES', 'CONFORMING', 'MIN ≥ 0.3 · v1'],
+      ['PB', 'CONFORMING', 'MAX ≤ 10 · v1'],
+    ]);
+  });
+
+  it('FAIL when a value is out of limits', async () => {
+    const w = await signedOrder('10.5');
+    const e = await evaluateAs({ testOrderId: w.order.id }, ctxOf(w.proc));
+    expect(e.overall).toBe('FAIL');
+    expect(e.rows.find((r) => r.code === 'PB')?.verdict).toBe('NON_CONFORMING');
+  });
+
+  it('R9: uses the pinned version even after a newer version of the spec is approved', async () => {
+    const w = await signedOrder('8');
+    // Tighten the limit in a new version of the same spec: the order must still be judged on v1.
+    const v1 = await prisma.specVersion.findUniqueOrThrow({ where: { id: w.order.spec.id } });
+    await prisma.specVersion.update({ where: { id: v1.id }, data: { status: 'RETIRED' } });
+    const v2 = await prisma.specVersion.create({
+      data: { id: crypto.randomUUID(), specId: v1.specId, version: 2, status: 'APPROVED' },
+    });
+    await prisma.specParameter.create({
+      data: {
+        id: crypto.randomUUID(),
+        specVersionId: v2.id,
+        code: 'PB',
+        name: 'PB',
+        unit: 'ppm',
+        method: 'ICP-MS',
+        limitType: 'MAX',
+        max: '5',
+        requirement: 'REQUIRED',
+        displayOrder: 0,
+      },
+    });
+    const e = await evaluateAs({ testOrderId: w.order.id }, ctxOf(w.proc));
+    expect(e).toMatchObject({ overall: 'PASS', specVersionId: v1.id });
+  });
+
+  it('a REQUIRED parameter without a result is MISSING → INCOMPLETE, never PASS (R9)', async () => {
+    const w = await acceptedOrder();
+    const partial = [
+      { parameterId: w.params.LOD ?? '', valueNum: '7', unit: '%', method: 'Gravimetric' },
+    ];
+    const e = await evaluateAs({ testOrderId: w.order.id, draft: partial }, asTech(w));
+    expect(e).toMatchObject({
+      overall: 'INCOMPLETE',
+      source: 'DRAFT_PREVIEW',
+      resultSetVersion: null,
+    });
+    expect(e.rows.filter((r) => r.verdict === 'MISSING').map((r) => r.code)).toEqual([
+      'WITHANOLIDES',
+      'PB',
+    ]);
+  });
+
+  it('draft preview is lab-only; the requester sees no unsigned set; strangers see nothing', async () => {
+    const w = await acceptedOrder();
+    const draft = await save(w);
+    expect(
+      await codeOf(
+        runQuery('resultSet.evaluate', { testOrderId: w.order.id, draft: [] }, ctxOf(w.proc)),
+      ),
+    ).toBe('E_FORBIDDEN');
+    expect(
+      await codeOf(runQuery('resultSet.evaluate', { resultSetId: draft.id }, ctxOf(w.proc))),
+    ).toBe('E_NOT_FOUND');
+    expect(
+      await codeOf(runQuery('resultSet.evaluate', { testOrderId: w.order.id }, ctxOf(w.proc))),
+    ).toBe('E_NOT_FOUND');
+    expect((await evaluateAs({ resultSetId: draft.id }, asTech(w))).source).toBe('RESULT_SET');
+    expect(
+      await codeOf(
+        runQuery('resultSet.evaluate', { testOrderId: w.order.id }, ctxOf(await newOrg('S'))),
+      ),
+    ).toBe('E_NOT_FOUND');
+  });
+});

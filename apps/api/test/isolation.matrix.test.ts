@@ -355,6 +355,7 @@ const MATRIX: Record<string, Entry> = {
     reason: 'amended by a stranger',
   })),
   'resultSet.get': deny((f) => ({ testOrderId: f.testOrderId })),
+  'resultSet.evaluate': deny((f) => ({ testOrderId: f.testOrderId })),
 };
 
 const registry = [
