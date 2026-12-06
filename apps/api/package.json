@@ -11,7 +11,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "manifest": "tsx scripts/emit-manifest.ts"
+    "manifest": "tsx scripts/emit-manifest.ts",
+    "seed": "tsx scripts/seed.ts",
+    "cleanup:smoke": "tsx scripts/cleanup-smoke.ts"
   },
   "dependencies": {
     "@ag-ui/client": "1.0.5",

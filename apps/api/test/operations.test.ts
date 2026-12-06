@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import fc from 'fast-check';
 import { v7 as uuidv7 } from 'uuid';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { ZodError } from 'zod';
 
 import '../src/modules/index.js';
 import { getCommand } from '../src/core/command/registry.js';
@@ -80,7 +81,10 @@ async function codeOf(p: Promise<unknown>): Promise<string> {
     await p;
     return 'OK';
   } catch (e) {
-    return e instanceof AppError ? e.code : `OTHER:${String(e)}`;
+    if (e instanceof AppError) return e.code;
+    // Input validation (zod) is E_VALIDATION over HTTP; the error handler maps it the same way.
+    if (e instanceof ZodError) return 'E_VALIDATION';
+    return `OTHER:${String(e)}`;
   }
 }
 

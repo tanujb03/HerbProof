@@ -25,6 +25,7 @@ import { orderedPair } from '../../core/authz/policies.js';
 import { roles } from '../../core/authz/roles.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
+import { inOrder } from '../../db/inOrder.js';
 
 import {
   assertAdminRemains,
@@ -326,7 +327,7 @@ export const partnerRequest = defineCommand({
   },
   criticalFields: ['orgSlug'],
   handler: async (ctx, input, tx) => {
-    const [me, other] = await Promise.all([
+    const [me, other] = await inOrder([
       tx.organization.findUniqueOrThrow({ where: { id: ctx.orgId }, select: { isSandbox: true } }),
       tx.organization.findUnique({
         where: { slug: input.orgSlug },

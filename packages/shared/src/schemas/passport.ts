@@ -160,3 +160,47 @@ export const LiveLotDTO = z
       .nullable(),
   })
   .strict();
+
+// ── Sandbox (P48, SDD §14, screen 02) ──
+export const StoryCheckpoint = z.enum(['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9']);
+export const SandboxResetInput = z.object({ to: z.enum(['S0', 'FULL']).default('FULL') });
+export const SandboxResetDTO = z.object({
+  to: z.enum(['S0', 'FULL']),
+  resetId: z.uuid(),
+  ms: z.number().int().nullable(),
+});
+export const SandboxCheckpointInput = z.object({ checkpoint: StoryCheckpoint });
+export const SandboxCheckpointDTO = z.object({ checkpoint: StoryCheckpoint, at: z.string() });
+/** `storyId` is the visitor's `hp_story` cookie (a uuid the web keeps per browser). */
+export const StoryProgressInput = z.object({ storyId: z.uuid() });
+export const StoryAdvanceInput = z.object({
+  storyId: z.uuid(),
+  step: z.number().int().min(1).max(9),
+  /** SKIP = "Next stop" without doing it; DONE = a read-only stop the web saw completed (stop 9). */
+  kind: z.enum(['SKIP', 'DONE']).default('SKIP'),
+});
+export const StoryAdvanceDTO = z.object({
+  storyId: z.uuid(),
+  step: z.number().int(),
+  kind: z.enum(['SKIP', 'DONE']),
+});
+export const StoryProgressDTO = z.object({
+  since: z.string().nullable(),
+  steps: z.array(
+    z.object({
+      step: z.number().int(),
+      done: z.boolean(),
+      how: z.enum(['DONE', 'SKIPPED']).nullable(),
+    }),
+  ),
+  /** The first stop not done yet, or null when all nine are done. */
+  current: z.number().int().nullable(),
+});
+export const SandboxRoleDTO = z.object({
+  key: z.string(),
+  label: z.string(),
+  orgName: z.string(),
+  station: z.string(),
+  hint: z.string(),
+  character: z.string(),
+});

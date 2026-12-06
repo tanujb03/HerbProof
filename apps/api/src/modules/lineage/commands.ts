@@ -56,10 +56,14 @@ export const investigationRaise = defineCommand({
         })
       ).map((f) => f.lotId),
     );
-    const targets = rows.filter((r) => r.recalled_at === null && !alreadyOpen.has(r.id));
+    // Flags are advisory to OTHER holders (SDD §4.4): the raiser handles its own lots through QA.
+    const targets = rows.filter(
+      (r) => r.recalled_at === null && !alreadyOpen.has(r.id) && r.holder_org_id !== ctx.orgId,
+    );
     if (targets.length === 0) {
       throw new AppError('E_VALIDATION', {
-        message: 'Every lot in this lineage is already flagged by you or recalled.',
+        message:
+          'Every related lot held by another organisation is already flagged by you or recalled.',
       });
     }
     const flags = targets.map((r) => ({
@@ -100,6 +104,7 @@ export const investigationRaise = defineCommand({
       skipped: {
         recalled: rows.filter((r) => r.recalled_at !== null).length,
         alreadyOpen: rows.filter((r) => r.recalled_at === null && alreadyOpen.has(r.id)).length,
+        own: rows.filter((r) => r.recalled_at === null && r.holder_org_id === ctx.orgId).length,
       },
       orgsNotified: orgs.size,
     };

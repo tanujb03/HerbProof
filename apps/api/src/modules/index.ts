@@ -24,3 +24,5 @@ import './passport/commands.js';
 import './notifications/commands.js';
 import './notifications/queries.js';
 import './mywork/queries.js';
+import './sandbox/commands.js';
+import './sandbox/queries.js';

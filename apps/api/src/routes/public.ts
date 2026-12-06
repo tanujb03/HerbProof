@@ -1,14 +1,16 @@
 // Public routes (/api/public/*, an allowed exception to the registry): no session, whitelisted fields.
 import { Router } from 'express';
 
-import { LiveLotDTO, PublicInviteOutput } from '@herbproof/shared';
+import { LiveLotDTO, PublicInviteOutput, SandboxRoleDTO } from '@herbproof/shared';
 
+import { env } from '../config/env.js';
 import { AppError } from '../core/errors/AppError.js';
 import { prisma } from '../db/prisma.js';
 import { latestSandboxLot } from '../generated/prisma/sql/latestSandboxLot.js';
 import { hashInviteToken } from '../modules/org/service.js';
 import { buildPassport } from '../modules/passport/service.js';
 import { normalizeSlug } from '../modules/passport/slug.js';
+import { ORGS, ROLE_CARDS } from '../modules/sandbox/ids.js';
 
 export const publicRouter: Router = Router();
 
@@ -85,3 +87,19 @@ publicRouter.get('/api/public/live-lot', async (_req, res) => {
 export function resetLiveLotCache(): void {
   live = null;
 }
+
+// Sandbox role cards for /sandbox (SDD §14, screen 02).
+publicRouter.get('/api/public/sandbox/roles', (_req, res) => {
+  if (!env.SANDBOX_ENABLED) throw new AppError('E_NOT_FOUND');
+  const roles = ROLE_CARDS.map((c) =>
+    SandboxRoleDTO.parse({
+      key: c.key,
+      label: c.label,
+      orgName: ORGS[c.org].name,
+      station: c.station,
+      hint: c.hint,
+      character: c.character,
+    }),
+  );
+  res.set('Cache-Control', 'public, max-age=300').json({ ok: true, data: roles });
+});

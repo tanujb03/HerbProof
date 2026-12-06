@@ -442,6 +442,14 @@ const MATRIX: Record<string, Entry> = {
   ),
   'notification.markAllRead': own('marks the caller’s own visible notifications'),
   'mywork.queue': own('queues of the active org and the caller’s roles'),
+  // Sandbox (P48): only for sandbox orgs; checkpoints only for the seed (SYSTEM).
+  'sandbox.reset': deny(() => ({ to: 'FULL' })),
+  'sandbox.storyCheckpoint': deny(() => ({ checkpoint: 'S0' })),
+  'sandbox.storyAdvance': deny(() => ({
+    storyId: '0195a0d0-0000-7000-8000-0000000000aa',
+    step: 1,
+  })),
+  'sandbox.storyProgress': deny(() => ({ storyId: '0195a0d0-0000-7000-8000-0000000000aa' })),
 };
 
 const registry = [
@@ -495,8 +503,8 @@ beforeAll(async () => {
       type: 'CULTIVATED',
       district: 'Nashik',
       state: 'Maharashtra',
-      lat: '19.997000',
-      lng: '73.789000',
+      lat: '19.997453',
+      lng: '73.789802',
     },
   });
   fx = { a, aMember, b, c, inv, materialId, siteId: site.id, linkId: link.id } as Fixtures;
@@ -658,8 +666,8 @@ beforeAll(async () => {
     aMember,
     site.id,
     'A secret field',
-    '19.997',
-    '73.789',
+    '19.997453',
+    '73.789802',
     'Sita Bai',
     'A-internal note',
     spec.id,
@@ -727,7 +735,7 @@ describe('R15: an org with an investigation flag sees the flagged lot read-only'
     expect(res.code).toBe('OK');
     const data = (res.body as { data: { view: string; code: string } }).data;
     expect(data).toMatchObject({ view: 'SHARED', code: fx.lot1.code });
-    expectNoLeak(res.body, ['Sita Bai', 'A-internal note', '19.997', 'A secret field']);
+    expectNoLeak(res.body, ['Sita Bai', 'A-internal note', '19.997453', 'A secret field']);
   });
 
   it.each(
@@ -753,8 +761,8 @@ describe('a partner (B) sees only transfer-related lots', () => {
     expectNoLeak(shared.body, [
       'Sita Bai',
       'A-internal note',
-      '19.997',
-      '73.789',
+      '19.997453',
+      '73.789802',
       'A secret field',
     ]);
 

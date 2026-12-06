@@ -23,6 +23,11 @@ import type { AnyCommandDef, AnyQueryDef, CommandResult, Ctx, UserCtx } from './
 
 export interface RunOptions {
   idempotencyKey?: string;
+  /**
+   * Seed only (SDD §14): fixed codes per prefix (e.g. { LOT: ['AGG-01'] }) for the sandbox story.
+   * Honoured only for `via: 'SYSTEM'` in a sandbox org; anything else is refused.
+   */
+  codeOverride?: Readonly<Record<string, readonly string[]>>;
 }
 
 type AnyCtx = Ctx | UserCtx;
@@ -77,7 +82,11 @@ export async function runCommand(
     if (replay !== null) return replay as CommandResult<unknown>;
   }
 
-  // 5b. Human codes, in their own short transaction before ours (ADR-0007). Gaps on failure are fine.
+  if (opts.codeOverride && !(ctx.via === 'SYSTEM' && ctx.isSandbox)) {
+    throw new AppError('E_FORBIDDEN', { message: 'Fixed codes are only for the sandbox seed.' });
+  }
+
+  // 5b. Human codes, in their own short transaction before ours (ADR-0011). Gaps on failure are fine.
   const codeBook = def.codes ? await allocateCodes(prisma, def.codes(input)) : CodeBook.EMPTY;
 
   let lastTx: object | null = null;
@@ -89,7 +98,7 @@ export async function runCommand(
         // 7. Record-level policy, then the domain logic.
         if (def.policy) await def.policy(ctx, input, tx);
         const output: unknown = def.output.parse(
-          await def.handler(ctx, input, tx, codeBook.session()),
+          await def.handler(ctx, input, tx, codeBook.session(opts.codeOverride)),
         );
 
         // 8. One audit_event per affected entity (R7). No tier but READ may skip it.
@@ -122,6 +131,7 @@ export async function runCommand(
     );
     reportLockHold(lastTx, def.name, true);
     settle(lastTx, true);
+    if (def.after) await def.after(ctx, input, result.data);
     return result;
   } catch (err) {
     reportLockHold(lastTx, def.name, false);

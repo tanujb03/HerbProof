@@ -8,6 +8,8 @@ import { env } from '../config/env.js';
 import { logger } from '../core/logger.js';
 import { prisma } from '../db/prisma.js';
 
+import { sandboxSession } from './sandboxSession.js';
+
 /**
  * No paid email (SDD §17): the reset link goes to the server log and to an in-app notification
  * for the user in each org they belong to. A user with no org gets the log line only.
@@ -63,6 +65,7 @@ export const auth = betterAuth({
     },
   },
   trustedOrigins: [env.APP_ORIGIN],
+  plugins: [sandboxSession()],
   advanced: {
     // uuidv7 ids everywhere (SDD §9.1); the identity tables use uuid columns.
     database: { generateId: () => uuidv7() },

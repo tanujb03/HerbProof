@@ -18,6 +18,7 @@ import { originCheck } from './core/originCheck.js';
 import { evidenceRouter } from './routes/evidence.js';
 import { healthRouter } from './routes/health.js';
 import { publicRouter } from './routes/public.js';
+import { sandboxRouter } from './routes/sandbox.js';
 import './modules/index.js';
 
 export function createApp(): Express {
@@ -82,6 +83,9 @@ export function createApp(): Express {
 
   // 6a. Session → req.ctx (user or null). The org context joins it in P12.
   app.use(sessionMiddleware);
+
+  // 6b. Sandbox "Enter as": an auth exception that must answer before the generated routes.
+  app.use(sandboxRouter());
 
   // 7. Generated command/query routes (the only API surface besides the listed exceptions).
   app.use(commandRouter());

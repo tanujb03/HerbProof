@@ -86,11 +86,16 @@ export interface CommandDef<I, O, S extends Scope = 'ORG'> {
   policy?: (ctx: CtxFor<S>, input: I, tx: Tx) => Promise<void>;
   preview?: (ctx: CtxFor<S>, input: I, tx: Tx) => Promise<Preview>;
   /**
-   * Human codes this command will need, allocated by the runner BEFORE its transaction (ADR-0007),
+   * Human codes this command will need, allocated by the runner BEFORE its transaction (ADR-0011),
    * so no transaction holds lot locks while waiting on the code counter. Take them with `codes.take`.
    */
   codes?: (input: I) => CodeRequest;
   handler: (ctx: CtxFor<S>, input: I, tx: Tx, codes: CodeCursor) => Promise<O>;
+  /**
+   * Work that must run after the transaction committed and before the caller gets the result
+   * (e.g. the sandbox reset re-seeding through other commands). Awaited by the runner.
+   */
+  after?: (ctx: CtxFor<S>, input: I, output: O) => Promise<void>;
   audit: (input: I, output: O) => AuditEntry[];
   copilot?: { expose: boolean };
 }

@@ -511,6 +511,39 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "sandbox.reset",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Reset the shared sandbox to the story start or the finished story (once every 2 minutes)",
+        "hi": "साझा सैंडबॉक्स को कहानी की शुरुआत या पूरी कहानी पर रीसेट करें (हर 2 मिनट में एक बार)",
+        "mr": "सामायिक सँडबॉक्स कथेच्या सुरुवातीला किंवा पूर्ण कथेवर रीसेट करा (दर 2 मिनिटांनी एकदा)"
+      }
+    },
+    {
+      "name": "sandbox.storyAdvance",
+      "tier": "DRAFT",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Story mode: mark a stop as skipped (or a read-only stop as done) for this visitor",
+        "hi": "कहानी मोड: इस आगंतुक के लिए पड़ाव छोड़ा हुआ चिह्नित करें",
+        "mr": "कथा मोड: या भेट देणाऱ्यासाठी थांबा वगळला म्हणून नोंदवा"
+      }
+    },
+    {
+      "name": "sandbox.storyCheckpoint",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Seed only: mark a story checkpoint (S0 = before stop 1 … S9 = story complete)",
+        "hi": "केवल सीड: कहानी का चेकपॉइंट दर्ज करें",
+        "mr": "फक्त सीड: कथेचा चेकपॉइंट नोंदवा"
+      }
+    },
+    {
       "name": "site.create",
       "tier": "WRITE",
       "scope": "ORG",
@@ -885,6 +918,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "List samples your organisation took, newest first",
         "hi": "आपके संगठन द्वारा लिए गए नमूनों की सूची, नवीनतम पहले",
         "mr": "तुमच्या संस्थेने घेतलेल्या नमुन्यांची यादी, नवीनतम आधी"
+      }
+    },
+    {
+      "name": "sandbox.storyProgress",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Story mode: which of the nine stops are done for this visitor",
+        "hi": "कहानी मोड: इस आगंतुक के लिए नौ में से कौन-से पड़ाव पूरे हुए",
+        "mr": "कथा मोड: या भेट देणाऱ्यासाठी नऊपैकी कोणते थांबे पूर्ण झाले"
       }
     },
     {

@@ -16,6 +16,7 @@ import { roles } from '../../core/authz/roles.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
+import { inOrder } from '../../db/inOrder.js';
 import { lockLotsForUpdate } from '../../db/typed.js';
 import { invalidateLineage } from '../lineage/cache.js';
 import { assertDispatchable, planReceive } from '../operations/ledger.js';
@@ -83,7 +84,7 @@ export const transferDispatch = defineCommand({
   criticalFields: ['lotId', 'toOrgId'],
   codes: () => ({ TR: 1 }),
   preview: async (_ctx, input, tx): Promise<Preview> => {
-    const [lot, to] = await Promise.all([
+    const [lot, to] = await inOrder([
       tx.lot.findUnique({ where: { id: input.lotId }, select: { code: true, qtyG: true } }),
       tx.organization.findUnique({ where: { id: input.toOrgId }, select: { name: true } }),
     ]);

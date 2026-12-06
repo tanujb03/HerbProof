@@ -55,8 +55,8 @@ async function story() {
       type: 'WILD',
       district: 'Nashik',
       state: 'Maharashtra',
-      lat: '19.997000',
-      lng: '73.789000',
+      lat: '19.997453',
+      lng: '73.789802',
     },
   });
   const source = await lot(c, mat, 100_000n, {
@@ -223,18 +223,19 @@ describe('public passport (whitelist only, built on the strict public lot view)'
   it('publishes no private data, no quantities and no raw lab values', async () => {
     const w = await story();
     const { slug } = await publish(w);
+    // Numbers are matched as JSON string values ("7.5"): bare digits can occur inside timestamps.
     const text = JSON.stringify((await fetchPassport(slug)).body);
     for (const secret of [
       'Private Person',
       'secret note',
       'Secret grove',
-      '19.997',
-      '73.789',
-      '7.5',
-      '0.42',
-      '4.2',
-      '99.5',
-      '100.000',
+      '19.997453',
+      '73.789802',
+      '"7.5"',
+      '"0.42"',
+      '"4.2"',
+      '"99.5"',
+      '"100.000"',
       w.qa.userId,
       w.source.id,
       w.accepted,
@@ -282,7 +283,7 @@ describe('public passport (whitelist only, built on the strict public lot view)'
     await runCommand(
       'investigation.raise',
       { rootLotId: w.accepted, reason: 'Customer complaint about grit' },
-      ctxOf(w.qa, ['QA_MANAGER']),
+      ctxOf(w.c, ['QA_MANAGER']),
     );
     const { slug } = await publish(w);
     const p = ((await fetchPassport(slug)).body as { data: PassportDTO }).data;

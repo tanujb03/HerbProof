@@ -15,6 +15,7 @@ import { roles } from '../../core/authz/roles.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
+import { inOrder } from '../../db/inOrder.js';
 
 import { sampleInclude, sampleOwner, testOrderInclude, toTestOrderDTO } from './dto.js';
 
@@ -89,7 +90,7 @@ export const testOrderRequest = defineCommand({
   criticalFields: ['sampleId', 'labOrgId', 'specVersionId'],
   codes: () => ({ TO: 1 }),
   preview: async (_ctx, input, tx): Promise<Preview> => {
-    const [sample, lab, version] = await Promise.all([
+    const [sample, lab, version] = await inOrder([
       tx.sample.findUnique({ where: { id: input.sampleId }, select: { code: true } }),
       tx.organization.findUnique({ where: { id: input.labOrgId }, select: { name: true } }),
       tx.specVersion.findUnique({

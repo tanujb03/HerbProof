@@ -70,7 +70,12 @@ export const InvestigationRaiseDTO = z.object({
   rootCode: z.string().nullable(),
   flagIds: z.array(z.uuid()),
   flaggedLotIds: z.array(z.uuid()),
-  skipped: z.object({ recalled: z.number().int(), alreadyOpen: z.number().int() }),
+  /** Not flagged: recalled lots, lots this org already flagged, and this org's own lots. */
+  skipped: z.object({
+    recalled: z.number().int(),
+    alreadyOpen: z.number().int(),
+    own: z.number().int(),
+  }),
   orgsNotified: z.number().int(),
 });
 export type InvestigationRaiseDTO = z.infer<typeof InvestigationRaiseDTO>;

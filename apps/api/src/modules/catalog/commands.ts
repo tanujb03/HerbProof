@@ -44,6 +44,13 @@ export const materialCreate = defineCommand({
   },
   criticalFields: ['botanicalName', 'plantPart'],
   handler: async (ctx, input, tx) => {
+    // Open item 5 (P48): the catalog is shared by every org, so the public sandbox can't add to it;
+    // it uses the seeded, name-verified materials (SDD §23).
+    if (ctx.isSandbox) {
+      throw new AppError('E_FORBIDDEN', {
+        message: 'The sandbox uses the shared catalog; materials can’t be added here.',
+      });
+    }
     try {
       const m = await tx.material.create({
         data: {

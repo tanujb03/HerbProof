@@ -189,8 +189,10 @@ describe('investigations (R15)', () => {
         ctxOf(qa, ['QA_MANAGER']),
       )
     ).data as InvestigationRaiseDTO;
-    expect(out.flaggedLotIds.sort()).toEqual([...ids].sort());
-    expect(out.orgsNotified).toBe(2);
+    // Q's own lot Z is not flagged: flags are advisory to other holders.
+    expect(out.flaggedLotIds.sort()).toEqual(ids.filter((id) => id !== c.z.lotId).sort());
+    expect(out.skipped.own).toBe(1);
+    expect(out.orgsNotified).toBe(1); // P, the holder and origin of every flagged lot
     expect(await state(ids)).toBe(before); // R15
     expect(
       await prisma.notification.count({
@@ -205,7 +207,7 @@ describe('investigations (R15)', () => {
       await prisma.auditEvent.count({
         where: { command: 'investigation.raise', entityType: 'INVESTIGATION_FLAG' },
       }),
-    ).toBeGreaterThanOrEqual(5);
+    ).toBeGreaterThanOrEqual(4);
     // Alerts show in the trace; raising again finds nothing new.
     expect((await trace(c.p, c.s1.code ?? '', 'UP')).nodes[0]?.alert).toBe('UNDER_INVESTIGATION');
     expect(
@@ -271,7 +273,7 @@ describe('investigations (R15)', () => {
         ctxOf(c.q),
       )
     ).data as { clearedFlagIds: string[] };
-    expect(cleared.clearedFlagIds).toHaveLength(4);
+    expect(cleared.clearedFlagIds).toHaveLength(3);
     expect(
       await prisma.investigationFlag.count({ where: { rootLotId: c.z.lotId, status: 'OPEN' } }),
     ).toBe(0);

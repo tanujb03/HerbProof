@@ -4,6 +4,7 @@ import { env } from './config/env.js';
 import { sweepExpired } from './core/idempotency/idempotency.js';
 import { logger } from './core/logger.js';
 import { disconnectPrisma } from './db/prisma.js';
+import { ensureSandbox } from './modules/sandbox/service.js';
 
 const app = createApp();
 
@@ -18,6 +19,10 @@ const server = app.listen(env.PORT, () => {
       logger.warn({ err }, 'idempotency sweep on boot failed');
     },
   );
+  // Seed the shared sandbox once if it has never been seeded (SANDBOX_ENABLED; P48).
+  ensureSandbox().catch((err: unknown) => {
+    logger.error({ err }, 'sandbox seed on boot failed');
+  });
 });
 
 let shuttingDown = false;

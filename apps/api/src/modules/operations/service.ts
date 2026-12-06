@@ -57,7 +57,7 @@ export async function lockLots(
 
 export interface ApplyArgs {
   ctx: Ctx;
-  /** Codes reserved by the runner before the transaction (ADR-0007). */
+  /** Codes reserved by the runner before the transaction (ADR-0011). */
   codes: CodeCursor;
   type: OperationType;
   plan: Plan;

@@ -14,6 +14,7 @@ import { roles } from '../../core/authz/roles.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
+import { inOrder } from '../../db/inOrder.js';
 import { invalidateLineage } from '../lineage/cache.js';
 import { creatorsOf, testedChain } from '../lineage/service.js';
 import { assertUsableLot, planDispose } from '../operations/ledger.js';
@@ -285,7 +286,7 @@ async function newSince(
   since: Date,
 ): Promise<{ evidence: number; results: number }> {
   const chain = await testedChain(tx, lotId);
-  const [evidence, results] = await Promise.all([
+  const [evidence, results] = await inOrder([
     tx.evidence.count({
       where: {
         createdAt: { gt: since },

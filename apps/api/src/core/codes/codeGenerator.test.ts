@@ -41,7 +41,7 @@ describe('codeGenerator', () => {
   });
 });
 
-describe('allocateCodes (ADR-0007)', () => {
+describe('allocateCodes (ADR-0011)', () => {
   it('reserves a contiguous range per prefix outside any transaction; each session hands them out once', async () => {
     const now = new Date('2026-07-01T00:00:00Z');
     const book = await allocateCodes(prisma, { ALA: 2, ALB: 1, ALC: 0 }, now);

@@ -1,4 +1,5 @@
 // Lineage helpers shared by QA (P45) and the lineage queries (P46).
+import { inOrder } from '../../db/inOrder.js';
 import { lineageDownstream } from '../../generated/prisma/sql/lineageDownstream.js';
 import { lineageUpstream } from '../../generated/prisma/sql/lineageUpstream.js';
 import { recallImpact } from '../../generated/prisma/sql/recallImpact.js';
@@ -44,7 +45,7 @@ export async function creatorsOf(db: Db | Tx, lotId: string): Promise<Set<string
       })
     ).map((o) => o.lotId),
   );
-  const [lots, submits] = await Promise.all([
+  const [lots, submits] = await inOrder([
     db.lot.findMany({
       where: { id: { in: ids.filter((id) => !disposed.has(id)) } },
       select: { declaredBy: true },

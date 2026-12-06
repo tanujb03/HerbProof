@@ -1,5 +1,5 @@
 // Human codes: LOT-2026-000123 (SDD §9.1), unique per (prefix, year in Asia/Kolkata). The upsert
-// locks the counter row, so concurrent callers get distinct values (ADR-0007 for when it's taken).
+// locks the counter row, so concurrent callers get distinct values (ADR-0011 for when it's taken).
 import { AppError } from '../errors/AppError.js';
 
 import type { Tx } from '../../db/tx.js';
@@ -21,7 +21,7 @@ export function formatCode(prefix: string, year: number, value: number): string 
 /**
  * In-transaction allocation: the counter row stays locked until the caller's transaction ends.
  * Only for short transactions that take no other locks (and for tests). Commands that lock lots
- * declare `codes` instead, so the runner allocates them up front (ADR-0007).
+ * declare `codes` instead, so the runner allocates them up front (ADR-0011).
  */
 export async function nextCode(tx: Tx, prefix: string, now = new Date()): Promise<string> {
   assertPrefix(prefix);
@@ -43,7 +43,7 @@ export type CodeRequest = Readonly<Partial<Record<string, number>>>;
 
 /**
  * Allocate codes in their own short transactions (one autocommitted upsert per prefix), BEFORE the
- * command's transaction opens (ADR-0007). The counter row is locked for one statement only, so
+ * command's transaction opens (ADR-0011). The counter row is locked for one statement only, so
  * operations never queue on it while holding lot locks. Codes of a command that later fails or
  * rolls back are never used: numbering may have gaps, but stays unique and per (prefix, year IST).
  */
@@ -79,10 +79,17 @@ export class CodeBook {
 
   static readonly EMPTY = new CodeBook(0, new Map());
 
-  session(): CodeCursor {
+  /**
+   * A fresh cursor. `overrides` (seed only: fixed story codes such as AGG-01) are handed out first,
+   * per prefix, before the reserved range.
+   */
+  session(overrides: Readonly<Record<string, readonly string[]>> = {}): CodeCursor {
     const used = new Map<string, number>();
+    const fixed = new Map(Object.entries(overrides).map(([k, v]) => [k, [...v]]));
     return {
       take: (prefix: string) => {
+        const next = fixed.get(prefix)?.shift();
+        if (next !== undefined) return next;
         const range = this.ranges.get(prefix);
         const n = used.get(prefix) ?? 0;
         if (!range || n >= range.count) {
