@@ -20,3 +20,7 @@ import './qa/commands.js';
 import './qa/queries.js';
 import './lineage/commands.js';
 import './lineage/queries.js';
+import './passport/commands.js';
+import './notifications/commands.js';
+import './notifications/queries.js';
+import './mywork/queries.js';

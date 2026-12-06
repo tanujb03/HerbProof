@@ -66,6 +66,11 @@ export function toLotDTO(lot: LotWithRefs): LotDTO {
  * What a viewer may see: the own view for the declaring (origin) org, otherwise the strict public
  * view: no collector names, notes, site name or coordinates (SDD §4.4, §17).
  */
+/** The strict public view (PublicLotDTO), whoever asks: the only lot shape the passport may use. */
+export function toPublicLotView(lot: LotWithRefs) {
+  return toPublicLot({ ...lot, alert: deriveAlert(lot) });
+}
+
 export function toLotView(lot: LotWithRefs, viewerOrgId: string): LotView {
   if (lot.originOrgId === viewerOrgId) return toLotDTO(lot);
   return toPublicLot({ ...lot, alert: deriveAlert(lot) });

@@ -48,6 +48,7 @@ interface Fixtures {
   resultSetId: string;
   reviewId: string;
   aFlagId: string;
+  aNotificationId: string;
 }
 
 let fx: Fixtures;
@@ -125,6 +126,8 @@ async function snapshotA(): Promise<string> {
     amendments,
     ops,
     lab,
+    reads,
+    passports,
     flags,
     reviews,
   ] = await Promise.all([
@@ -181,6 +184,11 @@ async function snapshotA(): Promise<string> {
         resultSets: { select: { status: true, rowVersion: true } },
       },
     }),
+    prisma.notificationRead.count({ where: { notification: { orgId: org } } }),
+    prisma.passport.findMany({
+      where: { lot: { holderOrgId: org } },
+      select: { id: true, revokedAt: true },
+    }),
     prisma.investigationFlag.findMany({
       where: { OR: [{ raisedByOrgId: org }, { lot: { holderOrgId: org } }] },
       orderBy: { id: 'asc' },
@@ -208,6 +216,8 @@ async function snapshotA(): Promise<string> {
       amendments,
       ops,
       lab,
+      reads,
+      passports,
       flags,
       reviews,
       org_,
@@ -412,6 +422,16 @@ const MATRIX: Record<string, Entry> = {
   'investigation.raise': deny((f) => ({ rootLotId: f.lot3.id, reason: 'raised by a stranger' })),
   'investigation.clear': deny((f) => ({ flagId: f.aFlagId, reason: 'cleared by a stranger' })),
   'lot.recall': deny((f) => ({ lotId: f.lot1.id, reason: 'recalled by a stranger' })),
+  // Passport, notifications, My Work (P47)
+  'passport.publish': deny((f) => ({ lotId: f.lot1.id })),
+  'passport.revoke': deny((f) => ({ lotId: f.lot1.id })),
+  'notification.list': own('lists the caller’s visible notifications in the active org'),
+  'notification.markRead': own(
+    'marks only notifications the caller can see; another org’s ids are ignored',
+    (f) => ({ notificationIds: [f.aNotificationId] }),
+  ),
+  'notification.markAllRead': own('marks the caller’s own visible notifications'),
+  'mywork.queue': own('queues of the active org and the caller’s roles'),
 };
 
 const registry = [
@@ -597,6 +617,10 @@ beforeAll(async () => {
     },
   });
 
+  const aNotification = await prisma.notification.create({
+    data: { id: uuidv7(), orgId: a.orgId, type: 'A_ONLY', entityType: 'LOT', entityId: lot1.id },
+  });
+
   const token = invite.token ?? invite.url?.split('/').pop() ?? '';
   Object.assign(fx, {
     lab,
@@ -606,6 +630,7 @@ beforeAll(async () => {
     resultSetId: resultSet.id,
     reviewId: review.id,
     aFlagId: aFlag.id,
+    aNotificationId: aNotification.id,
     specId: spec.id,
     draftVersionId: draft.id,
     draftLotId: lotDraft.id,
@@ -652,6 +677,7 @@ beforeAll(async () => {
     review.id,
     review.code,
     aFlag.id,
+    aNotification.id,
   ].filter((s) => s.length > 0);
 });
 

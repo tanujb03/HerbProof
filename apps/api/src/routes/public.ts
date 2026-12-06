@@ -1,11 +1,14 @@
 // Public routes (/api/public/*, an allowed exception to the registry): no session, whitelisted fields.
 import { Router } from 'express';
 
-import { PublicInviteOutput } from '@herbproof/shared';
+import { LiveLotDTO, PublicInviteOutput } from '@herbproof/shared';
 
 import { AppError } from '../core/errors/AppError.js';
 import { prisma } from '../db/prisma.js';
+import { latestSandboxLot } from '../generated/prisma/sql/latestSandboxLot.js';
 import { hashInviteToken } from '../modules/org/service.js';
+import { buildPassport } from '../modules/passport/service.js';
+import { normalizeSlug } from '../modules/passport/slug.js';
 
 export const publicRouter: Router = Router();
 
@@ -42,3 +45,43 @@ publicRouter.get('/api/public/invites/:token', async (req, res) => {
   });
   res.set('Cache-Control', 'no-store').json({ ok: true, data: body });
 });
+
+// Public passport /p/[slug] (SDD §12.7): the strict whitelist only. CDN may cache it for 60 s.
+publicRouter.get('/api/public/passport/:slug', async (req, res) => {
+  const slug = normalizeSlug(req.params.slug);
+  const passport = slug
+    ? await prisma.passport.findUnique({
+        where: { slug },
+        include: { org: { select: { name: true, isSandbox: true } } },
+      })
+    : null;
+  if (!passport || passport.revokedAt !== null)
+    throw new AppError('E_NOT_FOUND', { message: 'Passport not found.' });
+  const body = await buildPassport(prisma, passport);
+  res.set('Cache-Control', 'public, max-age=60, s-maxage=60').json({ ok: true, data: body });
+});
+
+// Landing "live lot": the latest sandbox event touching a lot. Cached 30 s in process.
+let live: { at: number; body: unknown } | null = null;
+publicRouter.get('/api/public/live-lot', async (_req, res) => {
+  if (!live || Date.now() - live.at > 30_000) {
+    const [row] = await prisma.$queryRawTyped(latestSandboxLot());
+    const statusLabel = row?.recalled_at
+      ? 'RECALLED'
+      : row?.flagged
+        ? 'UNDER_INVESTIGATION'
+        : (row?.status ?? '');
+    live = {
+      at: Date.now(),
+      body: LiveLotDTO.parse({
+        lot: row?.code ? { code: row.code, statusLabel, at: row.created_at.toISOString() } : null,
+      }),
+    };
+  }
+  res.set('Cache-Control', 'public, max-age=30, s-maxage=30').json({ ok: true, data: live.body });
+});
+
+/** Tests only: forget the cached live lot. */
+export function resetLiveLotCache(): void {
+  live = null;
+}

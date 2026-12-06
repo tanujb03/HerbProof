@@ -356,6 +356,7 @@ model Organization {
   qaReviews           QaReview[]
   evidence            Evidence[]
   notifications       Notification[]
+  passports           Passport[]
   copilotThreads      CopilotThread[]
   copilotTasks        CopilotTask[]
 
@@ -880,13 +881,17 @@ model Passport {
   lotId       String    @unique @map("lot_id") @db.Uuid
   /// 10-char base32
   slug        String    @unique
+  /// The issuing org (the holder when it was published; the lot may move on).
+  orgId       String    @map("org_id") @db.Uuid
   publishedBy String    @map("published_by") @db.Uuid
   publishedAt DateTime  @default(now()) @map("published_at") @db.Timestamptz(6)
   revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
 
-  lot       Lot  @relation(fields: [lotId], references: [id])
-  publisher User @relation("PassportPublishedBy", fields: [publishedBy], references: [id])
+  lot       Lot          @relation(fields: [lotId], references: [id])
+  org       Organization @relation(fields: [orgId], references: [id])
+  publisher User         @relation("PassportPublishedBy", fields: [publishedBy], references: [id])
 
+  @@index([orgId])
   @@map("passport")
 }
 

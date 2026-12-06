@@ -213,6 +213,28 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "notification.markAllRead",
+      "tier": "DRAFT",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Mark all your notifications as read",
+        "hi": "अपनी सभी सूचनाओं को पढ़ा हुआ चिह्नित करें",
+        "mr": "तुमच्या सर्व सूचना वाचल्या म्हणून चिन्हांकित करा"
+      }
+    },
+    {
+      "name": "notification.markRead",
+      "tier": "DRAFT",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Mark notifications as read",
+        "hi": "सूचनाओं को पढ़ा हुआ चिह्नित करें",
+        "mr": "सूचना वाचल्या म्हणून चिन्हांकित करा"
+      }
+    },
+    {
       "name": "operation.merge",
       "tier": "WRITE",
       "scope": "ORG",
@@ -315,6 +337,32 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "End a partnership (or withdraw a pending request)",
         "hi": "साझेदारी समाप्त करें (या लंबित अनुरोध वापस लें)",
         "mr": "भागीदारी संपवा (किंवा प्रलंबित विनंती मागे घ्या)"
+      }
+    },
+    {
+      "name": "passport.publish",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Publish a public passport for a lot your organisation holds (whitelisted fields only)",
+        "hi": "अपने संगठन के लॉट का सार्वजनिक पासपोर्ट प्रकाशित करें (केवल अनुमत जानकारी)",
+        "mr": "तुमच्या संस्थेकडील लॉटचा सार्वजनिक पासपोर्ट प्रकाशित करा (फक्त परवानगी असलेली माहिती)"
+      }
+    },
+    {
+      "name": "passport.revoke",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Take a lot’s public passport offline",
+        "hi": "लॉट का सार्वजनिक पासपोर्ट हटाएँ",
+        "mr": "लॉटचा सार्वजनिक पासपोर्ट काढून टाका"
       }
     },
     {
@@ -738,6 +786,28 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "Who am I, and which organisations am I in?",
         "hi": "मैं कौन हूँ, और मैं किन संगठनों में हूँ?",
         "mr": "मी कोण आहे, आणि मी कोणत्या संस्थांमध्ये आहे?"
+      }
+    },
+    {
+      "name": "mywork.queue",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show what needs you today, by your roles",
+        "hi": "आज आपके लिए क्या ज़रूरी है, आपकी भूमिकाओं के अनुसार",
+        "mr": "आज तुमच्यासाठी काय करायचे आहे, तुमच्या भूमिकांनुसार"
+      }
+    },
+    {
+      "name": "notification.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List your notifications, unread first",
+        "hi": "अपनी सूचनाएँ देखें, अपठित पहले",
+        "mr": "तुमच्या सूचना पाहा, न वाचलेल्या आधी"
       }
     },
     {
