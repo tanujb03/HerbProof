@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.4.2 (5 Dec 2026: codes allocated before lot locks; v1.4.1 lot declaration columns, submit read-back, storage budget, strict public lot view; v1.4 motion system; see §29) |
+| Version | 1.4.2 (5–6 Dec 2026: codes allocated before lot locks, evaluator "< LOQ" vs MIN, test-request form rule; v1.4.1 lot declaration columns, submit read-back, storage budget, strict public lot view; v1.4 motion system; see §29) |
 | Date | 5 Dec 2026 |
 | Owner | Tanuj |
 | Executor | Claude Code (implementation), Claude (design/review) |
@@ -601,7 +601,7 @@ Indexes: `(holder_org_id, status)`, `(material_id)`, `(holder_org_id, updated_at
 
 **sample**: `id, code, lot_id, qty_g, operation_id (SAMPLE op), taken_by, taken_at, seal_id, status (CREATED|SENT|RECEIVED|REJECTED|CONSUMED)`.
 
-**test_order**: `id, code, sample_id, requesting_org_id, lab_org_id, spec_version_id, status (REQUESTED|ACCEPTED|REJECTED|IN_PROGRESS|SUBMITTED|SIGNED|CANCELLED), requested_by, decided_by, reject_reason, parent_test_order_id null (retest), retest_reason`.
+**test_order**: `id, code, sample_id, requesting_org_id, lab_org_id, spec_version_id, status (REQUESTED|ACCEPTED|REJECTED|IN_PROGRESS|SUBMITTED|SIGNED|CANCELLED), requested_by, decided_by, reject_reason, parent_test_order_id null (retest), retest_reason`. **Request rules (v1.4.2):** the sample belongs to the requesting org (the org of its SAMPLE operation); the spec version is the requester's own and APPROVED (`E_SPEC_NOT_APPROVED`); its spec must match the sampled lot's **material and form** (`E_VALIDATION`), so a powder sample is never judged against a whole-root spec; the lab is a LAB org with an ACTIVE partner link (`E_PARTNER_REQUIRED`), or the requester itself when it is also a lab. A retest keeps its parent's sample, lab and pinned version.
 
 **result_set**: `id, test_order_id, version int, status (DRAFT|SUBMITTED|RETURNED|SIGNED|SUPERSEDED), entered_by, submitted_by, submitted_at, signed_by, signed_at, return_reason, amends_result_set_id null, amendment_reason, coa_evidence_id null, row_version`; `UNIQUE(test_order_id, version)`.
 
@@ -809,7 +809,10 @@ For each `spec_parameter` of the pinned version:
 - Unit/method mismatch with the parameter → **INCONCLUSIVE** (no conversions).
 - `REPORT_ONLY` → **REPORTED**.
 - MAX: value ≤ max → CONFORMING, else NON_CONFORMING. MIN and RANGE work the same way.
-- The value is reported as "< LOQ" → compare LOQ against the limit: if LOQ ≤ max → CONFORMING with a note, else INCONCLUSIVE.
+- The value is reported as "< LOQ" → compare LOQ against the limit:
+  - MAX: LOQ ≤ max → CONFORMING with a note; LOQ > max → INCONCLUSIVE.
+  - MIN (v1.4.2): LOQ ≤ min → **NON_CONFORMING** (the true value is below the LOQ, so certainly below the minimum); LOQ > min → INCONCLUSIVE. RANGE applies the same rule to its lower bound (its upper bound can't be failed by a value below the LOQ).
+  - "< LOQ" without a stated LOQ, a text value against a numeric limit, or a parameter whose limit is missing → INCONCLUSIVE. The evaluator never passes on uncertainty.
 - Overall: any NON_CONFORMING → **FAIL**; else any MISSING/INCONCLUSIVE → **INCOMPLETE**; else **PASS**. The output includes the spec version id and the rule used per parameter.
 
 ### 12.7 Public passport fields (whitelist)
@@ -1338,10 +1341,12 @@ NEXT_PUBLIC_APP_NAME=HerbProof
 
 ## 29. Change log
 
-### v1.4.2 (5 Dec 2026): code allocation before lot locks
+### v1.4.2 (5–6 Dec 2026): code allocation before lot locks, evaluator and test-request rules
 | # | Change | Where |
 |---|---|---|
 | 1 | Human codes are allocated by the runner before the command's transaction (one short autocommitted upsert per prefix), so operations no longer queue on `code_counter` while holding lot locks. Codes stay unique per (prefix, year in Asia/Kolkata); **gaps** from refused or rolled-back commands are accepted | §9.1, §9.2 `code_counter`, ADR-0011 |
+| 2 | Evaluator: "< LOQ" against a MIN limit (and the lower bound of a RANGE): LOQ ≤ min → NON_CONFORMING, LOQ > min → INCONCLUSIVE; "< LOQ" without an LOQ, text against a numeric limit, or a missing limit → INCONCLUSIVE | §12.6 |
+| 3 | Test requests: the spec must match the sampled lot's material **and form**; sample ownership, in-house lab and retest pinning stated | §9.2 test_order |
 
 ### v1.4.1 (5 Dec 2026): lot declaration, read-back, storage budget, public lot view
 | # | Change | Where |
