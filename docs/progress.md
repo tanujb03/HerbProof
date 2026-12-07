@@ -447,3 +447,4 @@ Reset timing: 4.3 s (dev DB), 1.9–3.8 s (test DB).
 Deviations: see Deviations (P48).
 Design drift: none
 Next: chapter 07 report; P5x after owner review
+Production (P48 deploy, 6 Dec): migrations applied; the API seeded the sandbox at start-up in **23.6 s** (Render free CPU + Neon round trips; local 4.3 s). Live: `/api/public/live-lot` → PWD-01B UNDER_INVESTIGATION (acceptance), `/api/public/sandbox/roles` → 7 roles, `sandbox.switchUser {qa_y}` → Farah's session through the Vercel rewrite.
