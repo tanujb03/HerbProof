@@ -28,6 +28,7 @@ export const ERROR_CODES = [
   'E_INVITE_EMAIL_MISMATCH',
   'E_STORAGE_FULL',
   'E_ORG_QUOTA',
+  'E_SANDBOX_RESETTING',
   'E_INTERNAL',
 ] as const;
 

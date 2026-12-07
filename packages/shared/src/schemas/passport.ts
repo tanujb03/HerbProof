@@ -154,6 +154,8 @@ export type MyWorkDTO = z.infer<typeof MyWorkDTO>;
 // ── Live lot (landing) ──
 export const LiveLotDTO = z
   .object({
+    /** RESETTING while the shared sandbox is rebuilt (lot is then null). */
+    state: z.enum(['READY', 'RESETTING', 'FAILED']),
     lot: z
       .object({ code: z.string(), statusLabel: z.string(), at: z.string() })
       .strict()
@@ -164,10 +166,22 @@ export const LiveLotDTO = z
 // ── Sandbox (P48, SDD §14, screen 02) ──
 export const StoryCheckpoint = z.enum(['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9']);
 export const SandboxResetInput = z.object({ to: z.enum(['S0', 'FULL']).default('FULL') });
+/** The reset answers at once; the rebuild runs in the background (`joined` = one was already running). */
 export const SandboxResetDTO = z.object({
   to: z.enum(['S0', 'FULL']),
   resetId: z.uuid(),
-  ms: z.number().int().nullable(),
+  state: z.literal('RESETTING'),
+  joined: z.boolean(),
+  retryAfterS: z.number().int(),
+});
+export const SandboxState = z.enum(['READY', 'RESETTING', 'FAILED']);
+export const SandboxStatusDTO = z.object({
+  state: SandboxState,
+  since: z.string(),
+  /** Duration of the last finished rebuild. */
+  lastMs: z.number().int().nullable(),
+  lastTo: z.string().nullable(),
+  error: z.string().nullable(),
 });
 export const SandboxCheckpointInput = z.object({ checkpoint: StoryCheckpoint });
 export const SandboxCheckpointDTO = z.object({ checkpoint: StoryCheckpoint, at: z.string() });

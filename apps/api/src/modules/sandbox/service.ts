@@ -2,7 +2,9 @@
 // at start-up (production gets its sandbox without a shell).
 import { env } from '../../config/env.js';
 import { logger } from '../../core/logger.js';
+import { startSandboxJob } from '../../core/sandboxState.js';
 import { prisma } from '../../db/prisma.js';
+import { clearImpactCache } from '../lineage/cache.js';
 
 import { ORGS } from './ids.js';
 import { baseStory, playStory } from './seed/story.js';
@@ -10,25 +12,29 @@ import { resetWorld } from './seed/world.js';
 
 export type ResetTarget = 'S0' | 'FULL';
 
-let running: Promise<number> | null = null;
+async function rebuild(to: ResetTarget): Promise<number> {
+  const t0 = performance.now();
+  const world = await resetWorld();
+  await baseStory(world);
+  await playStory(world, to === 'FULL' ? 9 : 0);
+  clearImpactCache(); // cached impact sets may name lots the wipe removed
+  const ms = Math.round(performance.now() - t0);
+  logger.info({ to, ms }, 'sandbox rebuilt');
+  return ms;
+}
 
-/** Rebuild the shared sandbox to S0 (before stop 1) or FULL (story complete). Returns ms taken. */
+/** Rebuild the shared sandbox to S0 (before stop 1) or FULL (story complete); joins a running one. */
 export function rebuildSandbox(to: ResetTarget = 'FULL'): Promise<number> {
-  // One rebuild at a time in this process; a second caller waits for the running one.
-  running ??= (async () => {
-    const t0 = performance.now();
-    try {
-      const world = await resetWorld();
-      await baseStory(world);
-      await playStory(world, to === 'FULL' ? 9 : 0);
-      const ms = Math.round(performance.now() - t0);
-      logger.info({ to, ms }, 'sandbox rebuilt');
-      return ms;
-    } finally {
-      running = null;
-    }
-  })();
-  return running;
+  return startSandboxJob(to, () => rebuild(to)).done;
+}
+
+/** Start a rebuild without waiting for it (the reset endpoint answers at once). */
+export function rebuildInBackground(to: ResetTarget): { joined: boolean } {
+  const { joined, done } = startSandboxJob(to, () => rebuild(to));
+  done.catch((err: unknown) => {
+    logger.error({ err, to }, 'sandbox rebuild failed');
+  });
+  return { joined };
 }
 
 /** Start-up: seed the sandbox once if it has never been seeded (no story lot yet). */
@@ -40,5 +46,5 @@ export async function ensureSandbox(): Promise<void> {
   });
   if (seeded) return;
   logger.info('sandbox not seeded yet; seeding');
-  await rebuildSandbox('FULL');
+  rebuildInBackground('FULL');
 }

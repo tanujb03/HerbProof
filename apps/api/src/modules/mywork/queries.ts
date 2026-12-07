@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { gramsToKgString, MyWorkDTO } from '@herbproof/shared';
 
 import { defineQuery } from '../../core/command/defineQuery.js';
+import { impactRows } from '../lineage/service.js';
 
 import type { Ctx, Db } from '../../core/command/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -314,6 +315,50 @@ const SECTIONS: Record<string, Section> = {
       };
     },
   },
+  affectedOwnStock: {
+    key: 'affected_own_stock',
+    // Lots this org holds that share the ancestry of an investigation it raised. They aren't
+    // flagged (flags are for other holders), but they are affected: "affected — own stock".
+    load: async (db, ctx) => {
+      const roots = await db.investigationFlag.findMany({
+        where: { raisedByOrgId: ctx.orgId, status: 'OPEN' },
+        distinct: ['rootLotId'],
+        select: { rootLotId: true, rootLot: { select: { code: true } } },
+      });
+      const rootOf = new Map<string, string>();
+      for (const r of roots) {
+        for (const row of await impactRows(db, r.rootLotId)) {
+          if (
+            row.holder_org_id === ctx.orgId &&
+            row.recalled_at === null &&
+            row.status !== 'DEPLETED' &&
+            !rootOf.has(row.id)
+          ) {
+            rootOf.set(row.id, r.rootLot.code ?? r.rootLotId);
+          }
+        }
+      }
+      const rows = await db.lot.findMany({
+        where: { id: { in: [...rootOf.keys()] } },
+        orderBy: { updatedAt: 'desc' },
+        include: lotSelect,
+      });
+      return {
+        count: rows.length,
+        items: rows.slice(0, TAKE).map((l) => ({
+          kind: 'LOT' as const,
+          id: l.id,
+          code: l.code,
+          title: l.material.botanicalName,
+          subtitle: `${gramsToKgString(l.qtyG)} kg · ${rootOf.get(l.id) ?? ''}`,
+          status: l.status,
+          at: iso(l.updatedAt),
+          dueAt: null,
+          href: `/app/lots/${l.code ?? l.id}`,
+        })),
+      };
+    },
+  },
   quarantined: {
     key: 'quarantined_lots',
     load: async (db, ctx) => {
@@ -502,6 +547,7 @@ const BY_ROLE: Record<Role, Section[]> = {
     SECTIONS.qaOpen,
     SECTIONS.signedWithoutReview,
     SECTIONS.openInvestigations,
+    SECTIONS.affectedOwnStock,
     SECTIONS.quarantined,
   ],
   ORG_ADMIN: [SECTIONS.pendingInvites, SECTIONS.partnerRequests, SECTIONS.specsInDraft],

@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { auth } from '../auth/betterAuth.js';
 import { env } from '../config/env.js';
 import { AppError } from '../core/errors/AppError.js';
+import { assertSandboxOpen } from '../core/sandboxState.js';
 import { prisma } from '../db/prisma.js';
 import { ORGS, ROLE_CARDS, USERS } from '../modules/sandbox/ids.js';
 
@@ -32,6 +33,7 @@ export function sandboxRouter(): Router {
 
   router.post('/api/cmd/sandbox.switchUser', limiter, async (req, res) => {
     if (!env.SANDBOX_ENABLED) throw new AppError('E_NOT_FOUND');
+    assertSandboxOpen(); // RESETTING → 503 E_SANDBOX_RESETTING with retryAfterS
     const { roleKey } = z.object({ roleKey: z.enum(ROLE_KEYS) }).parse(req.body);
     const card = ROLE_CARDS.find((c) => c.key === roleKey);
     if (!card) throw new AppError('E_NOT_FOUND');

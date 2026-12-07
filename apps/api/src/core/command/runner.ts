@@ -14,6 +14,7 @@ import {
 } from '../idempotency/idempotency.js';
 import { logger } from '../logger.js';
 import { recordLockRelease } from '../metrics/lockTiming.js';
+import { assertSandboxOpen } from '../sandboxState.js';
 
 import { settle } from './afterCommit.js';
 import { verify } from './confirmation.js';
@@ -66,6 +67,9 @@ export async function runCommand(
 
   // 3. Roles (R10 for the Copilot: it holds exactly the user's roles).
   assertAllowed(def, ctx);
+
+  // 3b. The shared sandbox is being rebuilt: visitors wait (the seed itself runs as SYSTEM).
+  if (ctx.isSandbox && ctx.via !== 'SYSTEM' && def.name !== 'sandbox.reset') assertSandboxOpen();
 
   // 4. Tier: RESERVED is human-only (R11); Copilot WRITEs need a confirmation token (R14).
   if (ctx.via === 'COPILOT') {
@@ -154,6 +158,7 @@ export async function runQuery(
   if (!def) throw new AppError('E_NOT_FOUND', { message: `Unknown query "${name}".` });
   const input: unknown = def.input.parse(rawInput);
   assertAllowed(def, ctx);
+  if (ctx.isSandbox && ctx.via !== 'SYSTEM') assertSandboxOpen();
   const output: unknown = def.output.parse(await def.handler(ctx, input, prisma));
   return toJsonSafe({ ok: true, data: output }) as { ok: true; data: unknown };
 }

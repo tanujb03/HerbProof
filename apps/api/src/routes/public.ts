@@ -1,10 +1,16 @@
 // Public routes (/api/public/*, an allowed exception to the registry): no session, whitelisted fields.
 import { Router } from 'express';
 
-import { LiveLotDTO, PublicInviteOutput, SandboxRoleDTO } from '@herbproof/shared';
+import {
+  LiveLotDTO,
+  PublicInviteOutput,
+  SandboxRoleDTO,
+  SandboxStatusDTO,
+} from '@herbproof/shared';
 
 import { env } from '../config/env.js';
 import { AppError } from '../core/errors/AppError.js';
+import { sandboxStatus } from '../core/sandboxState.js';
 import { prisma } from '../db/prisma.js';
 import { latestSandboxLot } from '../generated/prisma/sql/latestSandboxLot.js';
 import { hashInviteToken } from '../modules/org/service.js';
@@ -63,9 +69,17 @@ publicRouter.get('/api/public/passport/:slug', async (req, res) => {
   res.set('Cache-Control', 'public, max-age=60, s-maxage=60').json({ ok: true, data: body });
 });
 
-// Landing "live lot": the latest sandbox event touching a lot. Cached 30 s in process.
+// Landing "live lot": the latest sandbox event touching a lot. Cached 30 s in process; while the
+// sandbox is being rebuilt the answer is { state: 'RESETTING', lot: null } (never cached).
 let live: { at: number; body: unknown } | null = null;
 publicRouter.get('/api/public/live-lot', async (_req, res) => {
+  const { state } = sandboxStatus();
+  if (state === 'RESETTING') {
+    res
+      .set('Cache-Control', 'no-store')
+      .json({ ok: true, data: LiveLotDTO.parse({ state, lot: null }) });
+    return;
+  }
   if (!live || Date.now() - live.at > 30_000) {
     const [row] = await prisma.$queryRawTyped(latestSandboxLot());
     const statusLabel = row?.recalled_at
@@ -76,6 +90,7 @@ publicRouter.get('/api/public/live-lot', async (_req, res) => {
     live = {
       at: Date.now(),
       body: LiveLotDTO.parse({
+        state,
         lot: row?.code ? { code: row.code, statusLabel, at: row.created_at.toISOString() } : null,
       }),
     };
@@ -83,7 +98,15 @@ publicRouter.get('/api/public/live-lot', async (_req, res) => {
   res.set('Cache-Control', 'public, max-age=30, s-maxage=30').json({ ok: true, data: live.body });
 });
 
-/** Tests only: forget the cached live lot. */
+// Sandbox rebuild state for /sandbox (READY / RESETTING / FAILED, last rebuild time).
+publicRouter.get('/api/public/sandbox/status', (_req, res) => {
+  if (!env.SANDBOX_ENABLED) throw new AppError('E_NOT_FOUND');
+  res
+    .set('Cache-Control', 'no-store')
+    .json({ ok: true, data: SandboxStatusDTO.parse(sandboxStatus()) });
+});
+
+/** Tests only (and after a rebuild): forget the cached live lot. */
 export function resetLiveLotCache(): void {
   live = null;
 }

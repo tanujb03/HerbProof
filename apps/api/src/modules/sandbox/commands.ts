@@ -1,4 +1,4 @@
-// Sandbox commands (SDD §14, P48): reset (rate-limited, re-seeds after commit), the seed's own
+// Sandbox commands (SDD §14, P48): reset (rate-limited; answers at once, rebuilds in the background), the seed's own
 // checkpoint markers, and the visitor's "Next stop" skips. Audit events are the story's memory.
 import { v7 as uuidv7 } from 'uuid';
 
@@ -13,9 +13,10 @@ import {
 
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
+import { isSandboxResetting, retryAfterS } from '../../core/sandboxState.js';
 
 import { SANDBOX_ENTITY_ID } from './ids.js';
-import { rebuildSandbox } from './service.js';
+import { rebuildInBackground } from './service.js';
 
 import type { Ctx } from '../../core/command/types.js';
 
@@ -39,6 +40,16 @@ export const sandboxReset = defineCommand({
   criticalFields: ['to'],
   handler: async (ctx, input, tx) => {
     assertSandbox(ctx);
+    // A rebuild is already running: join it (concurrent resets collapse into one).
+    if (isSandboxResetting()) {
+      return {
+        to: input.to,
+        resetId: uuidv7(),
+        state: 'RESETTING' as const,
+        joined: true,
+        retryAfterS: retryAfterS(),
+      };
+    }
     // Serialise resets globally; the last committed reset decides the rate limit.
     await tx.$executeRawUnsafe(`SELECT pg_advisory_xact_lock(hashtext('herbproof.sandbox.reset'))`);
     const last = await tx.auditEvent.findFirst({
@@ -53,18 +64,25 @@ export const sandboxReset = defineCommand({
         details: { retryAfterS: Math.ceil(RESET_EVERY_S - waitedS) },
       });
     }
-    return { to: input.to, resetId: uuidv7(), ms: null };
+    return {
+      to: input.to,
+      resetId: uuidv7(),
+      state: 'RESETTING' as const,
+      joined: false,
+      retryAfterS: retryAfterS(),
+    };
   },
   audit: (input, out) => [
     {
       entityType: 'SANDBOX',
       entityId: SANDBOX_ENTITY_ID,
-      after: { to: input.to, resetId: out.resetId },
+      after: { to: input.to, resetId: out.resetId, joined: out.joined },
     },
   ],
-  // After the marker commits: wipe and replay the story through the real commands.
-  after: async (_ctx, input) => {
-    await rebuildSandbox(input.to);
+  // After the marker commits: wipe and replay in the background; the caller gets RESETTING now.
+  after: (_ctx, input, out) => {
+    if (!out.joined) rebuildInBackground(input.to);
+    return Promise.resolve();
   },
 });
 

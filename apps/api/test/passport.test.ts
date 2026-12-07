@@ -448,6 +448,7 @@ describe('mywork.queue', () => {
       'qa_reviews_open',
       'signed_results_without_review',
       'open_investigations',
+      'affected_own_stock',
       'quarantined_lots',
     ]);
     expect(sectionKeysFor(['ORG_ADMIN'])).toEqual([
@@ -465,6 +466,7 @@ describe('mywork.queue', () => {
       'qa_reviews_open',
       'signed_results_without_review',
       'open_investigations',
+      'affected_own_stock',
       'quarantined_lots',
     ]);
   });

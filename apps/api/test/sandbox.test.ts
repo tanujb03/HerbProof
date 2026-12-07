@@ -10,6 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import '../src/modules/index.js';
 import { createApp } from '../src/app.js';
 import { runCommand, runQuery } from '../src/core/command/runner.js';
+import { isSandboxResetting, waitForSandbox } from '../src/core/sandboxState.js';
 import { prisma } from '../src/db/prisma.js';
 import { ORGS, ROLE_CARDS, SANDBOX_ORG_IDS, USERS } from '../src/modules/sandbox/ids.js';
 import { rebuildSandbox } from '../src/modules/sandbox/service.js';
@@ -144,6 +145,43 @@ describe('the story, replayed through the real commands', () => {
     ).toBe(1);
   });
 
+  it('the raiser’s own lots are not flagged, but recall impact and My Work show them as affected own stock', async () => {
+    type Impact = {
+      rows: { code: string | null; own: boolean; status: string | null; alert: string }[];
+      counts: { lots: number; orgs: number };
+    };
+    const impact = (await runQuery('lineage.recallImpact', { code: 'PWD-01A' }, meera()))
+      .data as Impact;
+    const own = impact.rows.filter((r) => r.own).map((r) => [r.code, r.status, r.alert]);
+    expect(own).toEqual(
+      expect.arrayContaining([
+        ['PWD-01A', 'DEPLETED', 'NONE'],
+        ['PWD-01A-Q', 'QUARANTINED', 'NONE'],
+        ['PWD-01A-R', 'REJECTED', 'NONE'],
+      ]),
+    );
+    expect(impact.rows.find((r) => r.code === 'PWD-01B')).toMatchObject({
+      own: false,
+      alert: 'UNDER_INVESTIGATION',
+    });
+    type Work = {
+      sections: {
+        key: string;
+        count: number;
+        items: { code: string | null; subtitle: string | null }[];
+      }[];
+    };
+    const work = (await runQuery('mywork.queue', {}, meera())).data as Work;
+    const affected = work.sections.find((x) => x.key === 'affected_own_stock');
+    // Still-held stock only (PWD-01A itself is depleted), each tagged with the investigation's root.
+    expect(affected?.items.map((i) => i.code).sort()).toEqual(['PWD-01A-Q', 'PWD-01A-R']);
+    expect(affected?.items[0]?.subtitle).toMatch(/kg · PWD-01A$/);
+    // Farah (Y) is not the raiser: her lot is flagged instead, so she has no "own stock" entries.
+    const y = (await runQuery('mywork.queue', {}, farah())).data as Work;
+    expect(y.sections.find((x) => x.key === 'affected_own_stock')?.count).toBe(0);
+    expect(y.sections.find((x) => x.key === 'open_investigations')?.count).toBe(1);
+  });
+
   it('acceptance: /api/public/live-lot shows PWD-01B under investigation', async () => {
     resetLiveLotCache();
     const res = await request(createApp()).get('/api/public/live-lot');
@@ -216,14 +254,41 @@ describe('reset', () => {
     expect(await prisma.auditEvent.count()).toBeGreaterThan(auditBefore); // the log is append-only
   }, 120_000);
 
-  it('sandbox.reset: sandbox users only, re-seeds after commit, then rate-limited for 2 minutes', async () => {
+  it('sandbox.reset answers at once (RESETTING); visitors wait; a second reset joins; then rate-limited', async () => {
     expect(
       await codeOf(runCommand('sandbox.reset', { to: 'FULL' }, ctxOf(await newOrg('Real')))),
     ).toBe('E_FORBIDDEN');
     const t0 = performance.now();
     const res = await runCommand('sandbox.reset', { to: 'S0' }, meera());
-    timings.push(Math.round(performance.now() - t0));
-    expect(res.data).toMatchObject({ to: 'S0' });
+    expect(performance.now() - t0).toBeLessThan(1500); // the rebuild runs in the background
+    expect(res.data).toMatchObject({ to: 'S0', state: 'RESETTING', joined: false });
+    expect(isSandboxResetting()).toBe(true);
+
+    // While rebuilding: visitors' commands/queries and "Enter as" wait; the public endpoints say so.
+    expect(await codeOf(runQuery('mywork.queue', {}, meera()))).toBe('E_SANDBOX_RESETTING');
+    const sw = await request(createApp())
+      .post('/api/cmd/sandbox.switchUser')
+      .set('Origin', ORIGIN)
+      .send({ roleKey: 'qa_x' });
+    expect(sw.status).toBe(503);
+    expect((sw.body as { error: { code: string } }).error.code).toBe('E_SANDBOX_RESETTING');
+    resetLiveLotCache();
+    const live = await request(createApp()).get('/api/public/live-lot');
+    expect((live.body as { data: unknown }).data).toEqual({ state: 'RESETTING', lot: null });
+    const status = await request(createApp()).get('/api/public/sandbox/status');
+    expect((status.body as { data: { state: string } }).data.state).toBe('RESETTING');
+    // A concurrent reset collapses into the running one.
+    expect((await runCommand('sandbox.reset', { to: 'FULL' }, meera())).data).toMatchObject({
+      joined: true,
+      state: 'RESETTING',
+    });
+
+    await waitForSandbox();
+    const done = (await request(createApp()).get('/api/public/sandbox/status')).body as {
+      data: { state: string; lastMs: number; lastTo: string };
+    };
+    expect(done.data).toMatchObject({ state: 'READY', lastTo: 'S0' });
+    timings.push(done.data.lastMs);
     expect(await prisma.lot.count({ where: { code: 'COL-A-01' } })).toBe(0); // before stop 1
     expect(await prisma.lot.count({ where: { originOrgId: ORGS.colC.id } })).toBeGreaterThan(0); // base world present
     try {

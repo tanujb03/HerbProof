@@ -27,6 +27,7 @@ export const ERROR_STATUS = {
   E_INVITE_EMAIL_MISMATCH: 403,
   E_STORAGE_FULL: 422,
   E_ORG_QUOTA: 422,
+  E_SANDBOX_RESETTING: 503,
   E_INTERNAL: 500,
 } as const satisfies Record<string, number>;
 
@@ -64,5 +65,6 @@ export const ERROR_MESSAGE: Record<ErrorCode, string> = {
   E_STORAGE_FULL: 'File storage is full for now. Existing files are safe; new uploads are paused.',
   E_ORG_QUOTA:
     'Your organisation has used its file storage. Replace or remove old files, or contact support.',
+  E_SANDBOX_RESETTING: 'The sandbox is being reset. It will be back in a few seconds.',
   E_INTERNAL: 'Something went wrong on our side.',
 };
