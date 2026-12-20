@@ -26,5 +26,8 @@
       "dark": "Dark",
       "system": "System"
     }
+  },
+  "common": {
+    "close": "Close"
   }
 }

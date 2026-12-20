@@ -4,6 +4,9 @@
 // isn't checked. The web config scopes it to
 // apps/web/src/** except styles/tokens.css and src/three/** (3D reads token values at runtime).
 const RAW = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\[(#|rgb)/;
+// Tailwind's default palette (bg-black, text-zinc-500, …): switched off in globals.css, flagged here too.
+const PALETTE =
+  /\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|decoration|divide|placeholder|shadow|accent|caret)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/;
 
 /** @type {import('eslint').Rule.RuleModule} */
 export const noRawColors = {
@@ -17,7 +20,7 @@ export const noRawColors = {
   },
   create(context) {
     const check = (node, text) => {
-      const m = RAW.exec(text);
+      const m = RAW.exec(text) ?? PALETTE.exec(text);
       if (m) context.report({ node, messageId: 'raw', data: { value: m[0] } });
     };
     return {

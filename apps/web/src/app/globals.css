@@ -1,5 +1,11 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import '../styles/reset-palette.css';
 @import '../styles/tokens.css';
+@import '../styles/shadcn-variants.css';
+
+/* `dark:` follows our theme attribute, not a .dark class. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* P50 (DS §2–§5): tokens only. No raw colours here or in components (lint: herbproof/no-raw-colors). */
 
@@ -44,4 +50,90 @@
   &:lang(en) {
     text-transform: uppercase;
   }
+}
+
+/*
+ * P51: the shadcn primitives keep their class names (bg-popover, text-muted-foreground, …), but every
+ * one resolves to a Specimen token. None of shadcn's generated colour values remain.
+ */
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--fg);
+  --color-card: var(--bg-card);
+  --color-card-foreground: var(--fg);
+  --color-popover: var(--bg-card);
+  --color-popover-foreground: var(--fg);
+  --color-primary: var(--fg);
+  --color-primary-foreground: var(--bg-canvas);
+  --color-secondary: var(--bg-subtle);
+  --color-secondary-foreground: var(--fg);
+  --color-muted: var(--bg-subtle);
+  --color-muted-foreground: var(--fg-muted);
+  --color-accent: var(--bg-hover);
+  --color-accent-foreground: var(--fg);
+  --color-destructive: var(--saffron);
+  --color-input: var(--border);
+  --color-ring: var(--lime);
+}
+
+/*
+ * P51: re-declare every Specimen colour utility as `inline`, so utilities read the variable where they
+ * are used. tokens.css (generated, verbatim) uses a plain @theme, which resolves the colours once at
+ * :root; with this block a nested [data-theme] (previews, the passport band) re-themes correctly.
+ * Generated from tokens.css; keep in sync when tokens.json changes.
+ */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-olive: var(--olive);
+  --color-stone: var(--stone);
+  --color-cream: var(--cream);
+  --color-lime: var(--lime);
+  --color-lime-hover: var(--lime-hover);
+  --color-saffron: var(--saffron);
+  --color-saffron-hover: var(--saffron-hover);
+  --color-resin: var(--resin);
+  --color-resin-light: var(--resin-light);
+  --color-resin-deep: var(--resin-deep);
+  --color-root-brown: var(--root-brown);
+  --color-bg-canvas: var(--bg-canvas);
+  --color-bg-card: var(--bg-card);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-hover: var(--bg-hover);
+  --color-bg-deep: var(--bg-deep);
+  --color-border: var(--border);
+  --color-divider: var(--divider);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-faint: var(--fg-faint);
+  --color-ok-fg: var(--ok-fg);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-border: var(--ok-border);
+  --color-bad-fg: var(--bad-fg);
+  --color-bad-bg: var(--bad-bg);
+  --color-bad-border: var(--bad-border);
+  --color-inv-bg: var(--inv-bg);
+  --color-warn-fg: var(--warn-fg);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-border: var(--warn-border);
+  --color-neutral-fg: var(--neutral-fg);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-border: var(--neutral-border);
+  --color-reported-fg: var(--reported-fg);
+  --color-reported-bg: var(--reported-bg);
+  --color-reported-border: var(--reported-border);
+  --color-paper: var(--paper);
+  --color-frost: var(--frost);
+  --color-hud: var(--hud);
+  --color-hand-ink: var(--hand-ink);
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-contour: var(--contour);
+  --color-overlay: var(--overlay);
+  --color-readout-bg: var(--readout-bg);
+}
+
+/* The palette's search input is the only focus target while the palette is open; the global lime
+   ring (tokens.css, unlayered) would box it inside the 48 px row. Every other control keeps it. */
+[data-slot='command-input']:focus-visible {
+  outline: none;
+  box-shadow: none;
 }

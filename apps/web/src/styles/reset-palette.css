@@ -1,0 +1,5 @@
+/* P51: switch off Tailwind's default palette (bg-black, text-zinc-500, …) so only Specimen tokens
+   exist as colour utilities; tokens.css defines them next. */
+@theme {
+  --color-*: initial;
+}

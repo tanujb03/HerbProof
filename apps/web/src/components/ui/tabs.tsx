@@ -1,0 +1,70 @@
+'use client';
+
+// Tabs (P51, DS §9.13): text-sm 500 muted; the active tab is ink with a 2 px lime underline. Height 40,
+// gap 24. Optional count badge (mono 11 in a subtle pill). The sliding indicator (MI-17) comes with the
+// motion kit (P56b).
+import { Tabs as TabsPrimitive } from 'radix-ui';
+import * as React from 'react';
+
+import { cn } from '@/lib/utils';
+
+function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+  return (
+    <TabsPrimitive.Root
+      data-slot="tabs"
+      className={cn('flex flex-col gap-[16px]', className)}
+      {...props}
+    />
+  );
+}
+
+function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
+  return (
+    <TabsPrimitive.List
+      data-slot="tabs-list"
+      className={cn(
+        'inline-flex h-[40px] items-stretch gap-[24px] border-b border-divider',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function TabsTrigger({
+  className,
+  count,
+  children,
+  ...props
+}: React.ComponentProps<typeof TabsPrimitive.Trigger> & { count?: number }) {
+  return (
+    <TabsPrimitive.Trigger
+      data-slot="tabs-trigger"
+      className={cn(
+        'relative -mb-px inline-flex items-center gap-[6px] whitespace-nowrap text-text-sm font-medium text-fg-muted transition-colors duration-[var(--dur-1)] hover:text-fg disabled:pointer-events-none disabled:opacity-50',
+        'after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-lime after:opacity-0 data-active:text-fg data-active:after:opacity-100',
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {count !== undefined && (
+        <span className="rounded-pill bg-bg-subtle px-[6px] font-mono text-text-2xs text-fg-muted">
+          {count}
+        </span>
+      )}
+    </TabsPrimitive.Trigger>
+  );
+}
+
+function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {
+  return (
+    <TabsPrimitive.Content
+      data-slot="tabs-content"
+      className={cn('flex-1 text-text-sm', className)}
+      {...props}
+    />
+  );
+}
+
+export { Tabs, TabsContent, TabsList, TabsTrigger };

@@ -473,3 +473,10 @@ Tests: lint ✓ typecheck ✓ unit+integration ✓ (eslint-config 9, shared 49, 
 Deviations: see Deviations (P50).
 Design drift: none (visual comparison of /dev/tokens with the Specimen canvas is done with the shell in P55).
 Next: P51
+
+### P51 · shadcn primitives restyled to Specimen tokens
+Changes: `components.json`; `src/components/ui/*` (button, input, textarea, label+FieldMessage, tabs, sonner, dialog, sheet, command rewritten/restyled; select, checkbox, radio-group, switch, popover, dropdown-menu, tooltip, separator, skeleton, scroll-area, input-group restyled through aliases); `lib/utils.ts` (`cn` = clsx + tailwind-merge extended with the Specimen font-size scale) + test; `lib/toast.ts`; `styles/reset-palette.css` (Tailwind default palette off); `styles/shadcn-variants.css` (vendored, MIT); globals `@theme inline` aliases + inline re-declaration of every colour so nested `[data-theme]` re-themes; Toaster + TooltipProvider in providers; `/dev/ui` gallery (both themes); `common.close` (en/hi/mr); lint rule also flags Tailwind palette classes; web Vitest + Testing Library set up (jsdom).
+Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 49, web 1, api 572) · web build ✓ · `/dev/ui` checked in the browser at 1552 px, light + dark (buttons, inputs, tabs, toast, dialog, palette).
+Deviations: shadcn v4 has no "new-york" style; used preset `radix-nova` (Radix base) restyled to tokens. Dropped the `cn` package for our own `cn` (its merge treated `text-text-*` sizes as colours and removed `text-bg-canvas`). Removed `next-themes` (our `useTheme`) and the `shadcn` runtime dependency; all deps pinned exact. Palette search input exempt from the global lime focus ring (only focus target while open).
+Design drift: button hover shades use opacity on `fg` (`bg-fg/85`) where the canvas shows a flat darker tone; shadows render in dark too where shadcn used them (shadow-3 on dialog/palette), to be checked against "dark uses borders" in P55.
+Next: P52
