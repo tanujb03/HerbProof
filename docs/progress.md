@@ -536,3 +536,18 @@ Next: P56b (motion kit) — stopping here as the owner asked.
 
 ## 2026-12-20 · End of chapter 08 session
 Prompts done: P50–P56 (+ owner requests A–D on 7 Dec). Tests: 714 green (eslint-config 12, shared 49, web 81, api 572); Playwright shell smoke 2/2 locally. CI green through P55 (P56 running at writing); Vercel READY on every commit; production checks pass. Report: `docs/reports/chapter-08.md`. Owner: run `scripts/compact-docker-disk.ps1` (vhdx 33.1 GB, D: 7.0 GB free) and review `messages/REVIEW.md`. Next: P56b (stopped here at the owner's request).
+
+## 2026-12-20 · Chapter 08b session (halted for an owner reboot)
+Done (owner steps 0–4 of the chapter 08b brief):
+- **0 · Disk:** before: C: 8.8 GB free, D: 7.0 GB. The move to `C:\herbproof-cache` was abandoned when `C:\pagefile.sys` grew to 18.3 GB and C: hit 0 during the copy; everything was moved back, and the owner chose "keep heavy caches on D:" (see Environment → Disk layout). Launchers now also set `pnpm_config_cache_dir`, `pnpm_config_store_dir` and `PLAYWRIGHT_BROWSERS_PATH=D:\Tools\ms-playwright`. After: C: 2.6 GB (the pagefile, not files; a reboot shrinks it), D: 5.5 GB (+1.4 GB when the owner deletes `D:\Tools\to-delete\`).
+- **1 · Sessions and quality tools:** root CLAUDE.md section (`1a8f804`). Plugins: `frontend-design` (skill) and `code-review` (built-in) are available; **`playwright` is not installed** (`/plugin install playwright@claude-plugins-official`, owner only; it runs an unpinned `npx @playwright/mcp@latest`). Until then, screenshots use the repo's pinned `@playwright/test`.
+- **2 · Translations:** `7785682 i18n: reviewed hi/mr strings` (i18n tests 8/8, web 81/81). Voice note for P8x recorded in Deviations.
+- **3 · Lot form:** `da1ffd9` (screen 08 + promptbook use the API `Form` enum; no Extract; canvas drift logged).
+- **4 · CI:** green on `84e9053` (contains P56). The three commits above are pushed; check their run at the start of the next session.
+Tests: web 81 ✓ (only web touched; docs otherwise).
+
+### Next session starts here
+1. After the reboot: `df -h /c /d` (C: should be back near 8 GB). Owner: delete `D:\Tools\to-delete\` (1.4 GB), and ideally run `scripts/compact-docker-disk.ps1`.
+2. Confirm CI is green on `1a8f804`.
+3. Run **P56b** (motion kit, `docs/promptbook/08-ui-foundation.md` line ~799) exactly: first take a **Lighthouse baseline on `/app/lots`** (signed-in sandbox session cookie; Chrome = Playwright's Chromium in `D:\Tools\ms-playwright` via `CHROME_PATH`) *before* any code change, then the primitives in `components/motion/` (existing: Scramble, NumberRoll, FadeUp, ticker, useReducedMotion), `/dev/motion` (all 32 MI entries, both themes, reduced-motion toggle), the Playwright `reducedMotion: "reduce"` test, and Lighthouse after (≤ 3-point drop). Record `/dev/motion` in both themes with Playwright for the report. Heavy steps one at a time; pause if C: < 1.5 GB.
+4. Then code-review on the chapter diff and write `docs/reports/chapter-08b.md` (steps 0–4 above + P56b), and stop.
