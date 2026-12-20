@@ -216,6 +216,8 @@ A window opened any other way still has Node 22. P01's `engines.node >=24` guard
 - **P50 · tokens.css:** copied byte-for-byte from `docs/design/tokens.css` (identical to the prompt's verification copy). Note: on Windows `tools/build-tokens-css.py` writes CRLF; git normalises it, but run it from WSL/Git Bash or let git renormalise.
 - **P50 · No-flash theme:** an inline script in `<head>` applies `data-theme` before paint (verified: it precedes `<body>`); `<html suppressHydrationWarning>`. The MI-32 circular reveal arrives with the motion kit (P56b).
 
+- **20 Dec · Reviewed hi/mr strings (owner's reviewer):** `hi.json`, `mr.json` and `REVIEW.md` edited by the owner's reviewer, committed as `i18n: reviewed hi/mr strings` after the i18n tests (8) and the web suite (81) passed. **For the voice prompt (P8x):** resuming the Copilot by voice must accept **"जारी रखें"** (hi) and **"सुरू ठेवा"** (mr) as well as **"continue"**: the catalogues now show the localised resume word.
+
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
 1. **Least-privilege app role** (P10, owner plan 5 Dec): the app connects through `DATABASE_URL` as a separate role with no `TRUNCATE` or DDL on `audit_event`; migrations keep the owner role through `DIRECT_URL`.
