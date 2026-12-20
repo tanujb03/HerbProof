@@ -36,6 +36,16 @@ You are building **HerbProof**: multi-tenant lot traceability and lab QA for Ayu
 - Commit messages: Conventional Commits with SDD refs, e.g. `feat(lots): submit command [SDD §12.4, R3]`.
 - **Commits are authored by the owner only.** The repo-local git `user.name`/`user.email` (set in P00) is the only identity. **Never** add `Co-Authored-By:`, "Generated with", or any tool/AI attribution line to commit messages or PR descriptions. `.claude/settings.json` already disables Claude Code's co-author trailer; don't re-enable it.
 
+## Sessions and quality tools
+- **One fresh session per chapter.** The owner starts a new session (or `/clear`) for every chapter. Take context from `docs/progress.md`, the last chapter report in `docs/reports/` and the repo, never from chat history. End every chapter with its report and an updated **"Next session starts here"** note at the bottom of `docs/progress.md`.
+- **Subagents** only for wide read-only searches or the end-of-chapter independent review. Never for step-by-step coding.
+- **Quality tools** (official Anthropic marketplace: `frontend-design`, `code-review`, `playwright`):
+  - **frontend-design** skill before building or restyling any screen. The design system and the screen spec stay the source of truth; the skill only sharpens execution.
+  - **playwright** after each screen: open it at **1440** and **390** px wide in **both themes**, screenshot, check against the spec's verification checklist, fix gaps before committing, and attach the screenshots to the chapter report (`docs/reports/assets/chapter-NN/`). Without the plugin, use the repo's pinned `@playwright/test` (`apps/web/e2e`).
+  - **code-review** once per chapter on the chapter's diff, before writing the report: fix confirmed findings, list the rest in the report.
+  - **/security-review** (when available) on chapters that touch auth, the Copilot, uploads or public endpoints.
+- **Disk:** source stays in `D:\Projects\HerbProof`. Heavy re-downloadable things (pnpm store, Turbo/Next caches, Playwright browsers, Lighthouse/Chrome, temp) go where `docs/progress.md` → Environment says. Docker's data stays where it is. Report C: and D: free space at the start and end of heavy steps.
+
 ## Commands you'll use
 ```
 pnpm dev                     # web :3000 + api :4000

@@ -33,6 +33,21 @@ Remote: `origin` = https://github.com/tanujb03/HerbProof (created by the owner; 
 
 A window opened any other way still has Node 22. P01's `engines.node >=24` guard makes pnpm refuse to run there.
 
+**Disk layout (owner decision 20 Dec 2026).** The owner first asked for the heavy, re-downloadable things on `C:\herbproof-cache\`. During the move, Windows grew `C:\pagefile.sys` to 18.3 GB, and C: went from 8.8 GB free to 0, so the owner chose **"keep them on D: for now"**. Source stays in `D:\Projects\HerbProof`; Docker's data stays in `D:\DockerDesktopWSL`.
+
+| What | Where | Set by |
+|---|---|---|
+| pnpm store | `D:\.pnpm-store` | launchers: `pnpm_config_store_dir` (pnpm 11 ignores `npm_config_*`) |
+| pnpm metadata cache | `D:\Tools\cache\pnpm` | launchers: `pnpm_config_cache_dir` |
+| npm / npx cache (Lighthouse downloads) | `D:\Tools\cache\npm` | launchers: `npm_config_cache` |
+| Playwright browsers (Chromium 1255) | `D:\Tools\ms-playwright` | launchers: **`PLAYWRIGHT_BROWSERS_PATH=D:\Tools\ms-playwright`** |
+| Lighthouse's Chrome | Playwright's Chromium (`CHROME_PATH`) | per run, nothing extra downloaded |
+| Turbo cache | `.turbo/cache` (repo, git-ignored) | default |
+| Next build + dev caches | `apps/web/.next` (git-ignored) | default. `distDir` can't point outside the app; a junction to C: worked but was reverted |
+| Temp | `D:\Tools\tmp` | launchers: `TEMP`, `TMP` |
+
+Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and a duplicate of the Playwright browsers; this session's permission check refused deletes) and the empty `C:\herbproof-cache\`. `%LOCALAPPDATA%\pnpm-cache` (732 MB, C:) may be shared with the other project's pnpm 12, so it was left alone.
+
 ## My understanding
 - **What it is:** HerbProof is a multi-tenant web platform for Ayurvedic raw-material supply chains. It binds every lab result to the exact physical lot through merges, processing and splits with exact integer-gram mass balance, traces a failed lot to its sources and sister lots in one click, and offers a Copilot (EN/HI/MR, text + voice) that acts through the same permission-checked command registry as the UI.
 - **Constraint 1, free tier only:** ₹0 running cost (Vercel Hobby, Render free, Neon free, Gemini free). No paid, card-required or metered services; ask before adding any external service.
