@@ -95,7 +95,7 @@
   - X-Org-Id, uuidv7 Idempotency-Key per form mount, reused on retry;
   - `ApiError {code, field}`;
   - `apiCold`/`apiWarm` events.
-- Typed names for all 26 queries and 55 JSON commands. The types come from the same zod schemas the API validates with.
+- Typed names for all 26 queries and 54 JSON commands (the API has 56; the 2 evidence uploads are multipart). The types come from the same zod schemas the API validates with.
 - Per-command invalidation lists in `features/*/hooks.ts`. A test fails if any API command lacks one.
 - The command bus.
 - Formatters: `formatKg`, `formatDate`, `formatStamp`, `formatAge`.
