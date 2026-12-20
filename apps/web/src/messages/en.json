@@ -55,7 +55,11 @@
     }
   },
   "common": {
-    "close": "Close"
+    "close": "Close",
+    "new": "New",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
   },
   "status": {
     "lot": {
@@ -261,7 +265,25 @@
       "label": "Notifications",
       "unread": "Unread notifications",
       "viewAll": "View all",
-      "empty": "No new notifications."
+      "empty": "No new notifications.",
+      "types": {
+        "RESULT_SET_SUBMITTED": "Result set for {code} submitted for signing",
+        "RESULT_SET_RETURNED": "Result set for {code} returned to you",
+        "RESULT_SET_SIGNED": "Result set for {code} signed",
+        "RESULT_SET_AMENDED": "Amended result set for {code} signed",
+        "INVESTIGATION_RAISED": "Investigation raised on {code}",
+        "LOT_RECALLED": "{code} was recalled",
+        "QA_DECIDED": "QA decision on {code}",
+        "TRANSFER_INCOMING": "{code} is on its way to you",
+        "TRANSFER_CANCELLED": "Transfer {code} was cancelled",
+        "TRANSFER_RECEIVED": "{code} was received",
+        "TRANSFER_RECEIVED_WITH_DISCREPANCY": "{code} was received with a discrepancy",
+        "TEST_ORDER_REQUESTED": "Test order {code} requested",
+        "TEST_ORDER_ACCEPTED": "Test order {code} accepted",
+        "TEST_ORDER_REJECTED": "Test order {code} rejected",
+        "TEST_ORDER_RETEST": "Retest {code} requested",
+        "other": "New activity on {code}"
+      }
     },
     "account": {
       "menu": "Account menu",
@@ -306,6 +328,12 @@
     },
     "page": {
       "moreActions": "More actions"
+    },
+    "auth": {
+      "title": "Sign in to continue.",
+      "body": "Try HerbProof in the sandbox with synthetic data, or sign in to your workspace.",
+      "sandbox": "Enter the sandbox",
+      "home": "Back to the site"
     }
   },
   "mywork": {

@@ -1,7 +1,7 @@
-// SPIKE (P14) — temporary /app page: proves CopilotKit v2 through the same-origin rewrite.
-// Replaced by the real app shell (P5x/P6x). Hard-coded copy is spike-only.
-import { CopilotSpike } from './CopilotSpike';
+// My Work (screen 06), the shell's landing page. P55 shows the header and section cards; the full
+// queue (rows, readout strip, banner) is built with the screen prompts.
+import { MyWorkStarter } from '@/components/shell/MyWorkStarter';
 
-export default function AppSpikePage() {
-  return <CopilotSpike />;
+export default function MyWorkPage() {
+  return <MyWorkStarter />;
 }

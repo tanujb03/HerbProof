@@ -55,7 +55,11 @@
     }
   },
   "common": {
-    "close": "बंद करें"
+    "close": "बंद करें",
+    "new": "नया",
+    "edit": "संपादित करें",
+    "cancel": "रद्द करें",
+    "confirm": "पुष्टि करें"
   },
   "status": {
     "lot": {
@@ -261,7 +265,25 @@
       "label": "सूचनाएँ",
       "unread": "अपठित सूचनाएँ",
       "viewAll": "सभी देखें",
-      "empty": "कोई नई सूचना नहीं।"
+      "empty": "कोई नई सूचना नहीं।",
+      "types": {
+        "RESULT_SET_SUBMITTED": "{code} का परिणाम सेट हस्ताक्षर के लिए जमा हुआ",
+        "RESULT_SET_RETURNED": "{code} का परिणाम सेट आपको लौटाया गया",
+        "RESULT_SET_SIGNED": "{code} का परिणाम सेट हस्ताक्षरित हुआ",
+        "RESULT_SET_AMENDED": "{code} का संशोधित परिणाम सेट हस्ताक्षरित हुआ",
+        "INVESTIGATION_RAISED": "{code} पर जाँच शुरू हुई",
+        "LOT_RECALLED": "{code} वापस मंगाया गया",
+        "QA_DECIDED": "{code} पर QA निर्णय",
+        "TRANSFER_INCOMING": "{code} आपकी ओर आ रहा है",
+        "TRANSFER_CANCELLED": "स्थानांतरण {code} रद्द हुआ",
+        "TRANSFER_RECEIVED": "{code} प्राप्त हुआ",
+        "TRANSFER_RECEIVED_WITH_DISCREPANCY": "{code} अंतर के साथ प्राप्त हुआ",
+        "TEST_ORDER_REQUESTED": "टेस्ट ऑर्डर {code} का अनुरोध हुआ",
+        "TEST_ORDER_ACCEPTED": "टेस्ट ऑर्डर {code} स्वीकार हुआ",
+        "TEST_ORDER_REJECTED": "टेस्ट ऑर्डर {code} अस्वीकार हुआ",
+        "TEST_ORDER_RETEST": "{code} के दोबारा परीक्षण का अनुरोध",
+        "other": "{code} पर नई गतिविधि"
+      }
     },
     "account": {
       "menu": "खाता मेनू",
@@ -306,6 +328,12 @@
     },
     "page": {
       "moreActions": "और विकल्प"
+    },
+    "auth": {
+      "title": "जारी रखने के लिए साइन इन करें।",
+      "body": "कृत्रिम डेटा के साथ सैंडबॉक्स में HerbProof आज़माएँ, या अपने वर्कस्पेस में साइन इन करें।",
+      "sandbox": "सैंडबॉक्स में जाएँ",
+      "home": "साइट पर लौटें"
     }
   },
   "mywork": {

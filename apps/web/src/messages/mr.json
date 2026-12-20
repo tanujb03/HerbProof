@@ -55,7 +55,11 @@
     }
   },
   "common": {
-    "close": "बंद करा"
+    "close": "बंद करा",
+    "new": "नवीन",
+    "edit": "संपादित करा",
+    "cancel": "रद्द करा",
+    "confirm": "पुष्टी करा"
   },
   "status": {
     "lot": {
@@ -261,7 +265,25 @@
       "label": "सूचना",
       "unread": "न वाचलेल्या सूचना",
       "viewAll": "सर्व पाहा",
-      "empty": "नवीन सूचना नाहीत."
+      "empty": "नवीन सूचना नाहीत.",
+      "types": {
+        "RESULT_SET_SUBMITTED": "{code} चा निकाल संच स्वाक्षरीसाठी सादर झाला",
+        "RESULT_SET_RETURNED": "{code} चा निकाल संच तुम्हाला परत पाठवला",
+        "RESULT_SET_SIGNED": "{code} चा निकाल संच स्वाक्षरीत झाला",
+        "RESULT_SET_AMENDED": "{code} चा दुरुस्त निकाल संच स्वाक्षरीत झाला",
+        "INVESTIGATION_RAISED": "{code} वर चौकशी सुरू झाली",
+        "LOT_RECALLED": "{code} परत मागवला",
+        "QA_DECIDED": "{code} वर QA निर्णय",
+        "TRANSFER_INCOMING": "{code} तुमच्याकडे येत आहे",
+        "TRANSFER_CANCELLED": "हस्तांतरण {code} रद्द झाले",
+        "TRANSFER_RECEIVED": "{code} मिळाला",
+        "TRANSFER_RECEIVED_WITH_DISCREPANCY": "{code} फरकासह मिळाला",
+        "TEST_ORDER_REQUESTED": "चाचणी ऑर्डर {code} ची विनंती झाली",
+        "TEST_ORDER_ACCEPTED": "चाचणी ऑर्डर {code} स्वीकारली",
+        "TEST_ORDER_REJECTED": "चाचणी ऑर्डर {code} नाकारली",
+        "TEST_ORDER_RETEST": "{code} च्या पुनर्चाचणीची विनंती",
+        "other": "{code} वर नवीन हालचाल"
+      }
     },
     "account": {
       "menu": "खाते मेनू",
@@ -306,6 +328,12 @@
     },
     "page": {
       "moreActions": "आणखी पर्याय"
+    },
+    "auth": {
+      "title": "पुढे जाण्यासाठी साइन इन करा.",
+      "body": "कृत्रिम डेटासह सँडबॉक्समध्ये HerbProof वापरून पाहा, किंवा तुमच्या वर्कस्पेसमध्ये साइन इन करा.",
+      "sandbox": "सँडबॉक्समध्ये जा",
+      "home": "साइटवर परत"
     }
   },
   "mywork": {

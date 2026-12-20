@@ -1,0 +1,51 @@
+'use client';
+
+// The Copilot's floating bar slot (screen 30 §2 layout; behaviour arrives in P77): bottom-centre,
+// 680 px max, 56 px pill on bg-card. ⌘J focuses the input. Nothing is sent yet.
+import { Maximize2, Mic } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
+export const COPILOT_INPUT_ID = 'copilot-input';
+
+export function CopilotDockSlot() {
+  const t = useTranslations('copilot.bar');
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-[76px] z-40 flex justify-center px-[16px] md:bottom-[20px]">
+      <form
+        role="search"
+        aria-label={t('label')}
+        onSubmit={(e) => {
+          e.preventDefault();
+        }}
+        className="pointer-events-auto flex h-[56px] w-full max-w-[680px] items-center gap-[10px] rounded-pill border border-border bg-bg-card pl-[8px] pr-[12px] shadow-3"
+      >
+        <span
+          aria-hidden
+          className="grid size-[40px] shrink-0 place-items-center rounded-pill bg-ink text-lime"
+        >
+          <Mic className="size-[18px]" />
+        </span>
+        <label htmlFor={COPILOT_INPUT_ID} className="sr-only">
+          {t('label')}
+        </label>
+        <input
+          id={COPILOT_INPUT_ID}
+          autoComplete="off"
+          placeholder={t('placeholder')}
+          className="h-full min-w-0 flex-1 bg-transparent text-text-base text-fg placeholder:text-fg-muted/80 focus-visible:outline-none"
+        />
+        <kbd className="hidden rounded-sm border border-border px-[6px] py-[2px] font-mono text-text-2xs text-fg-muted sm:inline">
+          {t('shortcut')}
+        </kbd>
+        <button
+          type="button"
+          disabled
+          aria-label={t('expand')}
+          className="grid size-[32px] place-items-center rounded-pill text-fg-muted disabled:opacity-60"
+        >
+          <Maximize2 aria-hidden className="size-[16px]" />
+        </button>
+      </form>
+    </div>
+  );
+}

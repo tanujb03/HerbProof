@@ -70,3 +70,5 @@ export const showcaseFontVariables = [
   instrumentSerif.variable,
   kalam.variable,
 ].join(' ');
+/** Classes for the /app shell: Unbounded (collapsed org monogram) and Kalam (tour hint line). */
+export const workspaceAccentFontVariables = [unbounded.variable, kalam.variable].join(' ');

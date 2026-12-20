@@ -179,3 +179,13 @@
     stroke-dashoffset: -12;
   }
 }
+
+/* The Copilot bar input sits inside its own pill; the pill carries focus (the ring would clip). */
+#copilot-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+form[role='search']:has(#copilot-input:focus-visible) {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
