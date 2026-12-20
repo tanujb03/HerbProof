@@ -84,8 +84,9 @@ async function send<T>(url: string, init: RequestInit): Promise<Envelope<T>> {
     body = null;
   }
   if (!body || typeof body.ok !== 'boolean') {
-    // No API envelope: a proxy or a sleeping free-tier instance answered.
-    if (res.status === 502 || res.status === 503 || res.status === 504) markCold(res.status);
+    // No API envelope: our API always sends one, so a proxy or a sleeping free-tier instance answered
+    // (Render wakes behind 502/503/504; a dev proxy that can't connect answers a bare 500).
+    if (res.status >= 500) markCold(res.status);
     throw new ApiError(
       res.status >= 500 ? 'E_INTERNAL' : 'E_NETWORK',
       `HTTP ${String(res.status)}`,

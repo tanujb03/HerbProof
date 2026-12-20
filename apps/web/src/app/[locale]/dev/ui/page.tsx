@@ -3,6 +3,7 @@
 import { notFound } from 'next/navigation';
 
 import { DomainGallery } from './DomainGallery';
+import { StatesGallery } from './StatesGallery';
 import { StructureGallery } from './StructureGallery';
 import { UiGallery } from './UiGallery';
 
@@ -21,6 +22,8 @@ export default function UiPage() {
           <DomainGallery theme="light" />
           <hr className="my-[24px] border-divider" />
           <StructureGallery theme="light" />
+          <hr className="my-[24px] border-divider" />
+          <StatesGallery theme="light" />
         </section>
         <section
           data-theme="dark"
@@ -31,6 +34,8 @@ export default function UiPage() {
           <DomainGallery theme="dark" />
           <hr className="my-[24px] border-divider" />
           <StructureGallery theme="dark" />
+          <hr className="my-[24px] border-divider" />
+          <StatesGallery theme="dark" />
         </section>
       </div>
     </main>

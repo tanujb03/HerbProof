@@ -3,16 +3,19 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 
+import { WakingProvider } from '@/components/states/waking';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { shouldRetry } from '@/lib/api/retry';
 
-// SDD §18: lists stay fresh for 30 s; one retry; no refetch storms on tab focus while developing.
+// SDD §18: lists stay fresh for 30 s; one retry (never for a 4xx answer); no refetch storms on tab
+// focus while developing.
 function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: 30_000,
-        retry: 1,
+        retry: shouldRetry,
         refetchOnWindowFocus: process.env.NODE_ENV === 'production',
       },
     },
@@ -24,10 +27,12 @@ export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(makeQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider delayDuration={300}>
-        {children}
-        <Toaster />
-      </TooltipProvider>
+      <WakingProvider>
+        <TooltipProvider delayDuration={300}>
+          {children}
+          <Toaster />
+        </TooltipProvider>
+      </WakingProvider>
     </QueryClientProvider>
   );
 }

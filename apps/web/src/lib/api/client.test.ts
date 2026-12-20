@@ -84,7 +84,11 @@ describe('api client', () => {
     await expect(apiQuery('me', {})).rejects.toMatchObject({ code: 'E_NETWORK' });
     fetchMock.mockResolvedValueOnce(json(200, { ok: true, data: {} }));
     await apiQuery('me', {});
-    expect(events).toEqual(['cold', 'cold', 'warm']);
+    fetchMock.mockResolvedValueOnce(
+      new Response('<html>Internal Server Error</html>', { status: 500 }),
+    );
+    await expect(apiQuery('me', {})).rejects.toBeInstanceOf(ApiError);
+    expect(events).toEqual(['cold', 'cold', 'warm', 'cold']);
     off1();
     off2();
   });

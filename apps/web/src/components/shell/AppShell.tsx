@@ -5,8 +5,11 @@
 // top bar stay static across route changes. Signed-out visitors get a sign-in state.
 import { useTranslations } from 'next-intl';
 
+import { ColdStart } from '@/components/states/ColdStart';
 import { EmptyState } from '@/components/states/EmptyState';
+import { OfflineBanner } from '@/components/states/OfflineBanner';
 import { SkeletonBlock } from '@/components/states/Skeletons';
+import { useWaking } from '@/components/states/waking';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useMyWork } from '@/features/notifications/hooks';
@@ -55,6 +58,7 @@ function ShellInner({ children }: { children: ReactNode }) {
   const shell = useShell();
   const router = useRouter();
   const mywork = useMyWork();
+  const { waking } = useWaking();
 
   useShortcuts({
     palette: () => {
@@ -71,6 +75,12 @@ function ShellInner({ children }: { children: ReactNode }) {
   });
 
   if (me.error?.code === 'E_UNAUTHENTICATED') return <SignedOut />;
+  if (!me.data && (waking || me.error?.code === 'E_NETWORK'))
+    return (
+      <main className="grid min-h-dvh place-items-center bg-bg-canvas p-[24px]">
+        <ColdStart />
+      </main>
+    );
   if (me.error && !me.data)
     return <ShellError code={me.error.code} onRetry={() => void me.refetch()} />;
   if (!me.data || !membership || !ready) return <ShellSkeleton />;
@@ -118,6 +128,8 @@ function ShellInner({ children }: { children: ReactNode }) {
               />
             }
           />
+          {waking && <ColdStart variant="banner" />}
+          <OfflineBanner />
           {membership.isSandbox && mainRole && (
             <SandboxRibbon role={t(`role.${mainRole}`)} org={membership.orgName} />
           )}

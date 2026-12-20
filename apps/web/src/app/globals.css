@@ -189,3 +189,16 @@ form[role='search']:has(#copilot-input:focus-visible) {
   outline: 2px solid var(--lime);
   outline-offset: 2px;
 }
+
+/* Cold-start progress (screen 31): an indeterminate sweep; static under reduced motion. */
+.cold-bar {
+  animation: hp-cold 1.6s var(--ease-in-out) infinite;
+}
+@keyframes hp-cold {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
