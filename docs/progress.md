@@ -515,3 +515,6 @@ Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 49, web 81, ap
 Deviations: the public 404 physics tray is P92 (as the prompt says); until then `[locale]/not-found.tsx` uses NotFoundState. `/app/<unknown>` answers HTTP 200 + `noindex` (Next streams the shell layout before the page's `notFound()`); public unknown URLs answer 404. Envelope-less 500s also count as cold (our API always sends `{ok,…}`; a bare 5xx is a proxy or a sleeping host). Known dev-only console warning: React notes the pre-paint theme `<script>` when the root layout is re-created on the client (404 boundary); production first paint is unaffected and `next/script` would reintroduce the theme flash.
 Design drift: none seen (states checked in /dev/ui in both themes).
 Next: P56b (motion kit) — stopping here as the owner asked.
+
+## 2026-12-20 · End of chapter 08 session
+Prompts done: P50–P56 (+ owner requests A–D on 7 Dec). Tests: 714 green (eslint-config 12, shared 49, web 81, api 572); Playwright shell smoke 2/2 locally. CI green through P55 (P56 running at writing); Vercel READY on every commit; production checks pass. Report: `docs/reports/chapter-08.md`. Owner: run `scripts/compact-docker-disk.ps1` (vhdx 33.1 GB, D: 7.0 GB free) and review `messages/REVIEW.md`. Next: P56b (stopped here at the owner's request).
