@@ -29,5 +29,96 @@
   },
   "common": {
     "close": "बंद करें"
+  },
+  "status": {
+    "lot": {
+      "DRAFT": "मसौदा",
+      "ACTIVE": "सक्रिय",
+      "IN_TRANSIT": "रास्ते में",
+      "DEPLETED": "समाप्त",
+      "QUARANTINED": "क्वारंटीन में",
+      "REJECTED": "अस्वीकृत"
+    },
+    "transfer": {
+      "DISPATCHED": "रास्ते में",
+      "RECEIVED": "प्राप्त",
+      "RECEIVED_WITH_DISCREPANCY": "अंतर के साथ प्राप्त",
+      "CANCELLED": "रद्द"
+    },
+    "order": {
+      "REQUESTED": "अनुरोधित",
+      "ACCEPTED": "स्वीकृत",
+      "REJECTED": "अस्वीकृत",
+      "IN_PROGRESS": "जारी",
+      "SUBMITTED": "जमा",
+      "SIGNED": "हस्ताक्षरित",
+      "CANCELLED": "रद्द"
+    },
+    "result": {
+      "DRAFT": "मसौदा",
+      "SUBMITTED": "जमा",
+      "RETURNED": "लौटाया गया",
+      "SIGNED": "हस्ताक्षरित",
+      "SUPERSEDED": "प्रतिस्थापित"
+    },
+    "review": {
+      "OPEN": "खुला",
+      "DECIDED": "निर्णीत",
+      "CANCELLED": "रद्द"
+    },
+    "verdict": {
+      "CONFORMING": "अनुरूप",
+      "NON_CONFORMING": "अननुरूप",
+      "MISSING": "अनुपलब्ध",
+      "NOT_TESTED": "परीक्षण नहीं हुआ",
+      "INCONCLUSIVE": "अनिर्णायक",
+      "REPORTED": "दर्ज",
+      "PASS": "पास",
+      "FAIL": "फेल",
+      "INCOMPLETE": "अधूरा"
+    },
+    "alert": {
+      "UNDER_INVESTIGATION": "जाँच जारी",
+      "RECALLED": "वापस मंगाया गया"
+    }
+  },
+  "evidence": {
+    "DECLARED": "घोषित",
+    "LAB_SIGNED": "लैब-हस्ताक्षरित",
+    "QA_DECIDED": "QA-निर्णीत",
+    "SYNTHETIC": "कृत्रिम"
+  },
+  "chip": {
+    "recalled": "वापस मंगाया",
+    "investigation": "जाँच जारी"
+  },
+  "qty": {
+    "unit": {
+      "kg": "kg",
+      "q": "q"
+    },
+    "unitSwitch": "इकाई",
+    "helper": "= {grams} g",
+    "tooManyDecimals": "{unit} में अधिकतम {max} दशमलव।",
+    "negative": "मात्रा ऋणात्मक नहीं हो सकती।",
+    "invalid": "संख्या लिखें, जैसे 120.5"
+  },
+  "massBalance": {
+    "in": "इनपुट",
+    "outLoss": "आउटपुट + हानि",
+    "balanced": "संतुलित",
+    "under": "कम {kg} kg",
+    "over": "अधिक {kg} kg",
+    "label": "द्रव्यमान संतुलन"
+  },
+  "disposition": {
+    "ACCEPT": "स्वीकार",
+    "QUARANTINE": "क्वारंटीन",
+    "REJECT": "अस्वीकार",
+    "underReview": "समीक्षाधीन",
+    "remaining": "शेष",
+    "reason": "कारण",
+    "reasonHint": "कम से कम 10 अक्षर।",
+    "decide": "निर्णय लें"
   }
 }

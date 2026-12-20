@@ -29,5 +29,96 @@
   },
   "common": {
     "close": "Close"
+  },
+  "status": {
+    "lot": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "IN_TRANSIT": "In transit",
+      "DEPLETED": "Depleted",
+      "QUARANTINED": "Quarantined",
+      "REJECTED": "Rejected"
+    },
+    "transfer": {
+      "DISPATCHED": "In transit",
+      "RECEIVED": "Received",
+      "RECEIVED_WITH_DISCREPANCY": "Received with discrepancy",
+      "CANCELLED": "Cancelled"
+    },
+    "order": {
+      "REQUESTED": "Requested",
+      "ACCEPTED": "Accepted",
+      "REJECTED": "Rejected",
+      "IN_PROGRESS": "In progress",
+      "SUBMITTED": "Submitted",
+      "SIGNED": "Signed",
+      "CANCELLED": "Cancelled"
+    },
+    "result": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "RETURNED": "Returned",
+      "SIGNED": "Signed",
+      "SUPERSEDED": "Superseded"
+    },
+    "review": {
+      "OPEN": "Open",
+      "DECIDED": "Decided",
+      "CANCELLED": "Cancelled"
+    },
+    "verdict": {
+      "CONFORMING": "Conforming",
+      "NON_CONFORMING": "Non-conforming",
+      "MISSING": "Missing",
+      "NOT_TESTED": "Not tested",
+      "INCONCLUSIVE": "Inconclusive",
+      "REPORTED": "Reported",
+      "PASS": "Pass",
+      "FAIL": "Fail",
+      "INCOMPLETE": "Incomplete"
+    },
+    "alert": {
+      "UNDER_INVESTIGATION": "Under investigation",
+      "RECALLED": "Recalled"
+    }
+  },
+  "evidence": {
+    "DECLARED": "Declared",
+    "LAB_SIGNED": "Lab-signed",
+    "QA_DECIDED": "QA-decided",
+    "SYNTHETIC": "Synthetic"
+  },
+  "chip": {
+    "recalled": "RECALLED",
+    "investigation": "Under investigation"
+  },
+  "qty": {
+    "unit": {
+      "kg": "kg",
+      "q": "q"
+    },
+    "unitSwitch": "Unit",
+    "helper": "= {grams} g",
+    "tooManyDecimals": "Up to {max} decimals in {unit}.",
+    "negative": "Quantity can’t be negative.",
+    "invalid": "Enter a number, e.g. 120.5"
+  },
+  "massBalance": {
+    "in": "IN",
+    "outLoss": "OUT + LOSS",
+    "balanced": "BALANCED",
+    "under": "UNDER {kg} kg",
+    "over": "OVER {kg} kg",
+    "label": "Mass balance"
+  },
+  "disposition": {
+    "ACCEPT": "Accept",
+    "QUARANTINE": "Quarantine",
+    "REJECT": "Reject",
+    "underReview": "UNDER REVIEW",
+    "remaining": "REMAINING",
+    "reason": "Reason",
+    "reasonHint": "At least 10 characters.",
+    "decide": "Decide"
   }
 }

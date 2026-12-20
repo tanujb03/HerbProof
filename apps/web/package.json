@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm --filter @herbproof/shared build && next build",
     "start": "next start",
     "lint": "next typegen && eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@copilotkit/react-core": "1.91.0",
+    "@herbproof/shared": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

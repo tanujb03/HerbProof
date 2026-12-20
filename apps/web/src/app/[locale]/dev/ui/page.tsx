@@ -2,6 +2,7 @@
 // Button, Inputs, Tabs, Toasts, Dialog and Command cards. Not available in production.
 import { notFound } from 'next/navigation';
 
+import { DomainGallery } from './DomainGallery';
 import { UiGallery } from './UiGallery';
 
 export default function UiPage() {
@@ -15,12 +16,16 @@ export default function UiPage() {
           className="rounded-lg border border-border bg-bg-canvas p-[20px] text-fg"
         >
           <UiGallery theme="light" />
+          <hr className="my-[24px] border-divider" />
+          <DomainGallery theme="light" />
         </section>
         <section
           data-theme="dark"
           className="rounded-lg border border-border bg-bg-canvas p-[20px] text-fg"
         >
           <UiGallery theme="dark" />
+          <hr className="my-[24px] border-divider" />
+          <DomainGallery theme="dark" />
         </section>
       </div>
     </main>

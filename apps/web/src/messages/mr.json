@@ -29,5 +29,96 @@
   },
   "common": {
     "close": "बंद करा"
+  },
+  "status": {
+    "lot": {
+      "DRAFT": "मसुदा",
+      "ACTIVE": "सक्रिय",
+      "IN_TRANSIT": "वाटेत",
+      "DEPLETED": "संपले",
+      "QUARANTINED": "क्वारंटीनमध्ये",
+      "REJECTED": "नाकारले"
+    },
+    "transfer": {
+      "DISPATCHED": "वाटेत",
+      "RECEIVED": "मिळाले",
+      "RECEIVED_WITH_DISCREPANCY": "फरकासह मिळाले",
+      "CANCELLED": "रद्द"
+    },
+    "order": {
+      "REQUESTED": "विनंती केली",
+      "ACCEPTED": "स्वीकारले",
+      "REJECTED": "नाकारले",
+      "IN_PROGRESS": "सुरू",
+      "SUBMITTED": "सादर",
+      "SIGNED": "स्वाक्षरीत",
+      "CANCELLED": "रद्द"
+    },
+    "result": {
+      "DRAFT": "मसुदा",
+      "SUBMITTED": "सादर",
+      "RETURNED": "परत पाठवले",
+      "SIGNED": "स्वाक्षरीत",
+      "SUPERSEDED": "बदलले"
+    },
+    "review": {
+      "OPEN": "खुले",
+      "DECIDED": "निर्णय झाला",
+      "CANCELLED": "रद्द"
+    },
+    "verdict": {
+      "CONFORMING": "अनुरूप",
+      "NON_CONFORMING": "अननुरूप",
+      "MISSING": "उपलब्ध नाही",
+      "NOT_TESTED": "चाचणी नाही",
+      "INCONCLUSIVE": "अनिर्णित",
+      "REPORTED": "नोंदवले",
+      "PASS": "पास",
+      "FAIL": "नापास",
+      "INCOMPLETE": "अपूर्ण"
+    },
+    "alert": {
+      "UNDER_INVESTIGATION": "चौकशी सुरू",
+      "RECALLED": "परत मागवले"
+    }
+  },
+  "evidence": {
+    "DECLARED": "जाहीर",
+    "LAB_SIGNED": "लॅब-स्वाक्षरीत",
+    "QA_DECIDED": "QA-निर्णीत",
+    "SYNTHETIC": "कृत्रिम"
+  },
+  "chip": {
+    "recalled": "परत मागवले",
+    "investigation": "चौकशी सुरू"
+  },
+  "qty": {
+    "unit": {
+      "kg": "kg",
+      "q": "q"
+    },
+    "unitSwitch": "एकक",
+    "helper": "= {grams} g",
+    "tooManyDecimals": "{unit} मध्ये जास्तीत जास्त {max} दशांश.",
+    "negative": "प्रमाण ऋण असू शकत नाही.",
+    "invalid": "संख्या लिहा, उदा. 120.5"
+  },
+  "massBalance": {
+    "in": "इनपुट",
+    "outLoss": "आउटपुट + घट",
+    "balanced": "संतुलित",
+    "under": "कमी {kg} kg",
+    "over": "जास्त {kg} kg",
+    "label": "वस्तुमान संतुलन"
+  },
+  "disposition": {
+    "ACCEPT": "स्वीकारा",
+    "QUARANTINE": "क्वारंटीन",
+    "REJECT": "नाकारा",
+    "underReview": "पुनरावलोकनाधीन",
+    "remaining": "उरलेले",
+    "reason": "कारण",
+    "reasonHint": "किमान 10 अक्षरे.",
+    "decide": "निर्णय घ्या"
   }
 }
