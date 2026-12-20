@@ -4,6 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 import { base } from './base.js';
+import { herbproofPlugin } from './rules/no-raw-colors.js';
 
 /** @type {import('eslint').Linter.Config[]} */
 export const next = [
@@ -20,8 +21,14 @@ export const next = [
       ...nextPlugin.configs.recommended.rules,
       ...nextPlugin.configs['core-web-vitals'].rules,
       ...reactHooks.configs.recommended.rules,
-      // P50 adds no-hex-colors rule
     },
+  },
+  {
+    // DS §2: tokens only. 3D materials read token values at runtime (P87), so src/three is exempt.
+    files: ['src/**/*.{ts,tsx,js,jsx}'],
+    ignores: ['src/three/**'],
+    plugins: { herbproof: herbproofPlugin },
+    rules: { 'herbproof/no-raw-colors': 'error' },
   },
 ];
 

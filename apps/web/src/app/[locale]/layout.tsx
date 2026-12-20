@@ -3,7 +3,9 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 
 import { routing } from '@/lib/i18n/config';
+import { themeScript } from '@/lib/theme/themeScript';
 
+import { appFontVariables } from '../fonts';
 import { Providers } from '../providers';
 
 import type { Metadata } from 'next';
@@ -23,7 +25,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   if (!hasLocale(routing.locales, locale)) notFound();
 
   return (
-    <html lang={locale}>
+    // data-theme is set by the inline script before paint, so React must not complain about it.
+    <html lang={locale} className={appFontVariables} suppressHydrationWarning>
+      <head>
+        {/* A fixed local script (no user input): it applies the saved theme before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

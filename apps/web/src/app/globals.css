@@ -1,3 +1,47 @@
 @import 'tailwindcss';
+@import '../styles/tokens.css';
 
-/* Design tokens (tokens.css) and base styles arrive in P50. No raw colours here. */
+/* P50 (DS §2–§5): tokens only. No raw colours here or in components (lint: herbproof/no-raw-colors). */
+
+@layer base {
+  /* next/font provides the families; the token stacks keep their Devanagari and system fallbacks. */
+  :root {
+    --font-sans:
+      var(--font-geist), var(--font-noto-sans-deva), 'Noto Sans Devanagari', system-ui, sans-serif;
+    --font-mono:
+      var(--font-geist-mono), var(--font-noto-sans-deva), 'Noto Sans Devanagari', ui-monospace,
+      monospace;
+    --font-serif:
+      var(--font-instrument-serif), var(--font-noto-serif-deva), 'Noto Serif Devanagari', Georgia,
+      serif;
+    --font-display:
+      var(--font-unbounded), var(--font-noto-sans-deva), 'Noto Sans Devanagari', system-ui,
+      sans-serif;
+    --font-hand: var(--font-kalam), cursive;
+  }
+
+  html {
+    background: var(--bg-canvas);
+    color: var(--fg);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Kicker / label: mono 11/16, 0.08em, muted. Uppercase only in English (no case in Devanagari). */
+@utility k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+
+  &:lang(en) {
+    text-transform: uppercase;
+  }
+}

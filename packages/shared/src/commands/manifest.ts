@@ -366,6 +366,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "profile.update",
+      "tier": "DRAFT",
+      "scope": "USER",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Change your own preferences: theme, language, voice input, tour progress",
+        "hi": "अपनी पसंद बदलें: थीम, भाषा, आवाज़ इनपुट, टूर की प्रगति",
+        "mr": "तुमच्या आवडी बदला: थीम, भाषा, आवाज इनपुट, टूरची प्रगती"
+      }
+    },
+    {
       "name": "qa.decide",
       "tier": "RESERVED",
       "scope": "ORG",

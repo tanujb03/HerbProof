@@ -442,6 +442,7 @@ const MATRIX: Record<string, Entry> = {
   ),
   'notification.markAllRead': own('marks the caller’s own visible notifications'),
   'mywork.queue': own('queues of the active org and the caller’s roles'),
+  'profile.update': own('changes only the caller’s own preferences', () => ({ theme: 'dark' })),
   // Sandbox (P48): only for sandbox orgs; checkpoints only for the seed (SYSTEM).
   'sandbox.reset': deny(() => ({ to: 'FULL' })),
   'sandbox.storyCheckpoint': deny(() => ({ checkpoint: 'S0' })),

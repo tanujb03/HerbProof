@@ -6,13 +6,18 @@
   "exports": {
     ".": "./index.js",
     "./base": "./base.js",
-    "./next": "./next.js"
+    "./next": "./next.js",
+    "./rules/no-raw-colors": "./rules/no-raw-colors.js"
   },
   "files": [
     "index.js",
     "base.js",
-    "next.js"
+    "next.js",
+    "rules/no-raw-colors.js"
   ],
+  "scripts": {
+    "test": "vitest run"
+  },
   "dependencies": {
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.5.0",

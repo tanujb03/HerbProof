@@ -19,7 +19,15 @@ export const me = defineQuery({
   handler: async (ctx, _input, db) => {
     const user = await db.user.findUniqueOrThrow({
       where: { id: ctx.user.id },
-      select: { id: true, name: true, email: true, locale: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        locale: true,
+        theme: true,
+        voiceEnabled: true,
+        tourStep: true,
+      },
     });
     const memberships = await db.membership.findMany({
       where: { userId: ctx.user.id },
@@ -31,7 +39,7 @@ export const me = defineQuery({
       },
     });
     return {
-      user,
+      user: { ...user, theme: user.theme as 'light' | 'dark' | 'system' },
       memberships: memberships.map((m) => ({
         orgId: m.org.id,
         orgName: m.org.name,

@@ -90,7 +90,15 @@ export const PartnerLinkDTO = z.object({
 });
 
 export const MeOutput = z.object({
-  user: z.object({ id: z.uuid(), name: z.string(), email: z.string(), locale: z.string() }),
+  user: z.object({
+    id: z.uuid(),
+    name: z.string(),
+    email: z.string(),
+    locale: z.string(),
+    theme: z.enum(['light', 'dark', 'system']),
+    voiceEnabled: z.boolean(),
+    tourStep: z.number().int().nullable(),
+  }),
   memberships: z.array(
     z.object({
       orgId: z.uuid(),
@@ -141,3 +149,21 @@ export const PublicInviteOutput = z.object({
 export type OrgDTO = z.infer<typeof OrgDTO>;
 export type MembershipDTO = z.infer<typeof MembershipDTO>;
 export type PartnerLinkDTO = z.infer<typeof PartnerLinkDTO>;
+
+// ── Profile (P50: theme persisted to the profile; P5x settings) ──
+export const ProfileUpdateInput = z
+  .object({
+    theme: z.enum(['light', 'dark', 'system']).optional(),
+    locale: z.enum(['en', 'hi', 'mr']).optional(),
+    voiceEnabled: z.boolean().optional(),
+    /** Follow-the-lot tour progress (null = not started / finished). */
+    tourStep: z.number().int().min(0).max(9).nullable().optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, { error: 'Change at least one setting.' });
+export const ProfileDTO = z.object({
+  userId: z.uuid(),
+  theme: z.enum(['light', 'dark', 'system']),
+  locale: z.enum(['en', 'hi', 'mr']),
+  voiceEnabled: z.boolean(),
+  tourStep: z.number().int().nullable(),
+});
