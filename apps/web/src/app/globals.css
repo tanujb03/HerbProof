@@ -153,3 +153,29 @@
     repeating-linear-gradient(45deg, transparent 0 3px, var(--resin-deep) 3px 4px),
     repeating-linear-gradient(135deg, transparent 0 3px, var(--resin-deep) 3px 4px);
 }
+
+/* Skeleton shimmer (DS §9.20, MI-26): 1.2 s linear; the global reduced-motion rule stops it. */
+.skeleton-shimmer {
+  background-image: linear-gradient(90deg, transparent 0%, var(--bg-hover) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: hp-shimmer 1.2s linear infinite;
+}
+@keyframes hp-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* LineageGraph recall path (DS §9.11): animated dashes 6 6, 1 s linear (static under reduced motion). */
+.recall-edge {
+  stroke-dasharray: 6 6;
+  animation: hp-dash 1s linear infinite;
+}
+@keyframes hp-dash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}

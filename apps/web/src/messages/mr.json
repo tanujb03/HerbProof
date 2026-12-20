@@ -120,5 +120,46 @@
     "reason": "कारण",
     "reasonHint": "किमान 10 अक्षरे.",
     "decide": "निर्णय घ्या"
+  },
+  "evalTable": {
+    "parameter": "मापदंड",
+    "result": "निकाल",
+    "limit": "मर्यादा",
+    "verdict": "निर्णय",
+    "rule": "नियम",
+    "pinned": "Spec v{version} · {code} वर निश्चित",
+    "spec": "Spec v{version}",
+    "caption": "विनिर्देश मूल्यमापन"
+  },
+  "timeline": {
+    "showChanges": "बदल दाखवा",
+    "hideChanges": "बदल लपवा",
+    "viaCopilot": "COPILOT द्वारे",
+    "before": "आधी",
+    "after": "नंतर"
+  },
+  "dataTable": {
+    "loadMore": "आणखी दाखवा",
+    "showing": "{total} पैकी {count}",
+    "showingMore": "{count}+ पैकी {count}"
+  },
+  "lineage": {
+    "label": "वंशावळ आलेख",
+    "direction": "दिशा",
+    "UP": "वरच्या दिशेने",
+    "DOWN": "खालच्या दिशेने",
+    "BOTH": "दोन्ही",
+    "zoomIn": "झूम इन",
+    "zoomOut": "झूम आउट",
+    "fit": "पूर्ण दाखवा",
+    "minimap": "सारांश नकाशा",
+    "summary": "लॉट सारांश",
+    "holder": "धारक",
+    "quantity": "प्रमाण",
+    "material": "साहित्य",
+    "share": "फोकसमधील वाटा",
+    "openLot": "लॉट उघडा",
+    "focus": "फोकस लॉट",
+    "notOwn": "दुसऱ्या संस्थेकडे"
   }
 }

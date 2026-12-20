@@ -40,7 +40,9 @@ export function SpecimenChip({ code, alert, href, className }: SpecimenChipProps
           />
         )}
       </span>
-      <span className="font-mono text-[12px] font-medium leading-none text-fg">{code}</span>
+      <span className="whitespace-nowrap font-mono text-[12px] font-medium leading-none text-fg">
+        {code}
+      </span>
       {recalled && (
         <span className="rounded-xs border border-bad-border bg-bad-bg px-[4px] font-mono text-text-2xs leading-[14px] text-bad-fg">
           {t('recalled')}
@@ -51,7 +53,7 @@ export function SpecimenChip({ code, alert, href, className }: SpecimenChipProps
   );
 
   const classes = cn(
-    'inline-flex h-[24px] items-center gap-[6px] rounded-xs border border-border bg-bg-card pl-[4px] pr-[8px] align-middle',
+    'inline-flex h-[24px] shrink-0 items-center gap-[6px] whitespace-nowrap rounded-xs border border-border bg-bg-card pl-[4px] pr-[8px] align-middle',
     target && 'transition-colors duration-[var(--dur-1)] hover:border-fg',
     className,
   );

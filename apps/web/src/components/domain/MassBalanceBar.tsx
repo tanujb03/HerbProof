@@ -101,7 +101,14 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
         className,
       )}
     >
-      <Readout size="sm" label={t('in')} value={kgText(shown.inG)} unit="kg" className="shrink-0" />
+      <Readout
+        size="sm"
+        label={t('in')}
+        value={kgText(shown.inG)}
+        unit="kg"
+        animate="roll"
+        className="shrink-0"
+      />
       <div
         className="relative flex h-[8px] min-w-[80px] flex-1 overflow-hidden rounded-pill bg-bg-subtle"
         aria-hidden
@@ -142,6 +149,7 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
         label={t('outLoss')}
         value={kgText(outLoss)}
         unit="kg"
+        animate="roll"
         className="shrink-0 text-right"
       />
       <span

@@ -120,5 +120,46 @@
     "reason": "Reason",
     "reasonHint": "At least 10 characters.",
     "decide": "Decide"
+  },
+  "evalTable": {
+    "parameter": "Parameter",
+    "result": "Result",
+    "limit": "Limit",
+    "verdict": "Verdict",
+    "rule": "Rule",
+    "pinned": "Spec v{version} · pinned on {code}",
+    "spec": "Spec v{version}",
+    "caption": "Specification evaluation"
+  },
+  "timeline": {
+    "showChanges": "Show changes",
+    "hideChanges": "Hide changes",
+    "viaCopilot": "via COPILOT",
+    "before": "Before",
+    "after": "After"
+  },
+  "dataTable": {
+    "loadMore": "Load more",
+    "showing": "Showing {count} of {total}",
+    "showingMore": "Showing {count} of {count}+"
+  },
+  "lineage": {
+    "label": "Lineage graph",
+    "direction": "Direction",
+    "UP": "Upstream",
+    "DOWN": "Downstream",
+    "BOTH": "Both",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit view",
+    "minimap": "Overview map",
+    "summary": "Lot summary",
+    "holder": "Holder",
+    "quantity": "Quantity",
+    "material": "Material",
+    "share": "Share of focus",
+    "openLot": "Open lot",
+    "focus": "Focus lot",
+    "notOwn": "Held by another organisation"
   }
 }

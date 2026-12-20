@@ -66,6 +66,6 @@ describe('MassBalanceBar', () => {
     expect(screen.getByTestId('balance-status')).toHaveTextContent('BALANCED');
     expect(container.querySelector('[data-kind="remaining"]')).toBeNull();
     expect(container.querySelector('[data-kind="over"]')).toBeNull();
-    expect(screen.getAllByText('180.000')).toHaveLength(2); // IN and OUT + LOSS
+    expect(screen.getAllByText('180.000', { selector: '.sr-only' })).toHaveLength(2); // IN and OUT + LOSS
   });
 });
