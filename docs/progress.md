@@ -226,6 +226,7 @@ Things to do in production during P95, gathered from earlier prompts:
 4. Already done: `connect_timeout=30` on Render's `DIRECT_URL` (owner, 6 Dec).
 
 ## Design drift
+- **Screen 08 (lot create), 20 Dec (owner decision, closes chapter 08 open item 4):** the Form select follows the API's `Form` enum (FRESH, DRIED_WHOLE, CUT, POWDER, OTHER; labels `lots.form.*`). "Extract" is removed: it is a manufactured product, not a raw-material form. `docs/design/screens/08-lot-create.md` and the built promptbook (`09-ui-screens.md`) are updated; the Screens canvas artboard still shows "Fresh / Dried / Powder / Extract" (the spec wins).
 - **Screen 06 (My Work), 7 Dec:** QA_MANAGER gains the section `affected_own_stock` ("affected — own stock") after `open_investigations`, at the owner's request (raiser's own lots in an investigation it raised). Update the canvas/spec when the My Work screen is built.
 
 ---

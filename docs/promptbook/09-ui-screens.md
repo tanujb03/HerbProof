@@ -309,7 +309,7 @@ Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every it
 
 ##### 1. Layout: two columns (form 7 cols, preview 5 cols)
 **Form (card, sections separated by dividers):**
-1. **What** — Material (combobox: common name + botanical italic; recently used first), Plant part (select from the material's allowed parts), Form (Fresh / Dried / Powder / Extract), Cultivation (segmented: Wild-collected · Cultivated).
+1. **What** — Material (combobox: common name + botanical italic; recently used first), Plant part (select from the material's allowed parts), Form (select, exactly the API's `Form` enum: Fresh · Dried, whole · Cut · Powder · Other; labels from `lots.form.*`. No "Extract": an extract is a manufactured product, not a raw-material form), Cultivation (segmented: Wild-collected · Cultivated).
 2. **How much** — QtyInput (kg, 3 decimals, unit switch kg/quintal; helper `= 120,000 g`), Package count (optional int), Package type (Bag / Sack / Drum / Box).
 3. **Where and when** — Site (select + "Add site" inline dialog), Collection date (date picker, default today, not in the future), Collector name(s) (text, optional, for collector groups: "Recorded for women collectors' attribution", tooltip).
 4. **Evidence** — a drop zone (dashed hairline 1.5 px, radius 6, 120 px tall, `upload-cloud` 24, "Drop photos or PDFs, or browse"; max 5 MB each, JPEG/PNG/WebP/PDF). Uploaded files list as rows: type icon, name, size mono, EvidenceBadge `Declared`, remove.
