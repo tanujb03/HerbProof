@@ -8,7 +8,7 @@ import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, type ReactNode } from 'react';
 
-import { formatStamp } from '@/lib/format';
+import { formatStamp } from '@/lib/format/date';
 import { cn } from '@/lib/utils';
 
 export type TimelineKind = 'decided' | 'operation' | 'transfer' | 'investigation' | 'draft';

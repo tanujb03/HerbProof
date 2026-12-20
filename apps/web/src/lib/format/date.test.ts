@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatStamp } from './format';
+import { formatDate, formatStamp } from './date';
 
 describe('format', () => {
   it('stamps in Asia/Kolkata with Western digits', () => {

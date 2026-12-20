@@ -35,3 +35,14 @@ export function formatStamp(iso: string | Date): string {
   const p = partsOf(iso);
   return `${p.day} ${p.month.toUpperCase()} ${p.year} · ${p.hour}:${p.minute}`;
 }
+
+/** Compact age for lists (`now`, `5m`, `3h`, `2d`, then the date). */
+export function formatAge(iso: string | Date, now: Date = new Date()): string {
+  const d = typeof iso === 'string' ? new Date(iso) : iso;
+  const s = Math.max(0, Math.round((now.getTime() - d.getTime()) / 1000));
+  if (s < 60) return 'now';
+  if (s < 3600) return `${String(Math.floor(s / 60))}m`;
+  if (s < 86400) return `${String(Math.floor(s / 3600))}h`;
+  if (s < 86400 * 14) return `${String(Math.floor(s / 86400))}d`;
+  return formatDate(d);
+}

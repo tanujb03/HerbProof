@@ -7,6 +7,33 @@
     "WILD": "Wild-collected"
   },
   "errors": {
+    "E_VALIDATION": "Some fields need fixing.",
+    "E_UNAUTHENTICATED": "Sign in to continue.",
+    "E_FORBIDDEN": "You don’t have permission to do this.",
+    "E_NOT_FOUND": "Not found.",
+    "E_CONFLICT_VERSION": "Someone else changed this record. Reload and try again.",
+    "E_IDEMPOTENCY_MISMATCH": "This form was already sent with different values. Reload the page and try again.",
+    "E_QTY_EXCEEDS_AVAILABLE": "The quantity exceeds what is available.",
+    "E_MASS_BALANCE": "Inputs must equal outputs plus losses exactly.",
+    "E_LOT_NOT_USABLE": "This lot can’t be used in its current state.",
+    "E_NOT_HOLDER": "Only the organisation holding this lot can do this.",
+    "E_PARTNER_REQUIRED": "You need an active partner link with that organisation.",
+    "E_SPEC_NOT_APPROVED": "That spec version isn’t approved.",
+    "E_SOD_SIGNER_IS_SUBMITTER": "You submitted this result set, so another signatory must sign it.",
+    "E_SOD_CREATOR_DECIDES": "Whoever created or submitted this lot can’t decide its disposition.",
+    "E_DISPOSITION_SUM": "Allocations must add up to the quantity under review.",
+    "E_RESERVED_HUMAN_ONLY": "Only a person can do this. The Copilot can prepare it for you.",
+    "E_CONFIRMATION_REQUIRED": "This needs your confirmation.",
+    "E_CONFIRMATION_INVALID": "The confirmation expired. Confirm again.",
+    "E_RATE_LIMITED": "Too many requests. Wait a moment and try again.",
+    "E_COPILOT_QUOTA": "The Copilot has used today’s free quota. Everything else works.",
+    "E_ALREADY_EXISTS": "This already exists.",
+    "E_LAST_ADMIN": "An organisation must keep at least one active admin.",
+    "E_INVITE_EXPIRED": "This invite has expired. Ask for a new one.",
+    "E_INVITE_USED": "This invite has already been used.",
+    "E_INVITE_EMAIL_MISMATCH": "This invite was sent to a different email address.",
+    "E_INTERNAL": "Something went wrong on our side.",
+    "E_NETWORK": "Can’t reach HerbProof. Check your connection and try again.",
     "E_STORAGE_FULL": "File storage is full for now. Existing files are safe; new uploads are paused.",
     "E_ORG_QUOTA": "Your organisation has used its {limitMb} MB of file storage. Replace or remove old files to upload more.",
     "E_SANDBOX_RESETTING": "The sandbox is being reset. It will be back in a few seconds."
@@ -161,5 +188,1046 @@
     "openLot": "Open lot",
     "focus": "Focus lot",
     "notOwn": "Held by another organisation"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "nav": {
+      "label": "Main navigation",
+      "groups": {
+        "field": "IN THE FIELD",
+        "lab": "IN THE LAB",
+        "quality": "QUALITY",
+        "records": "RECORDS"
+      },
+      "items": {
+        "mywork": "My Work",
+        "lots": "Lots",
+        "operations": "Operations",
+        "transfers": "Transfers",
+        "samples": "Samples",
+        "sites": "Sites",
+        "labOrders": "Lab orders",
+        "signoff": "Sign-off",
+        "qaReviews": "QA reviews",
+        "trace": "Trace",
+        "specs": "Specs",
+        "catalog": "Catalog",
+        "copilotLog": "Copilot log",
+        "audit": "Audit",
+        "notifications": "Notifications",
+        "settings": "Settings",
+        "help": "Help",
+        "more": "More"
+      },
+      "collapse": "Collapse sidebar",
+      "expand": "Expand sidebar",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "org": {
+      "switcher": "Switch organisation",
+      "create": "Create organisation",
+      "sandbox": "Sandbox organisation",
+      "current": "Current organisation"
+    },
+    "orgKind": {
+      "COLLECTOR": "Collector",
+      "PROCESSOR": "Processor",
+      "LAB": "Lab",
+      "MANUFACTURER": "Manufacturer"
+    },
+    "role": {
+      "ORG_ADMIN": "Admin",
+      "COLLECTOR": "Collector",
+      "PROCESSOR": "Processor",
+      "LAB_TECH": "Lab technician",
+      "LAB_SIGNATORY": "Lab signatory",
+      "QA_MANAGER": "QA manager"
+    },
+    "search": {
+      "trigger": "Search lots, orders…",
+      "label": "Search"
+    },
+    "language": {
+      "label": "Language",
+      "en": "EN",
+      "hi": "हि",
+      "mr": "म",
+      "enName": "English",
+      "hiName": "हिन्दी",
+      "mrName": "मराठी"
+    },
+    "notifications": {
+      "label": "Notifications",
+      "unread": "Unread notifications",
+      "viewAll": "View all",
+      "empty": "No new notifications."
+    },
+    "account": {
+      "menu": "Account menu",
+      "profile": "Profile",
+      "theme": "Theme",
+      "switchRole": "Switch role",
+      "signOut": "Sign out"
+    },
+    "sandbox": {
+      "chip": "SANDBOX · SYNTHETIC DATA",
+      "ribbon": "SANDBOX · You are <b>{role}</b> at {org} · Synthetic data",
+      "switchRole": "Switch role",
+      "reset": "Reset",
+      "resetConfirm": "Reset the sandbox? Everyone in it goes back to the start of the story.",
+      "resetting": "Resetting the sandbox…"
+    },
+    "breadcrumb": "Breadcrumb",
+    "copilot": "Copilot",
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "palette": "Open the command palette",
+      "copilot": "Focus the Copilot",
+      "lots": "Go to Lots",
+      "mywork": "Go to My Work",
+      "trace": "Go to Trace",
+      "help": "Show keyboard shortcuts",
+      "sidebar": "Collapse or expand the sidebar"
+    },
+    "palette": {
+      "title": "Command palette",
+      "description": "Search lots, orders, reviews and actions",
+      "placeholder": "Search lots, orders, actions…",
+      "empty": "No results.",
+      "searching": "Searching…",
+      "groups": {
+        "lots": "Lots",
+        "orders": "Orders",
+        "reviews": "Reviews",
+        "actions": "Actions",
+        "navigate": "Navigate"
+      }
+    },
+    "page": {
+      "moreActions": "More actions"
+    }
+  },
+  "mywork": {
+    "kicker": "MY WORK",
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "summary": "{count, plural, =0 {Nothing needs you today.} one {{n} thing needs you today.} other {{n} things need you today.}}",
+    "viewAll": "View all →",
+    "readouts": "Your queue",
+    "sections": {
+      "draft_lots": "Draft lots to submit",
+      "incoming_transfers": "Incoming transfers to receive",
+      "recently_submitted": "Recently submitted",
+      "lots_ready_to_process": "Lots ready to process",
+      "samples_to_send": "Samples to send",
+      "orders_awaiting_lab": "Test orders awaiting lab",
+      "lab_new_orders": "New test orders to accept",
+      "lab_in_progress": "In progress",
+      "lab_returned_to_me": "Returned to me",
+      "awaiting_my_signature": "Awaiting my signature",
+      "amendments_in_progress": "Amendments in progress",
+      "qa_reviews_open": "QA reviews open",
+      "signed_results_without_review": "Signed results without a review",
+      "open_investigations": "Open investigations",
+      "affected_own_stock": "Affected — own stock",
+      "quarantined_lots": "Quarantined lots",
+      "pending_invites": "Pending invites",
+      "partner_requests": "Partner requests",
+      "specs_in_draft": "Specs in draft"
+    },
+    "banner": {
+      "text": "<b>{code} is under investigation.</b> Raised by {org} on {date}. Review the trace.",
+      "action": "Open trace →"
+    },
+    "empty": {
+      "title": "Nothing needs you right now.",
+      "recordHarvest": "Record a harvest",
+      "viewOrders": "View all orders"
+    }
+  },
+  "lots": {
+    "part": {
+      "ROOT": "Root",
+      "RHIZOME": "Rhizome",
+      "LEAF": "Leaf",
+      "BARK": "Bark",
+      "STEM": "Stem",
+      "FLOWER": "Flower",
+      "FRUIT": "Fruit",
+      "SEED": "Seed",
+      "WHOLE_PLANT": "Whole plant",
+      "OTHER": "Other"
+    },
+    "form": {
+      "FRESH": "Fresh",
+      "DRIED_WHOLE": "Dried, whole",
+      "CUT": "Cut",
+      "POWDER": "Powder",
+      "OTHER": "Other"
+    },
+    "origin": {
+      "SOURCE": "SOURCE · {site}",
+      "DERIVED": "{count, plural, one {DERIVED · {n} input} other {DERIVED · {n} inputs}}"
+    },
+    "list": {
+      "title": "Lots",
+      "description": "Everything your organisation holds or has held.",
+      "new": "New lot",
+      "exportCsv": "Export CSV",
+      "search": "Code, material or site",
+      "filters": {
+        "status": "Status",
+        "material": "Material",
+        "site": "Site",
+        "investigation": "Under investigation",
+        "recalled": "Recalled",
+        "clearAll": "Clear all",
+        "remove": "Remove filter: {label}"
+      },
+      "columns": {
+        "code": "Code",
+        "material": "Material",
+        "quantity": "Quantity",
+        "status": "Status",
+        "holder": "Holder",
+        "origin": "Origin",
+        "updated": "Updated"
+      },
+      "you": "You",
+      "select": "Select {code}",
+      "selectAll": "Select all",
+      "bulk": {
+        "selected": "{n} selected",
+        "merge": "Merge selected",
+        "requestTest": "Request test",
+        "mergeRule": "Pick two or more active lots of the same material to merge."
+      },
+      "empty": {
+        "title": "No lots yet. Record your first harvest.",
+        "action": "New lot"
+      },
+      "emptyFiltered": {
+        "title": "No lots match these filters.",
+        "action": "Clear filters"
+      }
+    },
+    "create": {
+      "titleNew": "New lot",
+      "titleEdit": "Edit draft",
+      "sections": {
+        "what": "What",
+        "howMuch": "How much",
+        "whereWhen": "Where and when",
+        "evidence": "Evidence",
+        "notes": "Notes"
+      },
+      "fields": {
+        "material": "Material",
+        "plantPart": "Plant part",
+        "form": "Form",
+        "cultivation": "Cultivation",
+        "quantity": "Quantity",
+        "packageCount": "Package count",
+        "packageType": "Package type",
+        "site": "Site",
+        "collectionDate": "Collection date",
+        "collectors": "Collector name(s)",
+        "notes": "Notes"
+      },
+      "materialPlaceholder": "Search by common or botanical name",
+      "recentlyUsed": "Recently used",
+      "cultivation": {
+        "WILD": "Wild-collected",
+        "CULTIVATED": "Cultivated"
+      },
+      "packageType": {
+        "BAG": "Bag",
+        "SACK": "Sack",
+        "DRUM": "Drum",
+        "BOX": "Box"
+      },
+      "optional": "Optional",
+      "addSite": "Add site",
+      "collectorsHint": "Recorded for women collectors' attribution",
+      "futureDate": "The collection date can’t be in the future.",
+      "dropzone": "Drop photos or PDFs, or browse",
+      "dropzoneLimits": "Up to 5 MB each · JPEG, PNG, WebP, PDF",
+      "removeFile": "Remove {name}",
+      "notesCounter": "{used} / {max}",
+      "preview": {
+        "label": "label preview",
+        "codePending": "Code assigned on submit",
+        "requirements": "To submit",
+        "reqMaterial": "Material",
+        "reqQuantity": "Quantity > 0",
+        "reqSite": "Site",
+        "reqDate": "Date"
+      },
+      "autosave": {
+        "saved": "SAVED · {time}",
+        "saving": "SAVING…",
+        "failed": "NOT SAVED · RETRY"
+      },
+      "discard": "Discard draft",
+      "discardConfirm": {
+        "title": "Discard this draft?",
+        "body": "The draft is deleted. Nothing was submitted.",
+        "confirm": "Discard draft",
+        "cancel": "Keep editing"
+      },
+      "saveClose": "Save and close",
+      "submit": "Submit lot",
+      "submitDialog": {
+        "title": "Submit this lot?",
+        "warning": "After submitting, quantity can only change through operations.",
+        "back": "Back",
+        "confirm": "Submit"
+      },
+      "submitted": "{code} submitted.",
+      "errorSummary": "Fix these before submitting:"
+    },
+    "detail": {
+      "actions": {
+        "trace": "Trace",
+        "requestTest": "Request test",
+        "publishPassport": "Publish passport",
+        "more": "More actions",
+        "recall": "Recall",
+        "amend": "Amend declaration",
+        "copyLink": "Copy link",
+        "linkCopied": "Link copied."
+      },
+      "disposition": {
+        "accepted": "Accepted {qty}",
+        "quarantined": "quarantined {qty}",
+        "rejected": "Rejected {qty}"
+      },
+      "banner": {
+        "investigation": "Investigation open. Raised by {org} on {date} after {reason}. {lots, plural, one {{n} lot} other {{n} lots}} in {orgs, plural, one {{m} organisation} other {{m} organisations}} flagged.",
+        "openTrace": "Open trace →",
+        "recalled": "Recalled on {date} by {org}",
+        "you": "you"
+      },
+      "readouts": {
+        "onHand": "On hand",
+        "received": "Received",
+        "declared": "Declared",
+        "damaged": "Damaged in transit",
+        "sampled": "Sampled",
+        "origin": "Origin"
+      },
+      "tabs": {
+        "overview": "Overview",
+        "lineage": "Lineage",
+        "custody": "Custody",
+        "lab": "Lab",
+        "qa": "QA",
+        "evidence": "Evidence",
+        "history": "History",
+        "withCount": "{label} ({n})"
+      },
+      "openGraph": "Open full graph →",
+      "share": "≈ {share}% of this lot came from {holder}",
+      "historyCard": "History",
+      "custody": {
+        "columns": {
+          "transfer": "Transfer",
+          "route": "From → to",
+          "quantity": "Quantity",
+          "status": "Status",
+          "dates": "Dates"
+        },
+        "holders": "Holder history"
+      },
+      "lab": {
+        "pinned": "Spec v{version} pinned",
+        "latest": "Latest result set",
+        "none": "No test orders for this lot yet."
+      },
+      "qa": {
+        "columns": {
+          "decision": "Decision",
+          "allocation": "Allocation",
+          "reason": "Reason",
+          "decider": "Decided by"
+        },
+        "none": "No QA reviews for this lot yet."
+      },
+      "evidence": {
+        "uploaded": "Uploaded by {name} · {date}",
+        "supersede": "Replace with a newer version",
+        "none": "No files attached."
+      },
+      "partnerView": "Read-only: shared with you for an open investigation."
+    }
+  },
+  "ops": {
+    "titles": {
+      "merge": "Merge lots",
+      "split": "Split a lot",
+      "process": "Process"
+    },
+    "shared": {
+      "picker": "Choose a lot",
+      "pickerEmpty": "No usable lots. Only active lots your organisation holds can be used.",
+      "remove": "Remove",
+      "imbalance": "Inputs and outputs differ by {kg} kg. Record it as a loss or fix the quantities.",
+      "created": "{code} created"
+    },
+    "merge": {
+      "inputs": "Inputs",
+      "addInput": "Add lot",
+      "sameMaterial": "Only lots of the same material can be merged.",
+      "wholeOnly": "Whole lots only.",
+      "output": "OUTPUT {code} · {qty}",
+      "submit": "{count, plural, one {Merge {n} lot} other {Merge {n} lots}}"
+    },
+    "split": {
+      "parent": "Parent",
+      "outputs": "Outputs",
+      "addOutput": "+ Add output",
+      "outputLabel": "Output {n}",
+      "remainder": "Stays in parent",
+      "maxOutputs": "Up to 10 outputs.",
+      "submit": "{count, plural, one {Split into {n} lot} other {Split into {n} lots}}"
+    },
+    "process": {
+      "steps": "Steps",
+      "step": {
+        "CLEAN": "Clean",
+        "SORT": "Sort",
+        "DRY": "Dry",
+        "CUT": "Cut",
+        "GRIND": "Grind",
+        "SIEVE": "Sieve",
+        "BLEND": "Blend",
+        "PACK": "Pack"
+      },
+      "outputForm": "Output form",
+      "output": "Output",
+      "losses": "Losses",
+      "addLoss": "+ Add loss",
+      "lossNote": "Note",
+      "yield": "Yield",
+      "lossCategory": {
+        "MOISTURE": "Moisture",
+        "FOREIGN_MATTER": "Foreign matter",
+        "DUST": "Dust",
+        "SPILLAGE": "Spillage",
+        "TRANSIT_DAMAGE": "Damaged in transit",
+        "TRANSIT_SHORTAGE": "Short in transit",
+        "OTHER": "Other"
+      },
+      "submit": "Process"
+    }
+  },
+  "transfers": {
+    "list": {
+      "title": "Transfers",
+      "description": "Lots moving between your organisation and its partners.",
+      "tabs": {
+        "incoming": "Incoming",
+        "outgoing": "Outgoing"
+      },
+      "columns": {
+        "transfer": "Transfer",
+        "lot": "Lot",
+        "direction": "Direction",
+        "quantity": "Quantity",
+        "status": "Status",
+        "date": "Date"
+      },
+      "direction": {
+        "IN": "In",
+        "OUT": "Out"
+      },
+      "dispatch": "Dispatch a lot",
+      "empty": {
+        "incoming": "Nothing is on its way to you.",
+        "outgoing": "You haven’t dispatched any lots yet."
+      }
+    },
+    "dispatch": {
+      "title": "Dispatch a lot",
+      "lot": "Lot",
+      "partner": "To partner",
+      "partnerEmpty": "No active partners yet. An admin can link one in Settings.",
+      "wholeLot": "Whole-lot transfers only.",
+      "readback": "Send {qty} of {code} to {org}?",
+      "back": "Back",
+      "confirm": "Dispatch",
+      "dispatched": "{code} dispatched."
+    },
+    "receive": {
+      "title": "Receive",
+      "readouts": {
+        "lot": "Lot",
+        "from": "From",
+        "dispatched": "Dispatched"
+      },
+      "good": "Received in good condition",
+      "damaged": "Damaged",
+      "shortage": "Shortage",
+      "note": "Discrepancy note",
+      "noteRequired": "Describe the damage or the shortage.",
+      "rule": "Received + damaged ≤ dispatched.",
+      "cancel": "Cancel",
+      "receive": "Receive",
+      "receiveDiscrepancy": "Receive with discrepancy",
+      "received": "{code} received."
+    },
+    "cancel": {
+      "action": "Cancel transfer",
+      "confirm": "Cancel this transfer? The lot stays with you.",
+      "cancelled": "Transfer cancelled."
+    }
+  },
+  "lab": {
+    "samples": {
+      "title": "Samples",
+      "description": "Samples taken from your lots and where they went.",
+      "take": "Take a sample",
+      "columns": {
+        "sample": "Sample",
+        "lot": "From lot",
+        "mass": "Mass",
+        "order": "Test order",
+        "status": "Status"
+      },
+      "viewOrder": "View order",
+      "send": "Send to lab",
+      "mass": "Sample mass",
+      "after": "Lot after sampling: {qty}",
+      "requestNow": "Request a test now",
+      "empty": "No samples yet. Take one from an active lot."
+    },
+    "request": {
+      "title": "Request a test",
+      "lab": "Lab",
+      "spec": "Spec version",
+      "specHint": "Only approved versions are listed.",
+      "submit": "Request test",
+      "requested": "{code} requested."
+    },
+    "orders": {
+      "title": "Lab orders",
+      "description": "Test orders sent to your lab.",
+      "tabs": {
+        "new": "New",
+        "inProgress": "In progress",
+        "returned": "Returned",
+        "signed": "Signed"
+      },
+      "columns": {
+        "order": "Order",
+        "lot": "Lot",
+        "panel": "Panel",
+        "from": "From",
+        "status": "Status",
+        "date": "Date"
+      },
+      "accept": "Accept",
+      "reject": "Reject",
+      "open": "Open",
+      "continue": "Continue",
+      "rejectDialog": {
+        "title": "Reject this order?",
+        "reason": "Reason",
+        "hint": "At least 10 characters.",
+        "confirm": "Reject order"
+      },
+      "empty": "No test orders here."
+    },
+    "results": {
+      "title": "Results entry",
+      "pinned": "Spec v{version} pinned on this order · demo values",
+      "saveDraft": "Save draft",
+      "submit": "Submit for signing",
+      "columns": {
+        "parameter": "Parameter",
+        "limit": "Limit",
+        "result": "Result",
+        "unit": "Unit",
+        "method": "Method",
+        "notTested": "Not tested",
+        "verdict": "Verdict"
+      },
+      "notTestedReason": "Why wasn’t it tested?",
+      "loqHint": "Type <0.2 for a result below the LOQ.",
+      "coa": "Certificate of analysis",
+      "beforeSubmit": "Before you submit",
+      "missing": "{count, plural, one {{n} required parameter has no result.} other {{n} required parameters have no result.}}",
+      "sod": "You entered these results, so someone else must sign them.",
+      "submitted": "Sent for signing."
+    },
+    "signoff": {
+      "title": "Sign-off",
+      "submittedBy": "Submitted by {name} · {date}",
+      "return": "Return to technician",
+      "sign": "Sign result set",
+      "twoKeys": "Two keys",
+      "twoKeysBody": "One person enters results, another signs them. Signing is human-only; the Copilot can prepare the screen but never sign.",
+      "sodTooltip": "You submitted this result set; another signatory must sign (E_SOD_SIGNER_IS_SUBMITTER)",
+      "diff": "Changes since v{version}",
+      "changed": "changed",
+      "dialog": {
+        "title": "Sign this result set?",
+        "statement": "I reviewed every parameter and the attached CoA.",
+        "confirm": "Sign"
+      },
+      "returnDialog": {
+        "title": "Return to the technician?",
+        "reason": "What needs fixing?",
+        "confirm": "Return"
+      },
+      "signed": "Result set signed.",
+      "holdToSign": "Press and hold to sign"
+    }
+  },
+  "qa": {
+    "list": {
+      "title": "QA reviews",
+      "description": "Signed results waiting for a decision, and decisions made.",
+      "columns": {
+        "review": "Review",
+        "lot": "Lot",
+        "underReview": "Under review",
+        "verdict": "Verdict",
+        "status": "Status"
+      },
+      "openDossier": "Open dossier",
+      "openReview": "Open review",
+      "r13": "Whoever created or submitted a lot can’t decide its disposition. Another QA manager decides.",
+      "empty": "No reviews waiting."
+    },
+    "dossier": {
+      "traceLineage": "Trace lineage",
+      "raise": "Raise investigation",
+      "cards": {
+        "evidence": "Evidence",
+        "lab": "Lab",
+        "origin": "Origin"
+      },
+      "verdict": "Verdict",
+      "fullEvaluation": "Full evaluation →",
+      "decide": "Decide",
+      "allocation": "Disposition",
+      "effect": "Creates three child lots (accepted, quarantined, rejected); this lot becomes DEPLETED. Human-only action.",
+      "dossierHash": "Dossier {hash}",
+      "decided": "Decision recorded."
+    },
+    "quarantine": {
+      "release": "Release from quarantine",
+      "reject": "Reject quarantined lot",
+      "needsNew": "Release needs new evidence or newly signed results since the quarantine decision."
+    }
+  },
+  "trace": {
+    "title": "Trace",
+    "hud": "Upstream ← focus → downstream · depth {n}",
+    "impact": {
+      "title": "Impact · {lots, plural, one {{n} lot} other {{n} lots}} · {orgs, plural, one {{m} organisation} other {{m} organisations}}",
+      "columns": {
+        "lot": "Lot",
+        "holder": "Holder",
+        "onHand": "On hand",
+        "alert": "Alert",
+        "contribution": "Contribution"
+      },
+      "export": "Export impact CSV"
+    },
+    "raise": {
+      "action": "{count, plural, one {Raise investigation on {n} lot} other {Raise investigation on {n} lots}}",
+      "what": "What happens on raise",
+      "whatBody": "Every related lot held by another organisation is flagged and its holder is notified. Records are not changed.",
+      "aside": "flags, not edits ↑",
+      "confirmTitle": "Raise an investigation?",
+      "confirmBody": "These organisations will be notified:",
+      "confirm": "Raise investigation",
+      "raised": "Investigation raised. {n} organisations notified."
+    },
+    "recall": {
+      "action": "Recall",
+      "onlyHolder": "Only the organisation holding a lot can recall it."
+    },
+    "fitView": "fit view"
+  },
+  "catalog": {
+    "materials": {
+      "title": "Catalog",
+      "description": "Materials your organisation works with.",
+      "add": "+ Material",
+      "columns": {
+        "material": "Material",
+        "part": "Part",
+        "lots": "Lots"
+      },
+      "dialog": {
+        "title": "Add a material",
+        "common": "Common name",
+        "botanical": "Botanical name",
+        "parts": "Allowed plant parts",
+        "confirm": "Add material"
+      }
+    },
+    "specs": {
+      "title": "Specs",
+      "description": "Limits a lot is tested against.",
+      "new": "New spec",
+      "version": {
+        "DRAFT": "draft",
+        "APPROVED": "approved",
+        "RETIRED": "retired"
+      },
+      "compare": "Compare v{from} ↔ v{to}",
+      "approve": "Approve",
+      "demo": "DEMO VALUES — not official pharmacopoeial limits",
+      "columns": {
+        "parameter": "Parameter",
+        "code": "Code",
+        "rule": "Rule",
+        "limit": "Limit",
+        "unit": "Unit",
+        "required": "Required"
+      },
+      "rule": {
+        "MAX": "MAX",
+        "MIN": "MIN",
+        "RANGE": "RANGE",
+        "REPORT_ONLY": "REPORT"
+      },
+      "addParameter": "+ Parameter",
+      "approveNote": "Approving retires the previous version. Orders keep their pinned version."
+    },
+    "sites": {
+      "title": "Sites",
+      "description": "Where your lots are collected, grown or processed.",
+      "add": "Add site",
+      "columns": {
+        "site": "Site",
+        "type": "Type",
+        "region": "District / State"
+      },
+      "privacy": "Sites show district and state only."
+    }
+  },
+  "records": {
+    "notifications": {
+      "title": "Notifications",
+      "markAllRead": "Mark all read",
+      "empty": "You’re all caught up."
+    },
+    "copilotLog": {
+      "title": "Copilot log",
+      "description": "Everything the Copilot heard, planned and did for you.",
+      "step": {
+        "heard": "Heard",
+        "plan": "Plan",
+        "confirmShown": "Confirm shown",
+        "confirmed": "Confirmed",
+        "refused": "Refused",
+        "prepared": "Prepared"
+      },
+      "tokenHidden": "Confirmation tokens are never shown.",
+      "empty": "No Copilot runs yet."
+    },
+    "audit": {
+      "title": "Audit",
+      "description": "Every change in your organisation, who made it and how.",
+      "filters": {
+        "actor": "Actor",
+        "command": "Command",
+        "via": "Via",
+        "dates": "Date range"
+      },
+      "via": {
+        "UI": "APP",
+        "COPILOT": "COPILOT",
+        "SYSTEM": "SYSTEM"
+      },
+      "columns": {
+        "time": "Time",
+        "actor": "Actor",
+        "command": "Command",
+        "entity": "Entity",
+        "via": "Via"
+      },
+      "empty": "No events match these filters."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "tabs": {
+      "org": "Organisation",
+      "members": "Members",
+      "partners": "Partners",
+      "profile": "Profile"
+    },
+    "org": {
+      "name": "Organisation name",
+      "kind": "Type",
+      "save": "Save",
+      "saved": "Saved.",
+      "danger": "Danger zone",
+      "typeToConfirm": "Type {name} to confirm."
+    },
+    "members": {
+      "invite": "Invite member",
+      "editRoles": "Edit roles",
+      "suspend": "Suspend",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "roles": "Roles",
+        "status": "Status"
+      },
+      "inviteDialog": {
+        "title": "Invite a member",
+        "email": "Email",
+        "roles": "Roles",
+        "confirm": "Send invite"
+      },
+      "invited": "Invite sent to {email}."
+    },
+    "partners": {
+      "request": "Request partnership",
+      "incoming": "Requests to you",
+      "outgoing": "Your requests",
+      "active": "Partners",
+      "accept": "Accept",
+      "decline": "Decline",
+      "revoke": "Revoke"
+    },
+    "profile": {
+      "appearance": "Appearance",
+      "language": "Language",
+      "voice": "Copilot voice replies",
+      "restartTour": "Restart the Follow-the-lot tour",
+      "voiceNote": "Voice uses your browser's speech engine. Where on-device recognition isn't available, audio is processed by the browser vendor."
+    }
+  },
+  "passport": {
+    "band": {
+      "title": "Lot passport",
+      "synthetic": "Synthetic data",
+      "line": "Held by {holder} · issued by {issuer} · published {date}",
+      "qr": "QR code linking to this passport"
+    },
+    "banner": {
+      "investigation": "Under investigation",
+      "investigationBody": "An investigation is open on a related lot. The records may change.",
+      "recalled": "Recalled",
+      "recalledBody": "This lot was recalled on {date}.",
+      "verified": "Verified records",
+      "verifiedBody": "Signed lab results and a QA decision are on record."
+    },
+    "origin": {
+      "title": "Origin",
+      "region": "{district}, {state}",
+      "wild": "Wild-collected",
+      "cultivated": "Cultivated",
+      "collectorLots": "{count, plural, one {{n} collector lot} other {{n} collector lots}}"
+    },
+    "process": {
+      "title": "Process",
+      "none": "No processing recorded."
+    },
+    "tests": {
+      "title": "Tests",
+      "group": "Parameter group",
+      "result": "Result",
+      "evidence": "Evidence",
+      "none": "No signed tests yet."
+    },
+    "disclaimer": "This passport shows records entered by the organisations named above. HerbProof does not test materials. Limits shown in the sandbox are demo values, not official pharmacopoeial limits. Not medical advice.",
+    "actions": {
+      "about": "What is HerbProof?",
+      "copy": "Copy link",
+      "copied": "Link copied."
+    },
+    "revoked": "This passport is no longer published."
+  },
+  "copilot": {
+    "bar": {
+      "label": "Copilot",
+      "placeholder": "Ask HerbProof, or say what you did…",
+      "shortcut": "⌘J",
+      "expand": "Open the full view",
+      "collapse": "Back to the bar",
+      "orb": "Hold to talk",
+      "send": "Send"
+    },
+    "state": {
+      "listening": "Listening",
+      "onDevice": "{language} · on-device",
+      "step": "step {current} / {total}",
+      "stop": "Stop · Esc",
+      "speed": {
+        "label": "Speed",
+        "x1": "1×",
+        "x2": "2×",
+        "instant": "⚡instant"
+      },
+      "waiting": "Ready to click <b>{action}</b>…",
+      "confirmClick": "Confirm click",
+      "reserved": "I filled the {screen} for {code}; {action} is yours; I won’t press it.",
+      "showMe": "Show me",
+      "done": "{code} · {steps} steps · {duration}",
+      "undoDraft": "Undo draft",
+      "openRecord": "Open record",
+      "tookOver": "Stopped at step {n}. Your edits stay. Say “continue” to resume.",
+      "continue": "Continue",
+      "quota": "Paused until {time} IST (free tier). Everything else works."
+    },
+    "cursor": {
+      "typing": "Copilot · typing",
+      "clicking": "Copilot · clicking",
+      "reading": "Copilot · reading"
+    },
+    "runCard": {
+      "working": "COPILOT IS WORKING · {current} / {total}",
+      "takeOver": "Take over",
+      "hint": "Click anywhere in the form to take over. Nothing is submitted without your confirm."
+    },
+    "confirm": {
+      "title": "Click “{action}”?",
+      "stop": "Stop",
+      "edit": "Edit",
+      "confirm": "Confirm click",
+      "reserved": "RESERVED"
+    },
+    "full": {
+      "title": "Copilot",
+      "thread": "Conversation",
+      "suggestions": "Suggestions",
+      "suggest": {
+        "today": "what needs me today",
+        "trace": "trace this lot",
+        "explain": "explain this result"
+      }
+    },
+    "inControl": "You’re in control",
+    "notPermitted": "That needs the {role} role, which you don’t have in this organisation.",
+    "failed": "That didn’t work: {reason}"
+  },
+  "states": {
+    "loading": "Loading…",
+    "cold": {
+      "title": "Waking the server. Free tier, about a minute. Worth it.",
+      "timer": "WAKING SERVER · {time}",
+      "ready": "Server is awake."
+    },
+    "error": {
+      "title": "Something went wrong.",
+      "body": "Try again. If it keeps happening, send us the error code.",
+      "code": "Error code",
+      "retry": "Try again",
+      "copy": "Copy error code",
+      "copied": "Error code copied."
+    },
+    "forbidden": {
+      "title": "You don’t have access to this.",
+      "body": "It belongs to another organisation, or your role can’t open it.",
+      "action": "Go to My Work"
+    },
+    "notFound": {
+      "title": "This specimen wandered off.",
+      "body": "The page or record doesn’t exist, or it isn’t shared with you.",
+      "home": "Go to My Work",
+      "back": "Go back",
+      "site": "Back to the site"
+    },
+    "gravity": "Gravity checks out",
+    "offline": {
+      "title": "You’re offline. Changes will wait.",
+      "back": "Back online."
+    }
+  },
+  "tour": {
+    "header": "STEP {n} / {total} · FOLLOW THE LOT",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "skip": "Skip tour",
+    "restart": "Restart tour",
+    "waiting": "Do this step in the app to continue."
+  },
+  "story": {
+    "kicker": "STORY MODE · STOP {n} / 9",
+    "doIt": "Do it in the app as {role} →",
+    "why": "why it matters",
+    "next": "Next stop →",
+    "back": "Back",
+    "note": "The courier walks to the next station when you finish the task in the app. Next skips ahead without doing it.",
+    "doneByOther": "Already done by another visitor · see it →",
+    "stops": {
+      "S1": {
+        "who": "Asha · collector · forest hut",
+        "title": "Record the harvest",
+        "line": "We picked 120 kg of ashwagandha root this morning. Can you write it down before the truck comes?",
+        "aside": "her name goes on the lot",
+        "task": "Record a 120 kg harvest as a lot"
+      },
+      "S2": {
+        "who": "Sunil · processor · the mill",
+        "title": "Merge three bags",
+        "line": "Three collector bags just arrived. Merge them into one lot, nothing averaged away.",
+        "aside": "100 + 80 + 120 = 300",
+        "task": "Merge AGG-01 from 3 lots"
+      },
+      "S3": {
+        "who": "Sunil",
+        "title": "Grind it",
+        "line": "Clean and grind it. The machine never gives back exactly 300.",
+        "aside": "15 kg lost, all of it named",
+        "task": "Process AGG-01 with losses"
+      },
+      "S4": {
+        "who": "Sunil",
+        "title": "Split for two buyers",
+        "line": "Two manufacturers want powder. Split it 185 and 100.",
+        "aside": "two jars, one history",
+        "task": "Split PWD-01 into PWD-01A / B"
+      },
+      "S5": {
+        "who": "Meera · QA · factory X",
+        "title": "Receive with damage",
+        "line": "Five kilos arrived torn. Receive what is actually here.",
+        "aside": "180 + 5 damaged = 185",
+        "task": "Receive TR with a discrepancy"
+      },
+      "S6": {
+        "who": "Ravi · lab tech · the lab",
+        "title": "Enter results",
+        "line": "Sample from jar X is in. Lead reads 14.2 ppm.",
+        "aside": "I enter, I never sign",
+        "task": "Enter and submit the result set"
+      },
+      "S7": {
+        "who": "Dr Iyer · lab signatory",
+        "title": "Sign it",
+        "line": "Ravi submitted. I check and sign. The Copilot can fill the screen but cannot sign.",
+        "aside": "second key",
+        "task": "Sign result set v1"
+      },
+      "S8": {
+        "who": "Meera",
+        "title": "Decide and trace",
+        "line": "Lead is over the demo limit. Reject 150, quarantine 29.5, then trace where it came from.",
+        "aside": "one click → sister lots",
+        "task": "Decide, then raise an investigation"
+      },
+      "S9": {
+        "who": "Farah · QA · factory Y",
+        "title": "The sister lot",
+        "line": "Our jar never failed. Why is it flagged? Show me the trace.",
+        "aside": "flags, not edits",
+        "task": "Review the flag on PWD-01B"
+      }
+    }
   }
 }
