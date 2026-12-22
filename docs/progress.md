@@ -557,9 +557,13 @@ Changes: `components/motion/` — `config.ts` (DUR/EASE/SPRING, the one hydratio
 Tests: lint ✓ typecheck ✓ tests ✓ 742 (eslint-config 12, shared 49, api 572, web 109; +28 web) · Playwright 5/5 against dev (motion 3 + shell 2) and 3/3 against the production build (the /dev/motion tests skip there) · **Lighthouse `/app/lots`** (production build, signed-in sandbox processor, 3 runs each, median): mobile **74 → 74**, desktop **77 → 83** (`docs/reports/assets/chapter-08b/lighthouse-app-lots-{before,after}.json`) · `/dev/motion` screenshots at 1440/390 in both themes, plus reduced and mid-animation frames, in `docs/reports/assets/chapter-08b/`. An interaction pass (glitch, sheen, tab and palette slides, scramble, path draw, shake) shows each running with full motion and none with the toggle on.
 Deviations: see Deviations (P56b ×6). Primitives with no surface yet (MI-19 resin wipe, MI-21 achievement, MI-23 path draw on the trace graph, MI-24 ghost cursor, MI-25 orb, MI-29 lens, MI-31 dwell) are built and demoed; their screen prompts wire them.
 Design drift: none (the DS §5 catalogue is the source; /dev/motion checked in both themes).
+Code review (`/code-review high`, chapter diff): 6 findings, all fixed in `9139ffb` (StatusBadge sizing, enter fill modes → `backwards`, the achievement toast frame, the SaveReadout second-save highlight, the reduced ResinWipe, a skipped view-transition rejection). Tests after the fixes: **744** (web 111).
+
+## 2026-12-22 · End of chapter 08b session
+Prompts done: P56b (+ owner steps 0–4 on 20 Dec). Tests: 744 green (eslint-config 12, shared 49, api 572, web 111); Playwright 5/5 locally. Lighthouse `/app/lots` mobile 74 → 74, desktop 77 → 83. Report: `docs/reports/chapter-08b.md`. CI green through `ba873ab`; the run on `9139ffb` was in progress at writing. Disk at the end: C: 20 GB free, D: 4.4 GB.
 
 ### Next session starts here
-1. After the reboot: `df -h /c /d` (C: should be back near 8 GB). Owner: delete `D:\Tools\to-delete\` (1.4 GB), and ideally run `scripts/compact-docker-disk.ps1`.
-2. Confirm CI is green on `1a8f804`.
-3. Run **P56b** (motion kit, `docs/promptbook/08-ui-foundation.md` line ~799) exactly: first take a **Lighthouse baseline on `/app/lots`** (signed-in sandbox session cookie; Chrome = Playwright's Chromium in `D:\Tools\ms-playwright` via `CHROME_PATH`) *before* any code change, then the primitives in `components/motion/` (existing: Scramble, NumberRoll, FadeUp, ticker, useReducedMotion), `/dev/motion` (all 32 MI entries, both themes, reduced-motion toggle), the Playwright `reducedMotion: "reduce"` test, and Lighthouse after (≤ 3-point drop). Record `/dev/motion` in both themes with Playwright for the report. Heavy steps one at a time; pause if C: < 1.5 GB.
-4. Then code-review on the chapter diff and write `docs/reports/chapter-08b.md` (steps 0–4 above + P56b), and stop.
+1. `df -h /c /d`. Owner: delete `D:\Tools\to-delete\` (1.4 GB) and, ideally, run `scripts/compact-docker-disk.ps1`; D: is at 4.4 GB.
+2. Confirm CI is green on the last commit (`gh run list --limit 3`).
+3. Chapter 09 starts with **P57 · Auth + invite screens** (`docs/promptbook/09-ui-screens.md`). For every screen: the `frontend-design` skill first; motion only from `components/motion` (catalogue ids; ask before adding an entry); screenshots at 1440/390 in both themes into `docs/reports/assets/chapter-09/`.
+4. Motion primitives waiting for their screens: MI-04/09/14/15/16/26 (forms, lists), MI-23 (trace graph), MI-24/25 (Copilot), MI-19/21/29/31 (showcase).
