@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 
 import { useReducedMotion } from './config';
 import { Scramble } from './Scramble';
+import { useBecameTrue } from './useChange';
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -38,7 +39,9 @@ export function SaveReadout({
 }: SaveReadoutProps) {
   const reduced = useReducedMotion();
   const [dots, setDots] = useState(3);
-  const [mutedFor, setMutedFor] = useState<string | null>(null);
+  // Each save (→ 'saved') gets its own 2 s highlight, even with the same `SAVED · 10:42` text.
+  const saves = useBecameTrue(state === 'saved');
+  const [mutedFor, setMutedFor] = useState(-1);
 
   useEffect(() => {
     if (state !== 'saving' || reduced) return;
@@ -53,12 +56,12 @@ export function SaveReadout({
   useEffect(() => {
     if (state !== 'saved') return;
     const id = setTimeout(() => {
-      setMutedFor(savedLabel);
+      setMutedFor(saves);
     }, MUTE_AFTER_MS);
     return () => {
       clearTimeout(id);
     };
-  }, [state, savedLabel]);
+  }, [state, saves]);
 
   const base = cn('inline-flex h-[20px] items-center font-mono text-text-2xs tnum', className);
 
@@ -95,7 +98,7 @@ export function SaveReadout({
     );
   }
 
-  const muted = mutedFor === savedLabel;
+  const muted = mutedFor === saves;
   return (
     <span
       aria-live="polite"

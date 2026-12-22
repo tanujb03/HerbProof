@@ -43,7 +43,8 @@ export function ResinWipeProvider({ children }: { children: ReactNode }) {
       try {
         el.style.visibility = 'visible';
         if (reduced) {
-          await animate(el, { opacity: [0, 1], y: '0%' }, { duration: REDUCED_FADE_MS / 1000 });
+          await animate(el, { y: '0%' }, { duration: 0 }); // place it, no travel
+          await animate(el, { opacity: [0, 1] }, { duration: REDUCED_FADE_MS / 1000 });
           await go();
           await animate(el, { opacity: 0 }, { duration: REDUCED_FADE_MS / 1000 });
         } else {

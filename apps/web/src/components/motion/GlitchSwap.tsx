@@ -4,6 +4,8 @@
 // three frames of horizontal slice offset (±2 px) with a 1 px lime/saffron chromatic split, then the
 // new label scrambles in (pass the label through <Scramble trigger="change">). Reduced motion →
 // colour swap only.
+// `useGlitch` + <GlitchSlices> render the slices *inside* an element that keeps its own classes (the
+// slices inherit its padding and flex layout); <GlitchSwap> wraps arbitrary content.
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -13,20 +15,11 @@ import { useChangeCount } from './useChange';
 
 export const GLITCH_MS = 160;
 
-export function GlitchSwap({
-  value,
-  children,
-  className,
-}: {
-  /** The value whose live change triggers the glitch (e.g. the status enum). */
-  value: string;
-  children: ReactNode;
-  className?: string;
-}) {
+/** A non-zero key while a glitch for the latest change of `value` plays (0 otherwise). */
+export function useGlitch(value: string): number {
   const reduced = useReducedMotion();
   const changes = useChangeCount(value);
   const [doneFor, setDoneFor] = useState(0);
-  const glitching = !reduced && changes > 0 && doneFor !== changes ? changes : 0;
 
   useEffect(() => {
     if (changes === 0) return;
@@ -38,22 +31,39 @@ export function GlitchSwap({
     };
   }, [changes]);
 
+  return !reduced && changes > 0 && doneFor !== changes ? changes : 0;
+}
+
+/** The two slice copies; place inside a `position: relative` element, after its content. */
+export function GlitchSlices({ play, children }: { play: number; children: ReactNode }) {
+  if (play === 0) return null;
   return (
-    <span
-      className={cn('relative inline-flex', className)}
-      data-glitch={glitching > 0 || undefined}
-    >
+    <>
+      <span key={`t${play}`} aria-hidden data-slice="top" className="glitch-slice">
+        {children}
+      </span>
+      <span key={`b${play}`} aria-hidden data-slice="bottom" className="glitch-slice">
+        {children}
+      </span>
+    </>
+  );
+}
+
+export function GlitchSwap({
+  value,
+  children,
+  className,
+}: {
+  /** The value whose live change triggers the glitch (e.g. the status enum). */
+  value: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  const play = useGlitch(value);
+  return (
+    <span className={cn('relative inline-flex', className)} data-glitch={play > 0 || undefined}>
       {children}
-      {glitching > 0 && (
-        <>
-          <span key={`t${glitching}`} aria-hidden data-slice="top" className="glitch-slice">
-            {children}
-          </span>
-          <span key={`b${glitching}`} aria-hidden data-slice="bottom" className="glitch-slice">
-            {children}
-          </span>
-        </>
-      )}
+      <GlitchSlices play={play}>{children}</GlitchSlices>
     </span>
   );
 }

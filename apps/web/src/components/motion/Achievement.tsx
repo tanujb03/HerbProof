@@ -64,5 +64,9 @@ export function Achievement({
 }
 
 export function showAchievement(title: string, body?: string): void {
-  toast.custom(() => <Achievement title={title} body={body} />, { duration: 5000 });
+  // The global toast frame (ink, padding, lime bar) would wrap and clip the card: neutralise it here.
+  toast.custom(() => <Achievement title={title} body={body} />, {
+    duration: 5000,
+    classNames: { toast: 'bg-transparent! p-0! shadow-none! before:hidden!' },
+  });
 }

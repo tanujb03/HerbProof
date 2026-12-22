@@ -235,6 +235,17 @@ describe('MI-14 SaveReadout', () => {
     expect(container.querySelector('[data-muted]')).not.toBeNull();
   });
 
+  it('a second save with the same stamp gets its own highlight', () => {
+    const { container, rerender } = render(<SaveReadout state="saved" {...labels} />);
+    act(() => {
+      vi.advanceTimersByTime(2100);
+    });
+    expect(container.querySelector('[data-muted]')).not.toBeNull();
+    rerender(<SaveReadout state="saving" {...labels} />);
+    rerender(<SaveReadout state="saved" {...labels} />);
+    expect(container.querySelector('[data-muted]')).toBeNull();
+  });
+
   it('errors offer a retry', () => {
     const onRetry = vi.fn();
     render(<SaveReadout state="error" onRetry={onRetry} {...labels} />);

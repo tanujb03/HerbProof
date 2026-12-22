@@ -27,11 +27,20 @@ describe('StatusBadge', () => {
 
   it('carries colour + icon + text', () => {
     const { container } = renderIntl(<StatusBadge kind="verdict" value="CONFORMING" />);
-    const badge = container.querySelector<HTMLElement>('[data-family]');
-    if (!badge) throw new Error('no badge');
+    const badge = container.firstElementChild as HTMLElement;
     expect(badge.dataset.family).toBe('ok');
     expect(badge.querySelector('svg')).not.toBeNull();
     expect(badge).toHaveTextContent('Conforming');
+  });
+
+  it("applies the caller's sizing to the badge itself (no wrapper)", () => {
+    const { container } = renderIntl(
+      <StatusBadge kind="verdict" value="CONFORMING" className="h-[32px] px-[12px]" />,
+    );
+    const badge = container.firstElementChild as HTMLElement;
+    expect(badge.dataset.family).toBe('ok');
+    expect(badge).toHaveClass('h-[32px]', 'px-[12px]');
+    expect(badge).not.toHaveClass('h-[22px]');
   });
 });
 

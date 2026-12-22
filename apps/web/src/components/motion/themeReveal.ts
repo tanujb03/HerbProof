@@ -51,14 +51,17 @@ export function revealTheme(apply: () => void, opts: RevealOptions = {}): void {
   const o = opts.origin ?? { x: w - 24, y: 24 };
   const r = revealRadius(o, w, h);
   const vt = doc.startViewTransition(apply);
-  void vt.ready.then(() => {
-    root.animate(
-      { clipPath: [`circle(0px at ${o.x}px ${o.y}px)`, `circle(${r}px at ${o.x}px ${o.y}px)`] },
-      {
-        duration: THEME_REVEAL_MS,
-        easing: `cubic-bezier(${EASE.inOut.join(',')})`,
-        pseudoElement: '::view-transition-new(root)',
-      },
-    );
-  });
+  // `ready` rejects when this transition is skipped (a newer switch, a hidden tab): nothing to do.
+  vt.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${o.x}px ${o.y}px)`, `circle(${r}px at ${o.x}px ${o.y}px)`] },
+        {
+          duration: THEME_REVEAL_MS,
+          easing: `cubic-bezier(${EASE.inOut.join(',')})`,
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    })
+    .catch(() => undefined);
 }

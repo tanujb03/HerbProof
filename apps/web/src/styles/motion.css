@@ -1,4 +1,6 @@
-/* Motion kit CSS (P56b, DS §5). Keyframes for the CSS-driven catalogue entries; components in
+/* Motion kit CSS (P56b, DS §5). Enter animations use fill-mode `backwards`: once done they leave no
+   transform/opacity effect behind (a filled transform would make a containing block and a stacking
+   context for fixed / z-indexed descendants). Keyframes for the CSS-driven catalogue entries; components in
    src/components/motion apply these classes. Only transform, opacity, filter and clip-path move
    (stroke-dashoffset for the SVG draws named by the catalogue). Tokens only, no raw colours.
    Reduced motion: the global rule in tokens.css stops every animation and transition; the rules at the
@@ -25,7 +27,7 @@
 /* MI-03 Focus-in text: per word. App variant: no blur, 240 ms. Show variant: blur 8 px, 600 ms. */
 .focus-in-word {
   display: inline-block;
-  animation: hp-focus-in-app var(--dur-3) var(--ease-out) both;
+  animation: hp-focus-in-app var(--dur-3) var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 40ms);
 }
 .focus-in-word[data-variant='show'] {
@@ -117,7 +119,7 @@
   transform: scaleY(1);
 }
 .preview-in {
-  animation: hp-preview-in var(--dur-3) var(--ease-out) both;
+  animation: hp-preview-in var(--dur-3) var(--ease-out) backwards;
 }
 @keyframes hp-preview-in {
   from {
@@ -134,6 +136,11 @@
 .glitch-slice {
   position: absolute;
   inset: 0;
+  display: inherit;
+  align-items: inherit;
+  justify-content: inherit;
+  gap: inherit;
+  padding: inherit;
   pointer-events: none;
   animation: hp-glitch 160ms steps(3, end) both;
   filter: drop-shadow(1px 0 0 var(--lime)) drop-shadow(-1px 0 0 var(--saffron));
@@ -168,7 +175,7 @@
 }
 .settle-flip {
   display: inline-flex;
-  animation: hp-flip var(--dur-3) var(--ease-out) both;
+  animation: hp-flip var(--dur-3) var(--ease-out) backwards;
   transform-origin: center;
 }
 @keyframes hp-flip {
@@ -234,7 +241,7 @@
 
 /* MI-16 Inline error: the shake is a Web Animation (ShakeOnError); the message slides down 4 px. */
 .error-drop {
-  animation: hp-drop var(--dur-2) var(--ease-out) both;
+  animation: hp-drop var(--dur-2) var(--ease-out) backwards;
 }
 @keyframes hp-drop {
   from {
@@ -265,7 +272,7 @@
   transition: none;
 }
 .panel-in {
-  animation: hp-panel-in var(--dur-3) var(--ease-out) both;
+  animation: hp-panel-in var(--dur-3) var(--ease-out) backwards;
 }
 @keyframes hp-panel-in {
   from {
@@ -280,7 +287,7 @@
 
 /* MI-18 Route transition (app): the incoming main content fades in; sections fade up (FadeUp). */
 .route-enter {
-  animation: hp-fade var(--dur-1) var(--ease-out) both;
+  animation: hp-fade var(--dur-1) var(--ease-out) backwards;
 }
 
 /* MI-20 Toast (sonner): enters 16 px from the right with a fade (400 ms --ease-out); its status bar
@@ -315,7 +322,7 @@
 
 /* MI-21 Achievement: the trophy stamps (scale 1.4 → 1, 300 ms); 6 resin specks burst 24 px. */
 .stamp-in {
-  animation: hp-stamp 300ms var(--ease-out) both;
+  animation: hp-stamp 300ms var(--ease-out) backwards;
 }
 @keyframes hp-stamp {
   from {
@@ -424,7 +431,7 @@
 
 /* MI-26 Skeleton → content: the skeleton fades (120 ms) while the content fades up 4 px. */
 .content-in {
-  animation: hp-content-in var(--dur-3) var(--ease-out) both;
+  animation: hp-content-in var(--dur-3) var(--ease-out) backwards;
 }
 @keyframes hp-content-in {
   from {
@@ -449,7 +456,7 @@
 
 /* MI-31 Dwell easter egg: appears after 6 s of no input. */
 .dwell-in {
-  animation: hp-fade var(--dur-5) var(--ease-out) both;
+  animation: hp-fade var(--dur-5) var(--ease-out) backwards;
 }
 
 /* MI-32 Theme switch: the View Transitions snapshot is revealed by a clip-path circle from JS. */
@@ -470,7 +477,7 @@
 @media (prefers-reduced-motion: reduce) {
   .focus-in-word,
   .route-enter {
-    animation: hp-fade var(--dur-1) linear both !important;
+    animation: hp-fade var(--dur-1) linear backwards !important;
   }
   .link-wipe::after {
     display: none;
@@ -505,7 +512,7 @@
 }
 [data-motion='reduce'] .focus-in-word,
 [data-motion='reduce'] .route-enter {
-  animation: hp-fade var(--dur-1) linear both !important;
+  animation: hp-fade var(--dur-1) linear backwards !important;
 }
 [data-motion='reduce'] .link-wipe::after,
 [data-motion='reduce'] .ring-flash::after,
