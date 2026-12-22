@@ -36,6 +36,12 @@ export function formatStamp(iso: string | Date): string {
   return `${p.day} ${p.month.toUpperCase()} ${p.year} · ${p.hour}:${p.minute}`;
 }
 
+/** `10:42` (Asia/Kolkata), e.g. the autosave readout's `SAVED · 10:42`. */
+export function formatClock(iso: string | Date): string {
+  const p = partsOf(iso);
+  return `${p.hour}:${p.minute}`;
+}
+
 /** Compact age for lists (`now`, `5m`, `3h`, `2d`, then the date). */
 export function formatAge(iso: string | Date, now: Date = new Date()): string {
   const d = typeof iso === 'string' ? new Date(iso) : iso;

@@ -1,8 +1,11 @@
 'use client';
 
 // StatusBadge (DS §9.5): height 22, padding 0 8, radius 4, text-xs 500, icon 14; colour + icon + text.
+// MI-11: a live status change glitches for 160 ms and the new label scrambles in; never on load.
 import { useTranslations } from 'next-intl';
 
+import { GlitchSwap } from '@/components/motion/GlitchSwap';
+import { Scramble } from '@/components/motion/Scramble';
 import { cn } from '@/lib/utils';
 
 import { familyClasses, statusStyle, type StatusKind } from './status';
@@ -18,17 +21,19 @@ export function StatusBadge({ kind, value, className }: StatusBadgeProps) {
   const { family, Icon } = statusStyle(kind, value);
   // Keys are dynamic (new enum values may arrive before their label); fall back to the literal.
   const key = `${kind}.${value}` as Parameters<typeof t>[0];
+  const label = t.has(key) ? t(key) : value;
   return (
-    <span
-      data-family={family}
-      className={cn(
-        'inline-flex h-[22px] shrink-0 items-center gap-[4px] whitespace-nowrap rounded-sm border px-[8px] text-text-xs font-medium',
-        familyClasses[family],
-        className,
-      )}
-    >
-      <Icon aria-hidden className="size-[14px]" />
-      {t.has(key) ? t(key) : value}
-    </span>
+    <GlitchSwap value={value} className={cn('shrink-0', className)}>
+      <span
+        data-family={family}
+        className={cn(
+          'inline-flex h-[22px] shrink-0 items-center gap-[4px] whitespace-nowrap rounded-sm border px-[8px] text-text-xs font-medium',
+          familyClasses[family],
+        )}
+      >
+        <Icon aria-hidden className="size-[14px]" />
+        <Scramble text={label} trigger="change" />
+      </span>
+    </GlitchSwap>
   );
 }

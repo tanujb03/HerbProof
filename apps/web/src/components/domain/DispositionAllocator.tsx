@@ -6,6 +6,8 @@
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
+import { NumberRoll } from '@/components/motion/NumberRoll';
+import { useReadyPulse } from '@/components/motion/ReadyPulse';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -68,6 +70,8 @@ export function DispositionAllocator({
   }));
   const remaining = remainingG(underReviewG, value);
   const valid = isDispositionValid(underReviewG, value, reason);
+  // MI-13: REMAINING rolls; when Decide un-dims (0 g left + a reason) it gets one lime ring pulse.
+  const pulse = useReadyPulse(valid);
   const share = (g: bigint) =>
     underReviewG > 0n ? Math.min(100, Number((g * 1000n) / underReviewG) / 10) : 0;
 
@@ -114,7 +118,7 @@ export function DispositionAllocator({
               remaining === 0n ? 'text-ok-fg' : remaining > 0n ? 'text-warn-fg' : 'text-bad-fg',
             )}
           >
-            {kgText(remaining)} kg
+            <NumberRoll value={kgText(remaining)} /> kg
           </span>
         </span>
       </div>
@@ -138,7 +142,13 @@ export function DispositionAllocator({
 
       {onDecide && (
         <div className="flex justify-end">
-          <Button variant="primary" disabled={!valid} loading={deciding} onClick={onDecide}>
+          <Button
+            variant="primary"
+            disabled={!valid}
+            loading={deciding}
+            onClick={onDecide}
+            className={pulse}
+          >
             {t('decide')}
           </Button>
         </div>

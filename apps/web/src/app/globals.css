@@ -3,9 +3,21 @@
 @import '../styles/reset-palette.css';
 @import '../styles/tokens.css';
 @import '../styles/shadcn-variants.css';
+@import '../styles/motion.css';
 
 /* `dark:` follows our theme attribute, not a .dark class. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* `reduced:` = the catalogue's reduced-motion fallback (DS §5.2 rule 5): the OS preference, or a
+   subtree forced by <MotionPreference reduce> (the /dev/motion toggle). */
+@custom-variant reduced {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where([data-motion='reduce'] *) {
+    @slot;
+  }
+}
 
 /* P50 (DS §2–§5): tokens only. No raw colours here or in components (lint: herbproof/no-raw-colors). */
 

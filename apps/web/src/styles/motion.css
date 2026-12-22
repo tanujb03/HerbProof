@@ -1,0 +1,538 @@
+/* Motion kit CSS (P56b, DS §5). Keyframes for the CSS-driven catalogue entries; components in
+   src/components/motion apply these classes. Only transform, opacity, filter and clip-path move
+   (stroke-dashoffset for the SVG draws named by the catalogue). Tokens only, no raw colours.
+   Reduced motion: the global rule in tokens.css stops every animation and transition; the rules at the
+   bottom restore the catalogue's "120 ms fade" fallbacks and swap in the static ones. The same rules
+   apply under [data-motion='reduce'] (the /dev/motion toggle). */
+
+@keyframes hp-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hp-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* MI-03 Focus-in text: per word. App variant: no blur, 240 ms. Show variant: blur 8 px, 600 ms. */
+.focus-in-word {
+  display: inline-block;
+  animation: hp-focus-in-app var(--dur-3) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.focus-in-word[data-variant='show'] {
+  animation-name: hp-focus-in-show;
+  animation-duration: 600ms;
+}
+@keyframes hp-focus-in-app {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hp-focus-in-show {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* MI-04 Link wipe: a 1 px underline at 30%; a 2 px lime bar wipes in from the left on hover and out
+   to the right on leave (scaleX with a swapped origin: same visual as a clip-path wipe). */
+.link-wipe {
+  position: relative;
+  text-decoration: none;
+}
+.link-wipe::before,
+.link-wipe::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.link-wipe::before {
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.3;
+}
+.link-wipe::after {
+  bottom: -2px;
+  height: 2px;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.link-wipe:hover::after,
+.link-wipe:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* MI-09 Row hover → preview: background to the canvas (120 ms) and a 2 px lime bar that grows from
+   the row's centre (180 ms). Selected rows keep the bar. */
+.row-hover {
+  position: relative;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.row-hover:hover {
+  background-color: var(--bg-canvas);
+}
+.row-hover > :first-child {
+  position: relative;
+}
+.row-hover > :first-child::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 2px;
+  background: var(--lime);
+  transform: scaleY(0);
+  transition: transform var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+.row-hover:hover > :first-child::before,
+.row-hover[data-selected='true'] > :first-child::before {
+  transform: scaleY(1);
+}
+.preview-in {
+  animation: hp-preview-in var(--dur-3) var(--ease-out) both;
+}
+@keyframes hp-preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* MI-11 Status change glitch: 160 ms, 3 frames of slice offset (±2 px) + a 1 px lime/saffron split. */
+.glitch-slice {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: hp-glitch 160ms steps(3, end) both;
+  filter: drop-shadow(1px 0 0 var(--lime)) drop-shadow(-1px 0 0 var(--saffron));
+}
+.glitch-slice[data-slice='top'] {
+  clip-path: inset(0 0 55% 0);
+}
+.glitch-slice[data-slice='bottom'] {
+  clip-path: inset(45% 0 0 0);
+  animation-direction: reverse;
+}
+@keyframes hp-glitch {
+  0% {
+    transform: translateX(-2px);
+  }
+  33% {
+    transform: translateX(2px);
+  }
+  66% {
+    transform: translateX(-1px);
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+
+/* MI-12 Mass-balance settle: segments resize by clip-path (240 ms; hatches never stretch), the pill
+   flips in, and a lime sheen sweeps the bar once (500 ms). */
+.balance-segment {
+  transition: clip-path var(--dur-3) var(--ease-out);
+}
+.settle-flip {
+  display: inline-flex;
+  animation: hp-flip var(--dur-3) var(--ease-out) both;
+  transform-origin: center;
+}
+@keyframes hp-flip {
+  from {
+    transform: perspective(200px) rotateX(90deg);
+  }
+  to {
+    transform: perspective(200px) rotateX(0);
+  }
+}
+.settle-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, var(--lime) 50%, transparent 100%);
+  opacity: 0.7;
+  animation: hp-sheen 500ms var(--ease-in-out) both;
+}
+@keyframes hp-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* MI-13 Allocator ready: a 1 px lime ring pulses once around the Decide button. */
+.ready-pulse {
+  position: relative;
+}
+.ready-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--lime);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: hp-ring-once 700ms var(--ease-out) both;
+}
+@keyframes hp-ring-once {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+/* MI-15 Field confirm tick: a 12 px check drawn by stroke-dashoffset (220 ms). */
+.draw-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hp-draw 220ms var(--ease-out) forwards;
+}
+@keyframes hp-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* MI-16 Inline error: the shake is a Web Animation (ShakeOnError); the message slides down 4 px. */
+.error-drop {
+  animation: hp-drop var(--dur-2) var(--ease-out) both;
+}
+@keyframes hp-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* MI-17 / MI-27 Sliding indicator (tabs: 240 ms in-out; palette: 120 ms). */
+.sliding-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: transform var(--dur-3) var(--ease-in-out);
+}
+.sliding-indicator[data-speed='fast'] {
+  transition-duration: var(--dur-1);
+  transition-timing-function: var(--ease-out);
+}
+.sliding-indicator[data-ready='false'] {
+  opacity: 0;
+  transition: none;
+}
+.panel-in {
+  animation: hp-panel-in var(--dur-3) var(--ease-out) both;
+}
+@keyframes hp-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* MI-18 Route transition (app): the incoming main content fades in; sections fade up (FadeUp). */
+.route-enter {
+  animation: hp-fade var(--dur-1) var(--ease-out) both;
+}
+
+/* MI-20 Toast (sonner): enters 16 px from the right with a fade (400 ms --ease-out); its status bar
+   grows to full height (240 ms); the exit is 200 ms to the right. */
+[data-sonner-toast] {
+  transition:
+    transform var(--dur-4) var(--ease-out),
+    opacity var(--dur-4) var(--ease-out),
+    height var(--dur-4) var(--ease-out),
+    box-shadow var(--dur-2);
+}
+[data-sonner-toast][data-x-position='right'][data-mounted='false'] {
+  --y: translateX(16px);
+}
+[data-sonner-toast][data-removed='true'][data-front='true'][data-swipe-out='false'] {
+  --y: translateX(16px);
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-in);
+}
+[data-sonner-toast][data-mounted='true']::before {
+  transform-origin: bottom;
+  animation: hp-bar-grow var(--dur-3) var(--ease-out) both;
+}
+@keyframes hp-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* MI-21 Achievement: the trophy stamps (scale 1.4 → 1, 300 ms); 6 resin specks burst 24 px. */
+.stamp-in {
+  animation: hp-stamp 300ms var(--ease-out) both;
+}
+@keyframes hp-stamp {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.speck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 999px;
+  background: var(--resin);
+  pointer-events: none;
+  animation: hp-speck 500ms var(--ease-out) both;
+}
+@keyframes hp-speck {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* MI-22 Investigation pulse: a per-instance phase (Pulse sets --pulse-delay from its id). */
+.investigation-pulse::after {
+  animation-delay: var(--pulse-delay, 0ms);
+}
+
+/* MI-23 Recall path draw: edges draw 300 ms each, 120 ms apart (pathLength = 1); impacted nodes then
+   flash a saffron ring once. */
+.path-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hp-draw 300ms var(--ease-in-out) forwards;
+  animation-delay: calc(var(--i, 0) * 120ms);
+}
+.ring-flash {
+  position: relative;
+}
+.ring-flash::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--saffron);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  animation: hp-ring-flash 600ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes hp-ring-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* MI-24 Ghost cursor click ripple (scale .6 → 1.4, 300 ms). */
+.cursor-ripple {
+  animation: hp-ripple 300ms var(--ease-out) both;
+}
+@keyframes hp-ripple {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* MI-25 Activation ring glow: breathes ±15% at 1.2 s (the conic spin is .activation-ring). */
+.activation-glow {
+  animation: hp-breathe 1.2s var(--ease-in-out) infinite alternate;
+}
+@keyframes hp-breathe {
+  from {
+    opacity: 0.6;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 0.8;
+    transform: scale(1.03);
+  }
+}
+
+/* MI-26 Skeleton → content: the skeleton fades (120 ms) while the content fades up 4 px. */
+.content-in {
+  animation: hp-content-in var(--dur-3) var(--ease-out) both;
+}
+@keyframes hp-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.skeleton-out {
+  animation: hp-fade-out var(--dur-1) var(--ease-in) both;
+}
+
+/* MI-28 Readout leader line: drawn from the anchor dot to the tag (300 ms). */
+.leader-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hp-draw 300ms var(--ease-out) forwards;
+}
+
+/* MI-31 Dwell easter egg: appears after 6 s of no input. */
+.dwell-in {
+  animation: hp-fade var(--dur-5) var(--ease-out) both;
+}
+
+/* MI-32 Theme switch: the View Transitions snapshot is revealed by a clip-path circle from JS. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-fade,
+.theme-fade * {
+  transition:
+    background-color var(--dur-3) var(--ease-in-out),
+    color var(--dur-3) var(--ease-in-out),
+    border-color var(--dur-3) var(--ease-in-out) !important;
+}
+
+/* Reduced motion (OS preference, or the /dev/motion toggle): the catalogue's fallback column. */
+@media (prefers-reduced-motion: reduce) {
+  .focus-in-word,
+  .route-enter {
+    animation: hp-fade var(--dur-1) linear both !important;
+  }
+  .link-wipe::after {
+    display: none;
+  }
+  .link-wipe:hover::before {
+    background: var(--lime);
+    opacity: 1;
+  }
+  .path-draw {
+    animation: none !important;
+    stroke-dashoffset: 0;
+    stroke-dasharray: 0.02 0.015;
+  }
+  .ring-flash::after,
+  .settle-sheen,
+  .speck,
+  .glitch-slice,
+  .ready-pulse::after {
+    display: none;
+  }
+  .activation-glow {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation-duration: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0ms !important;
+}
+[data-motion='reduce'] .focus-in-word,
+[data-motion='reduce'] .route-enter {
+  animation: hp-fade var(--dur-1) linear both !important;
+}
+[data-motion='reduce'] .link-wipe::after,
+[data-motion='reduce'] .ring-flash::after,
+[data-motion='reduce'] .settle-sheen,
+[data-motion='reduce'] .speck,
+[data-motion='reduce'] .glitch-slice,
+[data-motion='reduce'] .ready-pulse::after {
+  display: none;
+}
+[data-motion='reduce'] .link-wipe:hover::before {
+  background: var(--lime);
+  opacity: 1;
+}
+[data-motion='reduce'] .path-draw {
+  animation: none !important;
+  stroke-dashoffset: 0;
+  stroke-dasharray: 0.02 0.015;
+}
+[data-motion='reduce'] .investigation-pulse::after {
+  animation: none !important;
+  opacity: 0.5;
+  transform: scale(1.6);
+}
+[data-motion='reduce'] .activation-ring,
+[data-motion='reduce'] .activation-glow,
+[data-motion='reduce'] .skeleton-shimmer,
+[data-motion='reduce'] .cold-bar,
+[data-motion='reduce'] .recall-edge {
+  animation: none !important;
+}

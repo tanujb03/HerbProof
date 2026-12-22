@@ -15,8 +15,10 @@ export function ThemeToggle({
 }) {
   const t = useTranslations('theme');
   const { preference, resolved, setTheme } = useTheme();
-  const choose = (pref: ThemePreference) => {
-    setTheme(pref);
+  const choose = (pref: ThemePreference, el?: HTMLElement) => {
+    // MI-32: the new theme is revealed from the toggle's centre.
+    const r = el?.getBoundingClientRect();
+    setTheme(pref, r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined);
     onPersist?.(pref);
   };
 
@@ -25,8 +27,8 @@ export function ThemeToggle({
     return (
       <button
         type="button"
-        onClick={() => {
-          choose(next);
+        onClick={(e) => {
+          choose(next, e.currentTarget);
         }}
         className="rounded-pill border border-border px-[10px] py-[6px] font-mono text-text-2xs text-fg transition-colors duration-[var(--dur-1)] hover:bg-bg-hover"
         aria-label={t(`switchTo.${next}`)}
@@ -49,8 +51,8 @@ export function ThemeToggle({
           type="button"
           role="radio"
           aria-checked={preference === o}
-          onClick={() => {
-            choose(o);
+          onClick={(e) => {
+            choose(o, e.currentTarget);
           }}
           className={`h-[28px] rounded-sm px-[12px] text-text-xs font-medium ${
             preference === o ? 'bg-fg text-bg-canvas' : 'text-fg-muted hover:bg-bg-hover'

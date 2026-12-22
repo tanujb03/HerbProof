@@ -4,6 +4,8 @@
 // <html data-theme>. One small external store so every toggle on the page stays in sync.
 import { useCallback, useSyncExternalStore } from 'react';
 
+import { revealTheme } from '@/components/motion/themeReveal';
+
 import { THEME_KEY } from './themeScript';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
@@ -58,12 +60,23 @@ const snapshot = () => `${readPreference()}:${document.documentElement.dataset.t
 export function useTheme(): {
   preference: ThemePreference;
   resolved: ResolvedTheme;
-  setTheme: (pref: ThemePreference) => void;
+  /** `origin`: viewport px the MI-32 reveal grows from (default: the top-right corner). */
+  setTheme: (pref: ThemePreference, origin?: { x: number; y: number }) => void;
 } {
   const value = useSyncExternalStore(subscribe, snapshot, () => 'system:light');
   const [preference, resolved] = value.split(':') as [ThemePreference, ResolvedTheme];
-  const setTheme = useCallback((pref: ThemePreference) => {
-    applyTheme(pref);
+  const setTheme = useCallback((pref: ThemePreference, origin?: { x: number; y: number }) => {
+    // MI-32: reveal only when the resolved theme actually changes.
+    if (resolveTheme(pref) === document.documentElement.dataset.theme) {
+      applyTheme(pref);
+      return;
+    }
+    revealTheme(
+      () => {
+        applyTheme(pref);
+      },
+      { origin },
+    );
   }, []);
   return { preference, resolved, setTheme };
 }

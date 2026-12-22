@@ -2,8 +2,11 @@
 
 // SpecimenChip (DS §9.4): the lot-code chip. Resin swatch + mono code; investigation = pulsing
 // saffron dot; recalled = solid saffron swatch + RECALLED micro-badge. Codes are never struck through.
+// MI-10 (interactive chips): on hover the swatch tilts 8° and its highlight slides 3 px (180 ms), the
+// border darkens; reduced motion → border only. MI-22: the investigation dot pulses with its own phase.
 import { useTranslations } from 'next-intl';
 
+import { Pulse } from '@/components/motion/Pulse';
 import { Link } from '@/lib/i18n/navigation';
 import { cn } from '@/lib/utils';
 
@@ -30,13 +33,26 @@ export function SpecimenChip({ code, alert, href, className }: SpecimenChipProps
         data-swatch={recalled ? 'recalled' : 'resin'}
         className={cn(
           'relative size-[16px] shrink-0 rounded-xs',
-          recalled ? 'bg-saffron' : 'bg-[image:var(--resin-highlight),var(--resin-gradient)]',
+          recalled ? 'bg-saffron' : 'bg-[image:var(--resin-gradient)]',
+          target &&
+            'transition-transform duration-[var(--dur-2)] ease-[var(--ease-out)] group-hover/chip:rotate-[8deg] reduced:group-hover/chip:rotate-0',
         )}
       >
+        {!recalled && (
+          <span className="absolute inset-0 overflow-hidden rounded-xs">
+            <span
+              className={cn(
+                'absolute inset-0 bg-[image:var(--resin-highlight)]',
+                target &&
+                  'transition-transform duration-[var(--dur-2)] ease-[var(--ease-out)] group-hover/chip:translate-x-[3px] reduced:group-hover/chip:translate-x-0',
+              )}
+            />
+          </span>
+        )}
         {investigating && (
-          <span
+          <Pulse
             data-testid="investigation-dot"
-            className="investigation-pulse absolute -right-[3px] -top-[3px] size-[6px] rounded-pill bg-saffron"
+            className="absolute -right-[3px] -top-[3px] size-[6px] rounded-pill bg-saffron"
           />
         )}
       </span>
@@ -54,7 +70,7 @@ export function SpecimenChip({ code, alert, href, className }: SpecimenChipProps
 
   const classes = cn(
     'inline-flex h-[24px] shrink-0 items-center gap-[6px] whitespace-nowrap rounded-xs border border-border bg-bg-card pl-[4px] pr-[8px] align-middle',
-    target && 'transition-colors duration-[var(--dur-1)] hover:border-fg',
+    target && 'group/chip transition-colors duration-[var(--dur-1)] hover:border-fg',
     className,
   );
 

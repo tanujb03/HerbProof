@@ -1,20 +1,22 @@
 // Button (P51, DS §9.1). Variants primary | accent | secondary | ghost | danger | link; sizes
-// sm 28 · md 36 · lg 44 · icon 36. Press scales to .98 (MI-07). `loading` swaps the leading icon for a
-// spinner, keeps the label and sets aria-busy. `arrow` (showcase accent CTAs) adds a → that nudges
-// 4 px on hover (MI-06). Focus uses the global lime ring (tokens.css). Tokens only.
+// sm 28 · md 36 · lg 44 · icon 36. MI-07 press: scale .98 over 120 ms, back over 180 ms, primary
+// darkens one step; reduced motion → colour only. `loading` swaps the leading icon for a spinner,
+// keeps the label and sets aria-busy. `arrow` (showcase accent CTAs) adds the MI-06 ArrowNudge.
+// Focus uses the global lime ring (MI-08, tokens.css), instant. Tokens only.
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
 import { Slot } from 'radix-ui';
 import * as React from 'react';
 
+import { ArrowNudge } from '@/components/motion/ArrowNudge';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'group/button inline-flex shrink-0 select-none items-center justify-center gap-[8px] whitespace-nowrap rounded-md border border-transparent font-medium transition-[background-color,color,transform] duration-[var(--dur-1)] ease-[var(--ease-out)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'group/button inline-flex shrink-0 select-none items-center justify-center gap-[8px] whitespace-nowrap rounded-md border border-transparent font-medium transition-[background-color,color,transform] duration-[var(--dur-2)] ease-[var(--ease-out)] active:scale-[0.98] active:duration-[var(--dur-1)] reduced:active:scale-100 disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        primary: 'bg-fg text-bg-canvas hover:bg-fg/85',
+        primary: 'bg-fg text-bg-canvas hover:bg-fg/85 active:bg-fg/75',
         accent: 'bg-lime text-ink hover:bg-lime-hover',
         secondary: 'border-border bg-bg-card text-fg hover:bg-bg-subtle',
         ghost: 'bg-transparent text-fg hover:bg-bg-subtle',
@@ -75,14 +77,7 @@ function Button({
             icon
           )}
           {children}
-          {arrow && (
-            <span
-              aria-hidden
-              className="transition-transform duration-[var(--dur-2)] ease-[var(--ease-out)] group-hover/button:translate-x-[4px]"
-            >
-              →
-            </span>
-          )}
+          {arrow && <ArrowNudge />}
         </>
       )}
     </Comp>

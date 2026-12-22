@@ -1,0 +1,232 @@
+// The micro-interaction catalogue (DS §5.3): every id, its name, where it lives and the primitive
+// that implements it. Screen specs and prompts reference ids; /dev/motion renders one demo per entry.
+
+export interface CatalogueEntry {
+  id: `MI-${string}`;
+  name: string;
+  surface: 'App' | 'Show' | 'App + Show';
+  /** The export(s) in src/components/motion (or the component that carries it). */
+  primitive: string;
+  reduced: string;
+}
+
+export const CATALOGUE: readonly CatalogueEntry[] = [
+  {
+    id: 'MI-01',
+    name: 'Scramble in',
+    surface: 'App + Show',
+    primitive: 'Scramble',
+    reduced: 'instant',
+  },
+  {
+    id: 'MI-02',
+    name: 'Number roll',
+    surface: 'App + Show',
+    primitive: 'NumberRoll',
+    reduced: 'instant',
+  },
+  {
+    id: 'MI-03',
+    name: 'Focus-in text',
+    surface: 'App + Show',
+    primitive: 'FocusIn',
+    reduced: '120 ms fade',
+  },
+  {
+    id: 'MI-04',
+    name: 'Link wipe',
+    surface: 'App + Show',
+    primitive: 'LinkWipe / linkWipeClass',
+    reduced: 'colour only',
+  },
+  {
+    id: 'MI-05',
+    name: 'Magnetic CTA',
+    surface: 'Show',
+    primitive: 'Magnetic + MagneticLabel',
+    reduced: 'off',
+  },
+  {
+    id: 'MI-06',
+    name: 'Arrow nudge',
+    surface: 'App + Show',
+    primitive: 'ArrowNudge (Button arrow)',
+    reduced: 'press only',
+  },
+  {
+    id: 'MI-07',
+    name: 'Press',
+    surface: 'App + Show',
+    primitive: 'Button',
+    reduced: 'colour only',
+  },
+  {
+    id: 'MI-08',
+    name: 'Focus ring',
+    surface: 'App + Show',
+    primitive: 'global :focus-visible',
+    reduced: 'same',
+  },
+  {
+    id: 'MI-09',
+    name: 'Row hover → preview',
+    surface: 'App',
+    primitive: 'rowHoverClass + PreviewCrossfade',
+    reduced: 'instant swap',
+  },
+  {
+    id: 'MI-10',
+    name: 'Specimen chip hover',
+    surface: 'App',
+    primitive: 'SpecimenChip',
+    reduced: 'border only',
+  },
+  {
+    id: 'MI-11',
+    name: 'Status change glitch',
+    surface: 'App',
+    primitive: 'GlitchSwap (StatusBadge)',
+    reduced: 'colour swap',
+  },
+  {
+    id: 'MI-12',
+    name: 'Mass-balance settle',
+    surface: 'App',
+    primitive: 'useSettle + SettleSheen + SettleFlip (MassBalanceBar)',
+    reduced: 'instant + label',
+  },
+  {
+    id: 'MI-13',
+    name: 'Allocator remaining',
+    surface: 'App',
+    primitive: 'NumberRoll + useReadyPulse (DispositionAllocator)',
+    reduced: 'instant',
+  },
+  {
+    id: 'MI-14',
+    name: 'Autosave readout',
+    surface: 'App',
+    primitive: 'SaveReadout',
+    reduced: 'text swap',
+  },
+  {
+    id: 'MI-15',
+    name: 'Field confirm tick',
+    surface: 'App',
+    primitive: 'DrawTick',
+    reduced: 'appears',
+  },
+  {
+    id: 'MI-16',
+    name: 'Inline error',
+    surface: 'App',
+    primitive: 'ShakeOnError + ErrorMessage',
+    reduced: 'colour + text',
+  },
+  {
+    id: 'MI-17',
+    name: 'Tab indicator',
+    surface: 'App',
+    primitive: 'SlidingIndicator (Tabs)',
+    reduced: 'instant',
+  },
+  {
+    id: 'MI-18',
+    name: 'Route transition (app)',
+    surface: 'App',
+    primitive: 'RouteTransition + PageHeader',
+    reduced: '120 ms fade',
+  },
+  {
+    id: 'MI-19',
+    name: 'Resin wipe (show)',
+    surface: 'Show',
+    primitive: 'ResinWipeProvider + useResinWipe',
+    reduced: 'fade',
+  },
+  {
+    id: 'MI-20',
+    name: 'Toast',
+    surface: 'App + Show',
+    primitive: 'Toaster (styles/motion.css)',
+    reduced: 'fade',
+  },
+  {
+    id: 'MI-21',
+    name: 'Achievement',
+    surface: 'Show',
+    primitive: 'Achievement / showAchievement',
+    reduced: 'fade',
+  },
+  {
+    id: 'MI-22',
+    name: 'Investigation pulse',
+    surface: 'App',
+    primitive: 'Pulse (SpecimenChip)',
+    reduced: 'static ring',
+  },
+  {
+    id: 'MI-23',
+    name: 'Recall path draw',
+    surface: 'App',
+    primitive: 'DrawPath + RingFlash',
+    reduced: 'static dashed',
+  },
+  {
+    id: 'MI-24',
+    name: 'Ghost cursor',
+    surface: 'App',
+    primitive: 'GhostCursor',
+    reduced: 'no travel, rings only',
+  },
+  {
+    id: 'MI-25',
+    name: 'Activation ring',
+    surface: 'App',
+    primitive: 'ActivationRing',
+    reduced: 'static ring',
+  },
+  {
+    id: 'MI-26',
+    name: 'Skeleton → content',
+    surface: 'App',
+    primitive: 'SkeletonSwap',
+    reduced: 'static blocks',
+  },
+  {
+    id: 'MI-27',
+    name: 'Command palette',
+    surface: 'App',
+    primitive: 'CommandDialog + SlidingIndicator',
+    reduced: 'instant',
+  },
+  {
+    id: 'MI-28',
+    name: 'Readout leader line',
+    surface: 'App + Show',
+    primitive: 'LeaderLine',
+    reduced: 'instant',
+  },
+  {
+    id: 'MI-29',
+    name: 'Magnifier lens',
+    surface: 'Show',
+    primitive: 'MagnifierLens',
+    reduced: 'static',
+  },
+  {
+    id: 'MI-30',
+    name: 'Click sound',
+    surface: 'App + Show',
+    primitive: 'sound.ts (soundClick)',
+    reduced: '—',
+  },
+  { id: 'MI-31', name: 'Dwell easter egg', surface: 'Show', primitive: 'Dwell', reduced: 'off' },
+  {
+    id: 'MI-32',
+    name: 'Theme switch',
+    surface: 'App + Show',
+    primitive: 'revealTheme (useTheme)',
+    reduced: 'instant',
+  },
+];

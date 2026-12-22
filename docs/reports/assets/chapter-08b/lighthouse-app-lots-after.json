@@ -1,0 +1,74 @@
+{
+  "mobile": {
+    "runs": [
+      {
+        "score": 74,
+        "fcp": 1374,
+        "lcp": 1374,
+        "tbt": 1484,
+        "cls": 0,
+        "url": "http://localhost:3000/app/lots"
+      },
+      {
+        "score": 73,
+        "fcp": 1369,
+        "lcp": 1369,
+        "tbt": 1634,
+        "cls": 0,
+        "url": "http://localhost:3000/app/lots"
+      },
+      {
+        "score": 84,
+        "fcp": 1364,
+        "lcp": 1364,
+        "tbt": 631,
+        "cls": 0,
+        "url": "http://localhost:3000/app/lots"
+      }
+    ],
+    "median": {
+      "score": 74,
+      "fcp": 1374,
+      "lcp": 1374,
+      "tbt": 1484,
+      "cls": 0,
+      "url": "http://localhost:3000/app/lots"
+    }
+  },
+  "desktop": {
+    "runs": [
+      {
+        "score": 83,
+        "fcp": 384,
+        "lcp": 384,
+        "tbt": 396,
+        "cls": 0,
+        "url": "http://localhost:3000/app/lots"
+      },
+      {
+        "score": 84,
+        "fcp": 383,
+        "lcp": 383,
+        "tbt": 367,
+        "cls": 0,
+        "url": "http://localhost:3000/app/lots"
+      },
+      {
+        "score": 82,
+        "fcp": 388,
+        "lcp": 388,
+        "tbt": 421,
+        "cls": 0,
+        "url": "http://localhost:3000/app/lots"
+      }
+    ],
+    "median": {
+      "score": 83,
+      "fcp": 384,
+      "lcp": 384,
+      "tbt": 396,
+      "cls": 0,
+      "url": "http://localhost:3000/app/lots"
+    }
+  }
+}

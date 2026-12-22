@@ -3,9 +3,12 @@
 // MassBalanceBar (DS §9.7): IN readout · stacked bar (outputs ink, losses resin hatched per category,
 // samples stone; dashed remainder when under, saffron overflow when over) · OUT + LOSS readout ·
 // status pill. Judged by `checkBalance` from @herbproof/shared, the same function as the server (R2).
+// MI-12: segments resize by clip-path (240 ms, hatches never stretch); becoming BALANCED flips the pill
+// in, sweeps a lime sheen across the bar once and plays a soft tick if sound is on.
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
+import { SettleFlip, SettleSheen, balanceSegmentClip, useSettle } from '@/components/motion/Settle';
 import { cn } from '@/lib/utils';
 import { checkBalance } from '@herbproof/shared';
 
@@ -84,6 +87,12 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
   ];
 
   const s = shown.status;
+  const settle = useSettle(s.state === 'BALANCED');
+  // Cumulative [start, end] of each segment, in % of the bar.
+  const spans = shown.outputs.reduce<{ start: number; end: number }[]>((out, l) => {
+    const start = out.at(-1)?.end ?? 0;
+    return [...out, { start, end: start + pct(l.g, total) }];
+  }, []);
   const pill =
     s.state === 'BALANCED'
       ? { cls: familyClasses.ok, text: t('balanced') }
@@ -110,16 +119,18 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
         className="shrink-0"
       />
       <div
-        className="relative flex h-[8px] min-w-[80px] flex-1 overflow-hidden rounded-pill bg-bg-subtle"
+        className="relative h-[8px] min-w-[80px] flex-1 overflow-hidden rounded-pill bg-bg-subtle"
         aria-hidden
       >
         {shown.outputs.map((l, i) => (
           <span
             key={i}
             data-kind={l.kind}
-            style={{ width: `${pct(l.g, total)}%` }}
+            style={{
+              clipPath: balanceSegmentClip(spans[i]?.start ?? 0, spans[i]?.end ?? 0),
+            }}
             className={cn(
-              'h-full shrink-0',
+              'balance-segment absolute inset-0',
               l.kind === 'output' && 'bg-fg',
               l.kind === 'sample' && 'bg-stone',
               l.kind === 'loss' && [
@@ -132,8 +143,8 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
         {s.state === 'UNDER' && (
           <span
             data-kind="remaining"
-            style={{ width: `${pct(s.diffG, total)}%` }}
-            className="h-full shrink-0 rounded-pill border border-dashed border-fg-muted"
+            style={{ left: `${pct(outLoss, total)}%`, width: `${pct(s.diffG, total)}%` }}
+            className="absolute inset-y-0 rounded-pill border border-dashed border-fg-muted"
           />
         )}
         {s.state === 'OVER' && (
@@ -143,6 +154,7 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
             className="absolute inset-y-0 right-0 bg-saffron"
           />
         )}
+        <SettleSheen play={settle} />
       </div>
       <Readout
         size="sm"
@@ -160,7 +172,7 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
           pill.cls,
         )}
       >
-        {pill.text}
+        <SettleFlip play={settle}>{pill.text}</SettleFlip>
       </span>
     </div>
   );

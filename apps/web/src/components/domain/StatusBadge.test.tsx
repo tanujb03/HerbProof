@@ -27,7 +27,8 @@ describe('StatusBadge', () => {
 
   it('carries colour + icon + text', () => {
     const { container } = renderIntl(<StatusBadge kind="verdict" value="CONFORMING" />);
-    const badge = container.firstElementChild as HTMLElement;
+    const badge = container.querySelector<HTMLElement>('[data-family]');
+    if (!badge) throw new Error('no badge');
     expect(badge.dataset.family).toBe('ok');
     expect(badge.querySelector('svg')).not.toBeNull();
     expect(badge).toHaveTextContent('Conforming');

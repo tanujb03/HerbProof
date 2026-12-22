@@ -2,7 +2,8 @@
 
 // Toasts (P51, DS §9.15): bottom-right, 360 px, ink background, cream text, radius 6, a 3 px status
 // bar on the left (lime ok / saffron error / resin warning). 5 s; errors 8 s with "Copy error code"
-// (see lib/toast.ts). Follows our theme hook, not next-themes.
+// (see lib/toast.ts). Follows our theme hook, not next-themes. MI-20 motion (enter 16 px from the
+// right, the status bar growing, a 200 ms exit) lives in styles/motion.css.
 import { CircleCheck, Info, Loader2, OctagonX, TriangleAlert } from 'lucide-react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 

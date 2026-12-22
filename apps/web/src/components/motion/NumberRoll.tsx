@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { useReducedMotion } from './useReducedMotion';
+import { useReducedMotion } from './config';
 
 export const ROLL_MS = 400;
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;

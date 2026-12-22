@@ -5,7 +5,7 @@
 // Reduced motion → a 120 ms opacity fade only.
 import { motion } from 'motion/react';
 
-import { useReducedMotion } from './useReducedMotion';
+import { useReducedMotion } from './config';
 
 import type { ComponentProps } from 'react';
 
