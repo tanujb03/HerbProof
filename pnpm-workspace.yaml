@@ -22,6 +22,10 @@ overrides:
   graphql-scalars@<2.0.1: 2.0.1
   '@copilotkit/runtime>zod': 4.6.7
   '@copilotkit/shared>zod': 4.6.7
+  # GHSA-f763-mv98-7rv9 (22 Dec 2026): mysql2 <=3.24.6 SQL injection. better-auth lists mysql2 as an
+  # optional peer and pnpm installs it; HerbProof runs on Postgres and never loads it. Pin to a patched
+  # release inside better-auth's ^3 range.
+  mysql2@<3.25.0: 3.26.7
 # Owner decision (5 Dec 2026): ignore only GHSA-mrhx-c7xc-m3w5 (zod <4.6.6, memory exhaustion on
 # oversized constrained collections). It remains in zod 3 copies deep inside CopilotKit; forcing zod 4
 # everywhere breaks @copilotkit/react-core. Mitigation: /api/copilotkit rejects bodies over 256 KB
