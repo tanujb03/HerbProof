@@ -563,8 +563,17 @@ Code review (`/code-review high`, chapter diff): 6 findings, all fixed in `9139f
 ## 2026-12-22 · End of chapter 08b session
 Prompts done: P56b (+ owner steps 0–4 on 20 Dec). Tests: 744 green (eslint-config 12, shared 49, api 572, web 111); Playwright 5/5 locally. Lighthouse `/app/lots` mobile 74 → 74, desktop 77 → 83. Report: `docs/reports/chapter-08b.md`. CI green on `f6944bf`. The run on `e3d8eca` failed only on `pnpm audit` (new GHSA-f763-mv98-7rv9, mysql2 via better-auth's optional peer); fixed with a `mysql2@<3.25.0: 3.26.7` override. Disk at the end: C: 20 GB free, D: 4.4 GB.
 
+### Session-end cleanup (22 Dec, owner request)
+Free space, before → after: **C: 19 GB → 19 GB**, **D: 3.4 GB → 5.0 GB**.
+- **Deleted** (all git-ignored, rebuilt on demand): `apps/web/.next` (812 MB), `.turbo` (92 MB), `apps/api/.turbo`, `apps/web/.turbo`, `packages/eslint-config/.turbo`, `packages/shared/.turbo`. There were no `coverage` folders.
+- **`pnpm store prune`** on `D:\.pnpm-store`: 7 packages / 532 files (17.8 MB) removed, plus cached metadata. The store stays at 1.8 GB.
+- **Stopped** `herbproof-db-1` and `herbproof-db-test-1` (`docker compose -f infra/docker-compose.yml stop`; volumes and data kept). `spring-boot-api-postgres-1` was not touched (already exited).
+- **NOT deleted: `D:\Tools\to-delete\`** (1.4 GB: `ms-playwright-dup-from-c` 744 MB, a copy of Chromium 1255 etc. moved off C: on 20 Dec; `partial-pnpm-store-copy` 638 MB, a half-copied pnpm store). I checked first: no launcher (`D:\Tools\bin\herbproof*.cmd`), workspace config or junction points into it. The live store is `D:\.pnpm-store\v11`, the live browsers are `D:\Tools\ms-playwright`, and Node 24 is `D:\Tools\node`. The session's permission check refused `rm -rf` on it, and I didn't work around that. Owner: `Remove-Item -Recurse -Force D:\Tools\to-delete` (PowerShell).
+- Not run, as asked: `scripts/compact-docker-disk.ps1` (needs the owner's admin click).
+
 ### Next session starts here
-1. `df -h /c /d`. Owner: delete `D:\Tools\to-delete\` (1.4 GB) and, ideally, run `scripts/compact-docker-disk.ps1`; D: is at 4.4 GB.
-2. Confirm CI is green on the last commit (`gh run list --limit 3`).
-3. Chapter 09 starts with **P57 · Auth + invite screens** (`docs/promptbook/09-ui-screens.md`). For every screen: the `frontend-design` skill first; motion only from `components/motion` (catalogue ids; ask before adding an entry); screenshots at 1440/390 in both themes into `docs/reports/assets/chapter-09/`.
-4. Motion primitives waiting for their screens: MI-04/09/14/15/16/26 (forms, lists), MI-23 (trace graph), MI-24/25 (Copilot), MI-19/21/29/31 (showcase).
+1. `df -h /c /d` (end of 22 Dec: C: 19 GB, D: 5.0 GB free). Owner, if not done yet: delete `D:\Tools\to-delete\` (+1.4 GB) and run `scripts/compact-docker-disk.ps1`.
+2. Start the databases: `docker compose -f infra/docker-compose.yml up -d` (stopped at session end). The first `pnpm build`/`pnpm dev` rebuilds `.next` and the Turbo cache (about 0.9 GB).
+3. Confirm CI is green on the last commit (`gh run list --limit 3`; green on `ad3a435`).
+4. Chapter 09 starts with **P57 · Auth + invite screens** (`docs/promptbook/09-ui-screens.md`). For every screen: the `frontend-design` skill first; motion only from `components/motion` (catalogue ids; ask before adding an entry); screenshots at 1440/390 in both themes into `docs/reports/assets/chapter-09/`.
+5. Motion primitives waiting for their screens: MI-04/09/14/15/16/26 (forms, lists), MI-23 (trace graph), MI-24/25 (Copilot), MI-19/21/29/31 (showcase).
