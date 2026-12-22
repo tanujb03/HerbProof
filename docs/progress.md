@@ -237,6 +237,7 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P56b · MI-04 wipe:** the lime bar wipes with `scaleX` and a swapped `transform-origin` (in from the left, out to the right), the same look as the clip-path wipe. No rule affected.
 - **P56b · MI-13 trigger:** the Decide ring pulses when the button un-dims (0.000 kg left **and** a reason of ≥ 10 characters), so it never pulses on a still-disabled button. No rule affected.
 - **P56b · Reduced-motion gate:** `useReducedMotion` is our own `useSyncExternalStore` hook (server snapshot `false`). Motion's hook read `matchMedia` during hydration and caused a mismatch for users with reduced motion. CSS entries follow the same switch through the new `reduced:` variant (OS media query or `[data-motion='reduce']`).
+- **22 Dec · mysql2 pin:** a new high advisory (GHSA-f763-mv98-7rv9) on `better-auth`'s optional mysql2 peer turned the CI audit red. Pinned `mysql2@<3.25.0: 3.26.7` in `pnpm-workspace.yaml` overrides, like the earlier security pins. Postgres only; mysql2 is never loaded. No rule affected.
 - **P56b · Sound:** no audio files. The click (MI-30), the balanced tick, the chime and the Copilot chirps are synthesized with one lazily created AudioContext. Sound is OFF by default everywhere (`hp.sound` in localStorage). Tone.js stays for the showcase pad.
 
 ## P95 production checklist (collected)
@@ -560,7 +561,7 @@ Design drift: none (the DS §5 catalogue is the source; /dev/motion checked in b
 Code review (`/code-review high`, chapter diff): 6 findings, all fixed in `9139ffb` (StatusBadge sizing, enter fill modes → `backwards`, the achievement toast frame, the SaveReadout second-save highlight, the reduced ResinWipe, a skipped view-transition rejection). Tests after the fixes: **744** (web 111).
 
 ## 2026-12-22 · End of chapter 08b session
-Prompts done: P56b (+ owner steps 0–4 on 20 Dec). Tests: 744 green (eslint-config 12, shared 49, api 572, web 111); Playwright 5/5 locally. Lighthouse `/app/lots` mobile 74 → 74, desktop 77 → 83. Report: `docs/reports/chapter-08b.md`. CI green through `ba873ab`; the run on `9139ffb` was in progress at writing. Disk at the end: C: 20 GB free, D: 4.4 GB.
+Prompts done: P56b (+ owner steps 0–4 on 20 Dec). Tests: 744 green (eslint-config 12, shared 49, api 572, web 111); Playwright 5/5 locally. Lighthouse `/app/lots` mobile 74 → 74, desktop 77 → 83. Report: `docs/reports/chapter-08b.md`. CI green on `f6944bf`. The run on `e3d8eca` failed only on `pnpm audit` (new GHSA-f763-mv98-7rv9, mysql2 via better-auth's optional peer); fixed with a `mysql2@<3.25.0: 3.26.7` override. Disk at the end: C: 20 GB free, D: 4.4 GB.
 
 ### Next session starts here
 1. `df -h /c /d`. Owner: delete `D:\Tools\to-delete\` (1.4 GB) and, ideally, run `scripts/compact-docker-disk.ps1`; D: is at 4.4 GB.

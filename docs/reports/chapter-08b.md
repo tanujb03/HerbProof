@@ -12,7 +12,7 @@
     - CI checked.
   - **P56b, the motion kit.** All 32 catalogue entries (MI-01…MI-32) are built as primitives in `apps/web/src/components/motion/`, and wired into the components that already exist. There's a live `/dev/motion` page showing both themes, plus a reduced-motion Playwright test.
   - **Code review:** run on the chapter's diff. All 6 findings fixed, with regression tests where they're testable.
-- **Commits:** 6 (`7785682` … `9139ffb`), all authored by the owner, with no trailers.
+- **Commits:** 8 (`7785682` … `f6944bf`, plus this report), all authored by the owner, with no trailers.
 - **Tests: 744 passing**, up from 714:
 
   | Package | Tests |
@@ -34,7 +34,7 @@
 - **Owner attention:**
   - **Delete `D:\Tools\to-delete\`** (1.4 GB). D: is at **4.4 GB free**.
   - Docker compaction (`scripts/compact-docker-disk.ps1`) still hasn't run.
-  - **CI on `9139ffb`** was still running when I wrote this; see §9.
+  - **CI is green on `f6944bf`.** The first run after the report failed on a new upstream advisory, not on code (§7).
 
 ## 2. Owner steps 0–4 (first sitting, 20 Dec)
 | Step | Result |
@@ -135,6 +135,9 @@ No rule R1–R15 is touched: this chapter changes only the web.
 - **C: filled up mid-copy** (20 Dec). The pagefile grew while I was copying the pnpm store, and C: hit 0 bytes. I moved everything back. The session's permission check blocks `rm -r`, so I parked the leftovers in `D:\Tools\to-delete\` for you.
 - **The sliding indicator never measured.** Unit tests passed, but in the browser the bar stayed hidden; the visible underline was the static fallback. Cause: the child-before-parent effect order (decision 7). Found by sampling the DOM mid-animation.
 - **Hydration mismatch under reduced motion**: decision 1. Found by screenshotting with `reducedMotion: 'reduce'`.
+- **CI audit went red on a new upstream advisory.** GHSA-f763-mv98-7rv9 (high): mysql2 ≤ 3.24.6 has a SQL injection. It reached us through `better-auth`'s optional mysql2 peer, which pnpm installs; HerbProof runs on Postgres and never loads it.
+  - Fix: the same treatment as the earlier security pins, an override `mysql2@<3.25.0: 3.26.7` in `pnpm-workspace.yaml` (`f6944bf`).
+  - Checked: audit clean at high, api 572 ✓, typecheck ✓, CI green.
 - **Known dev-only warning** (from P56, unchanged): React notes the theme `<script>` when the layout is re-created on the client.
 
 ## 8. Open items
@@ -162,7 +165,7 @@ Closed: chapter 08 items 2 (string review), 4 (lot form enum) and 6 (motion cata
 - **Lighthouse:**
   - Commands: `next build && next start`, then Lighthouse 13.9.1 on `/en/app/lots` with the session cookie from `sandbox.switchUser`. Chrome is Playwright's Chromium (`CHROME_PATH`).
   - Results: `docs/reports/assets/chapter-08b/lighthouse-app-lots-{before,after}.json`.
-- **CI:** green through `ba873ab`. Check the run on `9139ffb` (the review fixes): `gh run list --limit 3`.
+- **CI:** green on `f6944bf` (contains all of P56b, the review fixes and the mysql2 pin). Two runs were cancelled because a newer push superseded them, and `e3d8eca` failed only on the audit (§7).
 - **Code most worth a second opinion:**
   - `components/motion/{config,SlidingIndicator,Scramble,GlitchSwap,Settle}.tsx`;
   - `styles/motion.css` (the reduced fallbacks);
