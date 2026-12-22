@@ -239,6 +239,12 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P56b · Reduced-motion gate:** `useReducedMotion` is our own `useSyncExternalStore` hook (server snapshot `false`). Motion's hook read `matchMedia` during hydration and caused a mismatch for users with reduced motion. CSS entries follow the same switch through the new `reduced:` variant (OS media query or `[data-motion='reduce']`).
 - **22 Dec · mysql2 pin:** a new high advisory (GHSA-f763-mv98-7rv9) on `better-auth`'s optional mysql2 peer turned the CI audit red. Pinned `mysql2@<3.25.0: 3.26.7` in `pnpm-workspace.yaml` overrides, like the earlier security pins. Postgres only; mysql2 is never loaded. No rule affected.
 - **P56b · Sound:** no audio files. The click (MI-30), the balanced tick, the chime and the Copilot chirps are synthesized with one lazily created AudioContext. Sound is OFF by default everywhere (`hp.sound` in localStorage). Tone.js stays for the showcase pad.
+- **P57 · Signup org type:** the form offers the five spec types (Collector group / Aggregator / Processor / Lab / Manufacturer), but the API has four org kinds. `orgTypeToKinds` (shared) maps Aggregator → `PROCESSOR` (an aggregator works the processor flows); the others map one-to-one. No rule affected.
+- **P57 · Signup is two calls:** Better Auth `signUp.email` (user + session), then `org.create` (the creator becomes ORG_ADMIN). If `org.create` fails, the form keeps the account and retries only `org.create` with the same idempotency key. No rule affected.
+- **P57 · Invite accept:** the spec's `membership.acceptInvite {token, name?, password?}` does not exist. The real flow is Better Auth sign-up or sign-in, then `invite.accept {token}` (a session is required, as in P13). The page cannot know whether the invited email already has an account (the public endpoint must not reveal it), so it starts with "new account" and switches to "existing account" on `USER_ALREADY_EXISTS` or by the "I already have an account" link. No rule affected.
+- **P57 · Forms:** react-hook-form 7.94.0 + @hookform/resolvers 7.0.24 (7.0.25 was younger than pnpm's minimum release age) + better-auth 1.7.29 client (same version as the API). The shared auth schemas use message keys (`auth.errors.*`) as their zod messages, so one schema serves en/hi/mr.
+- **P57 · Auth theme:** the auth wrapper is dark unless `hp.theme` is explicitly `light` (a small inline script sets it before first paint; the pill in the header switches it). `system` on auth means dark, as the spec says.
+- **P57 · Specimen poster:** `public/auth/specimen.avif` comes with P87; until then a placeholder (resin-gradient block, root sketch, HUD brackets, readouts) stands in, as the prompt says. Submit loader: static `•••` in place of the label at a fixed width (no new animation primitive).
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -577,3 +583,13 @@ Free space, before → after: **C: 19 GB → 19 GB**, **D: 3.4 GB → 32 GB** (6
 3. Confirm CI is green on the last commit (`gh run list --limit 3`; green on `ad3a435`).
 4. Chapter 09 starts with **P57 · Auth + invite screens** (`docs/promptbook/09-ui-screens.md`). For every screen: the `frontend-design` skill first; motion only from `components/motion` (catalogue ids; ask before adding an entry); screenshots at 1440/390 in both themes into `docs/reports/assets/chapter-09/`.
 5. Motion primitives waiting for their screens: MI-04/09/14/15/16/26 (forms, lists), MI-23 (trace graph), MI-24/25 (Copilot), MI-19/21/29/31 (showcase).
+
+## 2026-12-23 · Chapter 09a (P57–P62)
+Start: C: 19 GB, D: 32 GB free. CI green on `0c8daee`. Databases started.
+
+### P57 · Auth + invite screens
+Changes: routes `[locale]/(auth)/{login,signup,forgot,reset,invite/[token]}` with the `(auth)` layout (showcase fonts); `components/auth/{AuthShell,SpecimenPoster,AuthParts}` (split shell 480 px + frost panel, contour lines, serif caption, dark by default; PasswordInput show/hide, PasswordMeter 4 segments, FormBanner with focus, AuthSubmit with fixed-width loader and the 4 s "Waking the server…" helper); `components/domain/{FormField,ContourLines}` (FormField = label + control + hint/error with MI-15 tick and MI-16 shake, reused by later forms); `features/auth/{LoginForm,SignupForm,ForgotForm,ResetForm,InviteAccept,useFieldError}`; `lib/auth/client.ts` (Better Auth React client, typed wrappers, `authErrorKey`); shared `schemas/auth.ts` (forms, `passwordScore`, `ORG_TYPES` → kinds, `safeNextPath`) + tests; `ResinWipeProvider` mounted in providers (MI-19 on sign-in, sign-up and accept); StatusBadge kind `invite`; signed-out shell state now links to `/login?next=`; messages `auth.*`, `invite.*`, `status.invite.*` (en/hi/mr); `e2e/auth.spec.ts`; `.playwright-mcp/` git-ignored.
+Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 66, web 117, api 572) · web build ✓ · Playwright `auth.spec.ts` 4/4 (sign up → onboarding, wrong-password banner focused + `?next=`, invite accept with a new account + single use, invalid token) · screenshots 1440/390 × dark/light in `docs/reports/assets/chapter-09a/p57-*`.
+Deviations: see Deviations (P57 ×6).
+Design drift: none seen against the spec (poster is the documented placeholder).
+Next: P58

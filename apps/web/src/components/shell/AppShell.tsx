@@ -13,7 +13,7 @@ import { useWaking } from '@/components/states/waking';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useMyWork } from '@/features/notifications/hooks';
-import { Link, useRouter } from '@/lib/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/lib/i18n/navigation';
 import { cn } from '@/lib/utils';
 
 import { AccountMenu } from './AccountMenu';
@@ -173,6 +173,8 @@ function ShellInner({ children }: { children: ReactNode }) {
 
 function SignedOut() {
   const t = useTranslations('shell.auth');
+  const tLogin = useTranslations('auth.login');
+  const pathname = usePathname();
   return (
     <main className="grid min-h-dvh place-items-center bg-bg-canvas p-[24px]">
       <EmptyState
@@ -182,6 +184,11 @@ function SignedOut() {
         action={
           <div className="flex flex-wrap justify-center gap-[8px]">
             <Button asChild variant="primary" arrow>
+              <Link href={{ pathname: '/login', query: { next: pathname } }}>
+                {tLogin('submit')}
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
               <Link href="/sandbox">{t('sandbox')}</Link>
             </Button>
             <Button asChild variant="secondary">

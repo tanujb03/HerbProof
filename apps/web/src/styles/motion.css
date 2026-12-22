@@ -454,6 +454,11 @@
   animation: hp-draw 300ms var(--ease-out) forwards;
 }
 
+/* Screen 03: the auth specimen poster crossfades in (400 ms). Reduced motion: the global rule. */
+.poster-in {
+  animation: hp-fade var(--dur-4) var(--ease-out) backwards;
+}
+
 /* MI-31 Dwell easter egg: appears after 6 s of no input. */
 .dwell-in {
   animation: hp-fade var(--dur-5) var(--ease-out) backwards;

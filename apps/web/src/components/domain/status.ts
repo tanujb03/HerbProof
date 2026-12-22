@@ -33,12 +33,14 @@ export const familyIcon: Record<StatusFamily, LucideIcon> = {
   reported: FileText,
 };
 
-export type StatusKind = 'lot' | 'transfer' | 'order' | 'result' | 'review' | 'verdict' | 'alert';
+export type StatusKind =
+  'lot' | 'transfer' | 'order' | 'result' | 'review' | 'verdict' | 'alert' | 'invite';
 
 type Entry = readonly [StatusFamily, LucideIcon?];
 
 // Values not listed fall back to neutral (a new enum value must still render legibly).
 const MAP: Record<StatusKind, Record<string, Entry>> = {
+  invite: { PENDING: ['warn'], ACCEPTED: ['neutral'], EXPIRED: ['neutral'] },
   lot: {
     DRAFT: ['neutral'],
     ACTIVE: ['ok'],

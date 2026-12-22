@@ -111,6 +111,11 @@
     "alert": {
       "UNDER_INVESTIGATION": "Under investigation",
       "RECALLED": "Recalled"
+    },
+    "invite": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Used",
+      "EXPIRED": "EXPIRED"
     }
   },
   "evidence": {
@@ -1257,5 +1262,104 @@
         "task": "Review the flag on PWD-01B"
       }
     }
+  },
+  "auth": {
+    "site": "Site",
+    "backToSite": "Back to the site",
+    "caption": "Every gram accounted for.",
+    "specimenAlt": "A resin block holding an ashwagandha root, labelled LOT-2026-000123 · VERIFIED",
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "name": "Full name",
+      "orgName": "Organisation name",
+      "orgType": "Org type",
+      "newPassword": "New password",
+      "confirm": "Confirm"
+    },
+    "orgTypes": {
+      "COLLECTOR_GROUP": "Collector group",
+      "AGGREGATOR": "Aggregator",
+      "PROCESSOR": "Processor",
+      "LAB": "Lab",
+      "MANUFACTURER": "Manufacturer"
+    },
+    "orgTypePlaceholder": "Choose a type",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "meter": {
+      "label": "Password strength",
+      "helper": "12+ characters. Mix letters, numbers, symbols.",
+      "levels": {
+        "0": "Empty",
+        "1": "Weak",
+        "2": "Fair",
+        "3": "Good",
+        "4": "Strong"
+      }
+    },
+    "login": {
+      "title": "Sign in",
+      "sub": "Welcome back to the lab.",
+      "forgot": "Forgot password?",
+      "submit": "Sign in",
+      "or": "or",
+      "sandbox": "Try the sandbox instead",
+      "newHere": "New here?",
+      "create": "Create a workspace"
+    },
+    "signup": {
+      "title": "Create a workspace",
+      "sub": "Your organisation gets its own private records.",
+      "submit": "Create workspace",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "forgot": {
+      "title": "Reset password",
+      "sub": "We'll email you a link.",
+      "submit": "Send link",
+      "sent": "If an account exists for that email, a link is on its way.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Set password",
+      "done": "Password updated. Sign in with your new password.",
+      "invalid": "This reset link has expired or isn't valid.",
+      "requestNew": "Request a new link"
+    },
+    "errors": {
+      "email": "Enter a valid email address.",
+      "passwordShort": "Use at least 12 characters.",
+      "required": "This field is required.",
+      "tooLong": "This is too long.",
+      "passwordMismatch": "The passwords don't match.",
+      "wrongCredentials": "Email or password is incorrect.",
+      "rateLimited": "Too many attempts. Try again in 5 minutes.",
+      "exists": "An account with this email already exists. Sign in instead.",
+      "generic": "Something went wrong. Try again.",
+      "unreachable": "The server didn't answer. Try again in a moment."
+    },
+    "waking": "Waking the server… (free tier, up to a minute)",
+    "theme": "Theme"
+  },
+  "invite": {
+    "kicker": "INVITATION",
+    "title": "Join <b>{org}</b>",
+    "role": "ROLE",
+    "invitedBy": "INVITED BY",
+    "expires": "EXPIRES",
+    "acceptContinue": "Accept and continue",
+    "accept": "Accept invitation",
+    "haveAccount": "I already have an account",
+    "newAccount": "I'm new here",
+    "wrongAccount": "You're signed in as {current}. This invite is for {email}.",
+    "signOutContinue": "Sign out and continue",
+    "expired": "Ask {name} to send a new invite.",
+    "used": "This invite was already used.",
+    "goSignIn": "Go to sign in",
+    "invalid": "This invite link isn't valid.",
+    "joined": "You've joined {org}."
   }
 }

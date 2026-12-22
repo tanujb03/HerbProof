@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 
+import { ResinWipeProvider } from '@/components/motion/ResinWipe';
 import { WakingProvider } from '@/components/states/waking';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -29,8 +30,10 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <WakingProvider>
         <TooltipProvider delayDuration={300}>
-          {children}
-          <Toaster />
+          <ResinWipeProvider>
+            {children}
+            <Toaster />
+          </ResinWipeProvider>
         </TooltipProvider>
       </WakingProvider>
     </QueryClientProvider>
