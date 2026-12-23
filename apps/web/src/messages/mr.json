@@ -515,7 +515,8 @@
       "autosave": {
         "saved": "जतन केले · {time}",
         "saving": "जतन होत आहे…",
-        "failed": "जतन झाले नाही · पुन्हा प्रयत्न करा"
+        "failed": "जतन झाले नाही · पुन्हा प्रयत्न करा",
+        "idle": "साहित्य, स्वरूप आणि प्रमाणानंतर जतन होईल"
       },
       "discard": "मसुदा काढून टाका",
       "discardConfirm": {
@@ -533,7 +534,38 @@
         "confirm": "सादर करा"
       },
       "submitted": "{code} सादर झाला.",
-      "errorSummary": "सादर करण्यापूर्वी हे दुरुस्त करा:"
+      "errorSummary": "सादर करण्यापूर्वी हे दुरुस्त करा:",
+      "partFromMaterial": "साहित्यावरून ठरते",
+      "cultivationHint": "ठिकाणे गाळते; निवडलेल्या ठिकाणाचा प्रकार जतन होतो.",
+      "sitePlaceholder": "ठिकाण निवडा",
+      "packageTypePlaceholder": "निवडा",
+      "formPlaceholder": "स्वरूप निवडा",
+      "collectorsPlaceholder": "नावे, स्वल्पविरामाने वेगळी",
+      "evidenceAfterSave": "पहिल्यांदा जतन केल्यानंतर फाइली जोडता येतात.",
+      "fileTooLarge": "{name} 5 MB पेक्षा मोठी आहे.",
+      "fileType": "{name} JPEG, PNG, WebP किंवा PDF नाही.",
+      "uploading": "{name} अपलोड होत आहे…",
+      "readback": {
+        "material": "साहित्य",
+        "part": "वनस्पतीचा भाग",
+        "form": "स्वरूप",
+        "quantity": "प्रमाण",
+        "site": "ठिकाण",
+        "date": "संकलनाची तारीख",
+        "qty": "{qty} ({words})"
+      },
+      "errors": {
+        "material": "साहित्य निवडा.",
+        "form": "स्वरूप निवडा.",
+        "quantity": "शून्यापेक्षा जास्त प्रमाण लिहा.",
+        "site": "ठिकाण निवडा.",
+        "date": "संकलनाची तारीख निवडा."
+      },
+      "addSiteDialog": {
+        "title": "ठिकाण जोडा",
+        "save": "ठिकाण जोडा"
+      },
+      "notDraft": "हा लॉट आता मसुदा नाही."
     },
     "detail": {
       "actions": {

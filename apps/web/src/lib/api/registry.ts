@@ -36,6 +36,7 @@ export interface Queries {
   'org.members': { input: Empty; output: Out<typeof S.OrgMembersOutput> };
   'partner.list': { input: Empty; output: Out<typeof S.PartnerListOutput> };
   'storage.usage': { input: Empty; output: Out<typeof S.StorageUsageDTO> };
+  'evidence.list': IO<typeof S.EvidenceListInput, typeof S.EvidenceListOutput>;
   'sandbox.storyProgress': IO<typeof S.StoryProgressInput, typeof S.StoryProgressDTO>;
 }
 

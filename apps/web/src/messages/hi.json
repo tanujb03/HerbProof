@@ -515,7 +515,8 @@
       "autosave": {
         "saved": "सहेजा गया · {time}",
         "saving": "सहेजा जा रहा है…",
-        "failed": "सहेजा नहीं गया · फिर कोशिश करें"
+        "failed": "सहेजा नहीं गया · फिर कोशिश करें",
+        "idle": "सामग्री, रूप और मात्रा के बाद सहेजा जाएगा"
       },
       "discard": "ड्राफ़्ट हटाएँ",
       "discardConfirm": {
@@ -533,7 +534,38 @@
         "confirm": "जमा करें"
       },
       "submitted": "{code} जमा हो गया।",
-      "errorSummary": "जमा करने से पहले इन्हें ठीक करें:"
+      "errorSummary": "जमा करने से पहले इन्हें ठीक करें:",
+      "partFromMaterial": "सामग्री से तय",
+      "cultivationHint": "स्थल छाँटता है; चुने गए स्थल का प्रकार सहेजा जाता है।",
+      "sitePlaceholder": "स्थल चुनें",
+      "packageTypePlaceholder": "चुनें",
+      "formPlaceholder": "रूप चुनें",
+      "collectorsPlaceholder": "नाम, अल्पविराम से अलग",
+      "evidenceAfterSave": "पहली बार सहेजने के बाद फ़ाइलें जोड़ी जा सकती हैं।",
+      "fileTooLarge": "{name} 5 MB से बड़ी है।",
+      "fileType": "{name} JPEG, PNG, WebP या PDF नहीं है।",
+      "uploading": "{name} अपलोड हो रही है…",
+      "readback": {
+        "material": "सामग्री",
+        "part": "पौधे का भाग",
+        "form": "रूप",
+        "quantity": "मात्रा",
+        "site": "स्थल",
+        "date": "संग्रह की तारीख",
+        "qty": "{qty} ({words})"
+      },
+      "errors": {
+        "material": "सामग्री चुनें।",
+        "form": "रूप चुनें।",
+        "quantity": "शून्य से अधिक मात्रा लिखें।",
+        "site": "स्थल चुनें।",
+        "date": "संग्रह की तारीख चुनें।"
+      },
+      "addSiteDialog": {
+        "title": "स्थल जोड़ें",
+        "save": "स्थल जोड़ें"
+      },
+      "notDraft": "यह लॉट अब ड्राफ़्ट नहीं है।"
     },
     "detail": {
       "actions": {

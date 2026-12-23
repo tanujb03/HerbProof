@@ -515,7 +515,8 @@
       "autosave": {
         "saved": "SAVED · {time}",
         "saving": "SAVING…",
-        "failed": "NOT SAVED · RETRY"
+        "failed": "NOT SAVED · RETRY",
+        "idle": "Saves after material, form and quantity"
       },
       "discard": "Discard draft",
       "discardConfirm": {
@@ -533,7 +534,38 @@
         "confirm": "Submit"
       },
       "submitted": "{code} submitted.",
-      "errorSummary": "Fix these before submitting:"
+      "errorSummary": "Fix these before submitting:",
+      "partFromMaterial": "Set by the material",
+      "cultivationHint": "Filters the sites; the chosen site's type is stored.",
+      "sitePlaceholder": "Choose a site",
+      "packageTypePlaceholder": "Choose",
+      "formPlaceholder": "Choose a form",
+      "collectorsPlaceholder": "Names, separated by commas",
+      "evidenceAfterSave": "Files can be attached after the first save.",
+      "fileTooLarge": "{name} is over 5 MB.",
+      "fileType": "{name} isn't a JPEG, PNG, WebP or PDF.",
+      "uploading": "Uploading {name}…",
+      "readback": {
+        "material": "Material",
+        "part": "Plant part",
+        "form": "Form",
+        "quantity": "Quantity",
+        "site": "Site",
+        "date": "Collection date",
+        "qty": "{qty} ({words})"
+      },
+      "errors": {
+        "material": "Choose a material.",
+        "form": "Choose a form.",
+        "quantity": "Enter a quantity above zero.",
+        "site": "Choose a site.",
+        "date": "Choose the collection date."
+      },
+      "addSiteDialog": {
+        "title": "Add site",
+        "save": "Add site"
+      },
+      "notDraft": "This lot is no longer a draft."
     },
     "detail": {
       "actions": {

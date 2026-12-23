@@ -251,6 +251,25 @@ describe('supersede and sandbox cap', () => {
     expect(again.status).toBe(409);
   });
 
+  it('evidence.list returns the own org’s files on a record, flags replaced ones, and nothing to others', async () => {
+    const list = async (who: { user: TestUser; orgId: string }) =>
+      request(app)
+        .get('/api/q/evidence.list')
+        .query({ linkedType: 'LOT', linkedId: owner.lotId })
+        .set('Cookie', who.user.cookie)
+        .set('X-Org-Id', who.orgId);
+    const mine = await list(owner);
+    expect(mine.status, JSON.stringify(mine.body)).toBe(200);
+    const items = (
+      mine.body as ApiOk<{ items: { id: string; superseded: boolean; uploaderName: string }[] }>
+    ).data.items;
+    expect(items.length).toBeGreaterThanOrEqual(2);
+    expect(items.some((i) => i.superseded)).toBe(true);
+    expect(items[0]?.uploaderName).toBeTruthy();
+    const theirs = await list(outsider);
+    expect((theirs.body as ApiOk<{ items: unknown[] }>).data.items).toEqual([]);
+  });
+
   it(`a sandbox org stops at ${String(SANDBOX_EVIDENCE_LIMIT)} files with the reset hint`, async () => {
     const sb = await orgWithUser('COLLECTOR', 'Sandbox Org');
     await prisma.organization.update({ where: { id: sb.orgId }, data: { isSandbox: true } });

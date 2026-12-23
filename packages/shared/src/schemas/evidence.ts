@@ -33,6 +33,18 @@ export const EvidenceDTO = z.object({
 });
 export type EvidenceDTO = z.infer<typeof EvidenceDTO>;
 
+/** evidence.list (screens 08, 09): the caller's own org's files on one record, newest first. */
+export const EvidenceListInput = EvidenceUploadFields;
+export const EvidenceListOutput = z.object({
+  items: z.array(
+    EvidenceDTO.extend({
+      uploaderName: z.string(),
+      /** A newer file replaced this one (evidence.supersede). */
+      superseded: z.boolean(),
+    }),
+  ),
+});
+
 /** Storage usage for the settings screen (bytes are well below 2^53). */
 export const StorageUsageDTO = z.object({
   /** Which quota applies: the org's own, or the pool all sandbox orgs share. */

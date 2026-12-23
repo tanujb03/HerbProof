@@ -258,6 +258,12 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P60 · Alert filter:** the API takes one `alert` value, so "Under investigation" and "Recalled" are mutually exclusive chips. "Request test" opens `/app/samples?request=<codes>` (screen 10, P65); "Merge selected" opens `/app/operations/new?type=merge&lots=<codes>` (P63). Both land on the in-app 404 until then.
 - **P60 · Motion:** the "first 12 rows fade up" entrance is not used (CLAUDE.md: never animate table layout in /app); rows have MI-09 hover; codes do not scramble in the table (SpecimenChip has no scramble and adding one per row would run up to 50 scrambles). The filter chip fill wipes from the left (180 ms, transform) and the sorted column's arrow rotates 180° (180 ms).
 - **P60 · URL sync:** a small `parseFilters`/`serializeFilters` pair + `router.replace` instead of `nuqs` (one more dependency for one page). Status absent = the default "not depleted"; unknown values are dropped.
+- **P61 · Autosave start:** `lot.createDraft` requires material, form and a quantity above zero, so the first save happens once those three exist (readout: "Saves after material, form and quantity"); every later change saves 800 ms after the last edit through `lot.updateDraft` with the row version. The URL changes with `history.replaceState` (Next 16 keeps its router in sync), not `router.replace`: a route change from /new to /[id]/edit would remount the form while the user types.
+- **P61 · Draft URLs:** drafts have no code until submit, so the edit route is `/app/lots/<draft id>/edit` (`[code]` accepts an id or a code); `/app/lots/new?draft=<id>` (My Work's draft links) redirects there; a non-DRAFT lot redirects to its detail page.
+- **P61 · Plant part and cultivation:** the API stores one plant part per material and derives cultivation from the site's type (`LotDTO.cultivation = site.type`). Plant part is shown read-only from the material; the Cultivation segmented control filters the site list and reflects the chosen site's type (no separate lot field to save).
+- **P61 · Evidence:** files attach once the draft exists (an upload needs a lot id), through the existing multipart `POST /api/evidence`. New query **`evidence.list`** (own org's files on one record, newest first, replaced files flagged; matrix entry + test) lists them here and in P62. There is no evidence delete (the record is append-only; a newer file supersedes), so the list has no remove action. Client limits mirror the server (5 MB; JPEG/PNG/WebP/PDF).
+- **P61 · spellKg:** `packages/shared/src/spell.ts` spells 0–999,999.999 kg in en (international grouping), hi and mr (Indian grouping: हज़ार/हजार, लाख; Marathi hundreds शंभर/एकशे/दोनशे…), e.g. "120.500 kg (one hundred twenty kilograms and five hundred grams)". 21 tests including all 100 hi/mr words being distinct.
+- **P61 · Notes:** capped at 1000 characters as the spec says (the API allows 2000). Submit toast is the standard success toast with the code (MI-20 lime frame); the code scramble happens in the P62 header. Sections enter with a FadeUp stagger rather than revealing one by one as fields complete (a hidden section can't be reached by keyboard). Under 768 px the footer sits at the end of the form (the bottom nav and the Copilot bar own the bottom of a phone screen).
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -621,6 +627,13 @@ Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 66, web 133, a
 Deviations: see Deviations (P60 ×5).
 Design drift: none.
 Next: P61
+
+### P61 · Lot create (draft)
+Changes: shared `spell.ts` (`spellKg`, `spellNumber`) + tests; `schemas/evidence.ts` `EvidenceListInput/Output`; API query `evidence.list` (+ matrix entry, test in `evidence.test.ts`, manifest). Web — routes `app/[locale]/app/lots/new` and `app/[locale]/app/lots/[code]/edit`; `features/lots/{LotForm,LotDraftPages,useDraftAutosave,draft}` (+ `draft.test.ts`); `features/evidence/upload.ts` (multipart helper, client checks); command bus accepts the multipart evidence commands; registry `evidence.list`; messages `lots.create.*` additions (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 87, web 137, api 582) · web build ✓ · live as sandbox Collector: empty submit → error summary + inline errors; material + form + 120.5 kg → draft created, URL → `/app/lots/<id>/edit` with focus kept, `SAVED · 09:45`; site chosen → submit read-back "120.500 kg (one hundred twenty kilograms and five hundred grams)" → **LOT-2026-000381** detail; second draft: PNG upload listed with Declared, a .txt refused client-side, discard → /app/lots · screenshots `p61-*`.
+Deviations: see Deviations (P61 ×6).
+Design drift: none beyond the deviations.
+Next: P62
 
 ### Next session starts here
 1. `df -h /c /d` (at halt, 23 Dec: C: 18 GB, D: 31 GB free). The dev server was stopped; the Docker databases are still running (`docker compose -f infra/docker-compose.yml stop` to stop them).

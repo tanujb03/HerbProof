@@ -2,7 +2,7 @@
 // Story mode listen to it (CLAUDE.md: emit after a successful command).
 import { createEmitter } from '@/lib/emitter';
 
-import type { CommandName } from '@/lib/api/registry';
+import type { CommandName, MULTIPART_COMMANDS } from '@/lib/api/registry';
 
 export interface Receipt {
   command: string;
@@ -11,7 +11,8 @@ export interface Receipt {
 }
 
 export interface CommandEvent {
-  name: CommandName;
+  /** JSON commands, plus the multipart evidence uploads (lib uploadEvidence). */
+  name: CommandName | (typeof MULTIPART_COMMANDS)[number];
   receipt: Receipt;
 }
 

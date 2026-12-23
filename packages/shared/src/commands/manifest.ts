@@ -770,6 +770,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
   ],
   "queries": [
     {
+      "name": "evidence.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "List the files your organisation attached to a lot, sample, order or review",
+        "hi": "किसी लॉट, सैंपल, ऑर्डर या समीक्षा से आपके संगठन की जोड़ी गई फ़ाइलों की सूची",
+        "mr": "लॉट, नमुना, ऑर्डर किंवा पुनरावलोकनाला तुमच्या संस्थेने जोडलेल्या फाइलींची यादी"
+      }
+    },
+    {
       "name": "lineage.recallImpact",
       "tier": "READ",
       "scope": "ORG",

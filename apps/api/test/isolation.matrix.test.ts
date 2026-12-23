@@ -289,6 +289,10 @@ const MATRIX: Record<string, Entry> = {
     plantPart: 'ROOT',
   })),
   'material.search': own('global catalog', () => ({ q: 'Isolatia' })),
+  'evidence.list': own('lists the active org’s own files only', (f) => ({
+    linkedType: 'LOT',
+    linkedId: f.lot1.id,
+  })),
   'catalog.seedDefaults': own('global materials + a spec in the active org only', () => ({
     materials: ['amla'],
     specTemplate: true,
