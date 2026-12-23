@@ -251,6 +251,8 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P58 · Resume:** steps 1, 2 and 4 are derived from server data (org state set, site count, template spec present); step 3 is done when the org has more than one member, else by a local mark set on "Send invites" or "Skip" (a skipped step leaves no server trace). A signed-in user with no workspace is sent to onboarding, whose step 1 then calls `org.create` instead of `org.update`. Non-admins are redirected to `/app`.
 - **P58 · Invites on the free tier:** no email is sent (SDD §17), so step 3 shows each created invite link with a Copy button.
 - **P58 · Motion:** steps enter with FadeUp (y 8 → 0) instead of a horizontal slide (no x-slide primitive in the kit); the lime bar under the current step slides with SlidingIndicator (MI-17). The finishing "first lot code scrambles" beat is skipped (no lot exists yet); "Go to My Work" uses the MI-19 wipe.
+- **P59 · My Work data:** built on the real `mywork.queue` (P47 is done, no mocks). The API already merges and de-duplicates multi-role sections in table order, so the page renders them as given. The readout strip shows the first four sections of the role (QA: reviews open, signed without review, open investigations, affected own stock). Item titles are what the API sends (botanical name + quantity for lots); the row status badge maps item kind → status family (lot, transfer, order, result, review, alert, invite). "View all →" targets screens built later (P63–P72); until then they land on the in-app 404.
+- **P59 · Motion:** counts roll from 0 only on the first visit of the browser session (`hp.mywork.rolled` in sessionStorage); the greeting focuses in through PageHeader. No task can be completed inline on My Work (every row links to its screen), so the strike-through + collapse beat has nothing to run on yet; the header has no specimen thumbnail, so MI-10 has no target here.
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -600,6 +602,13 @@ Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 66, web 127, a
 Deviations: see Deviations (P58 ×6).
 Design drift: Settings entry point waits for P72 (logged).
 Next: P59
+
+### P59 · My Work
+Changes: `features/mywork/MyWorkPage.tsx` (`/app` now renders it; `shell/MyWorkStarter` removed); `components/domain/{AlertBanner,ReadoutStrip,QueueRow}` + `queue.test.tsx` (AlertBanner: investigation (dashed saffron, MI-22 pulse) / recalled (solid saffron); ReadoutStrip: bordered card with dividers, selectable tiles, FadeUp stagger; QueueRow: 52 px link row with kind icon, code, title/subtitle, StatusBadge, age, MI-09 hover); skeleton (strip + 2 cards × 3 rows); role empty states.
+Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 66, web 130, api 579) · web build ✓ · checked live as sandbox QA (Manufacturer Y: banner "PWD-01B is under investigation…", open investigations section) and Processor (5 lots ready to process, COL-A-01 banner) · screenshots `p59-*` (1440/390 × light/dark).
+Deviations: see Deviations (P59 ×2).
+Design drift: none.
+Next: P60
 
 ### Next session starts here
 1. `df -h /c /d` (at halt, 23 Dec: C: 18 GB, D: 31 GB free). The dev server was stopped; the Docker databases are still running (`docker compose -f infra/docker-compose.yml stop` to stop them).
