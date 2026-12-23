@@ -35,7 +35,18 @@ export const me = defineQuery({
       select: {
         roles: true,
         status: true,
-        org: { select: { id: true, name: true, slug: true, kinds: true, isSandbox: true } },
+        org: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            kinds: true,
+            isSandbox: true,
+            district: true,
+            state: true,
+            gstin: true,
+          },
+        },
       },
     });
     return {
@@ -46,6 +57,9 @@ export const me = defineQuery({
         orgSlug: m.org.slug,
         kinds: m.org.kinds,
         isSandbox: m.org.isSandbox,
+        district: m.org.district,
+        state: m.org.state,
+        gstin: m.org.gstin,
         roles: m.roles,
         status: m.status,
       })),

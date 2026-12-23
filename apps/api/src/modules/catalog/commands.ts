@@ -2,6 +2,10 @@
 import { v7 as uuidv7 } from 'uuid';
 
 import {
+  CatalogSeedDefaultsInput,
+  CatalogSeedDefaultsOutput,
+  DEMO_LABEL,
+  DEMO_SPEC_TEMPLATE_NAME,
   MaterialCreateInput,
   MaterialDTO,
   SpecCreateInput,
@@ -16,6 +20,8 @@ import {
 import { roles } from '../../core/authz/roles.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
+import { MATERIALS } from '../sandbox/seed/catalog.js';
+import { DEMO_PARAMS } from '../sandbox/seed/demoSpecs.js';
 
 import {
   isUniqueViolation,
@@ -358,5 +364,138 @@ export const specVersionRetire = defineCommand({
     );
   },
   audit: (_input, out) => [{ entityType: 'SPEC_VERSION', entityId: out.id, after: out }],
+  copilot: { expose: true },
+});
+
+// ───────────── Starter catalog (onboarding step 4, P58) ─────────────
+
+export const catalogSeedDefaults = defineCommand({
+  name: 'catalog.seedDefaults',
+  tier: 'WRITE',
+  roles: CATALOG,
+  input: CatalogSeedDefaultsInput,
+  output: CatalogSeedDefaultsOutput,
+  describe: {
+    en: 'Add the starter catalog: default materials and the demo spec template (as a draft)',
+    hi: 'शुरुआती सूची जोड़ें: डिफ़ॉल्ट सामग्री और डेमो विनिर्देश टेम्पलेट (ड्राफ़्ट के रूप में)',
+    mr: 'सुरुवातीची यादी जोडा: डीफॉल्ट साहित्य आणि डेमो विनिर्देश साचा (मसुदा म्हणून)',
+  },
+  handler: async (ctx, input, tx) => {
+    // Materials are global (SDD §9.2): make sure each chosen default exists, never edit an existing row.
+    const materials = [];
+    for (const key of input.materials) {
+      const m = MATERIALS.find((x) => x.key === key);
+      if (!m) throw new AppError('E_VALIDATION', { message: 'Unknown default material.' });
+      const where = {
+        botanicalName_plantPart: { botanicalName: m.botanicalName, plantPart: m.plantPart },
+      };
+      const row =
+        (await tx.material.findUnique({ where })) ??
+        (await tx.material.create({
+          data: {
+            id: uuidv7(),
+            botanicalName: m.botanicalName,
+            plantPart: m.plantPart,
+            commonNames: [...m.commonNames],
+            regionalNames: { hi: [...m.hi], mr: [...m.mr] },
+            createdByOrg: ctx.orgId,
+          },
+        }));
+      materials.push(toMaterialDTO(row));
+    }
+
+    let specId: string | null = null;
+    let specVersionId: string | null = null;
+    if (input.specTemplate) {
+      // One template per org: a second call returns the existing one (idempotent by name).
+      const existing = await tx.spec.findFirst({
+        where: { orgId: ctx.orgId, name: DEMO_SPEC_TEMPLATE_NAME },
+        include: { versions: { orderBy: { version: 'desc' }, take: 1, select: { id: true } } },
+      });
+      if (existing) {
+        specId = existing.id;
+        specVersionId = existing.versions[0]?.id ?? null;
+      } else {
+        const ash = MATERIALS[0];
+        const material =
+          (await tx.material.findUnique({
+            where: {
+              botanicalName_plantPart: {
+                botanicalName: ash.botanicalName,
+                plantPart: ash.plantPart,
+              },
+            },
+          })) ??
+          (await tx.material.create({
+            data: {
+              id: uuidv7(),
+              botanicalName: ash.botanicalName,
+              plantPart: ash.plantPart,
+              commonNames: [...ash.commonNames],
+              regionalNames: { hi: [...ash.hi], mr: [...ash.mr] },
+              createdByOrg: ctx.orgId,
+            },
+          }));
+        const spec = await tx.spec.create({
+          data: {
+            id: uuidv7(),
+            orgId: ctx.orgId,
+            materialId: material.id,
+            form: 'POWDER',
+            name: DEMO_SPEC_TEMPLATE_NAME,
+          },
+        });
+        // A DRAFT version: approving a spec is RESERVED for a QA manager (SDD §11), never seeded.
+        const version = await tx.specVersion.create({
+          data: {
+            id: uuidv7(),
+            specId: spec.id,
+            version: 1,
+            status: 'DRAFT',
+            isDemo: true,
+            sourceRef: DEMO_LABEL,
+            notes: DEMO_LABEL,
+            parameters: {
+              create: DEMO_PARAMS.map((p, i) => ({
+                id: uuidv7(),
+                code: p.code,
+                name: p.name,
+                unit: p.unit,
+                method: p.method,
+                limitType: p.limitType,
+                min: p.min ?? null,
+                max: p.max ?? null,
+                requirement: 'REQUIRED' as const,
+                displayOrder: i,
+              })),
+            },
+          },
+        });
+        specId = spec.id;
+        specVersionId = version.id;
+      }
+    }
+    return { materials, specId, specVersionId };
+  },
+  audit: (input, out) =>
+    out.specId
+      ? [
+          {
+            entityType: 'SPEC',
+            entityId: out.specId,
+            after: {
+              name: DEMO_SPEC_TEMPLATE_NAME,
+              specVersionId: out.specVersionId,
+              seeded: input,
+            },
+          },
+        ]
+      : [
+          {
+            entityType: 'MATERIAL',
+            entityId: out.materials[0]?.id ?? '',
+            after: { seeded: input },
+          },
+        ],
   copilot: { expose: true },
 });

@@ -192,3 +192,33 @@ export const SpecCompareOutput = z.object({
 export type SpecParameterDTO = z.infer<typeof SpecParameterDTO>;
 export type SpecVersionDTO = z.infer<typeof SpecVersionDTO>;
 export type MaterialDTO = z.infer<typeof MaterialDTO>;
+
+// ── Starter catalog (onboarding step 4, P58) ──
+/** The five default materials a new org is offered; keys match the sandbox catalog seed. */
+export const DEFAULT_MATERIAL_KEYS = [
+  'ashwagandha',
+  'shatavari',
+  'giloy',
+  'amla',
+  'brahmi',
+] as const;
+export type DefaultMaterialKey = (typeof DEFAULT_MATERIAL_KEYS)[number];
+export const DEMO_SPEC_TEMPLATE_NAME = 'API-style heavy metals + microbial (demo)';
+
+export const CatalogSeedDefaultsInput = z
+  .object({
+    materials: z
+      .array(z.enum(DEFAULT_MATERIAL_KEYS))
+      .max(DEFAULT_MATERIAL_KEYS.length)
+      .transform((k) => [...new Set(k)]),
+    specTemplate: z.boolean(),
+  })
+  .refine((v) => v.materials.length > 0 || v.specTemplate, {
+    error: 'Pick at least one material or the spec template.',
+  });
+export const CatalogSeedDefaultsOutput = z.object({
+  materials: z.array(MaterialDTO),
+  /** The demo spec (a DRAFT version: approval stays a QA step), or null when not requested. */
+  specId: z.uuid().nullable(),
+  specVersionId: z.uuid().nullable(),
+});

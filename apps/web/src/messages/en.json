@@ -1041,7 +1041,8 @@
       "voice": "Copilot voice replies",
       "restartTour": "Restart the Follow-the-lot tour",
       "voiceNote": "Voice uses your browser's speech engine. Where on-device recognition isn't available, audio is processed by the browser vendor."
-    }
+    },
+    "onboarding": "Workspace setup"
   },
   "passport": {
     "band": {
@@ -1339,7 +1340,8 @@
       "rateLimited": "Too many attempts. Try again in 5 minutes.",
       "exists": "An account with this email already exists. Sign in instead.",
       "generic": "Something went wrong. Try again.",
-      "unreachable": "The server didn't answer. Try again in a moment."
+      "unreachable": "The server didn't answer. Try again in a moment.",
+      "gstin": "Use the 15-character GSTIN, e.g. 27AAPFU0939F1ZV."
     },
     "waking": "Waking the server… (free tier, up to a minute)",
     "theme": "Theme"
@@ -1361,5 +1363,65 @@
     "goSignIn": "Go to sign in",
     "invalid": "This invite link isn't valid.",
     "joined": "You've joined {org}."
+  },
+  "onboarding": {
+    "skip": "Skip for now",
+    "stepper": "Setup progress",
+    "stepOf": "Step {n} of 4",
+    "steps": {
+      "org": "Your organisation",
+      "site": "First site",
+      "team": "Invite your team",
+      "catalog": "Starter catalog"
+    },
+    "org": {
+      "name": "Org name",
+      "type": "Org type",
+      "state": "State",
+      "statePlaceholder": "Choose a state",
+      "gstin": "GSTIN",
+      "gstinHint": "Optional. 15 characters."
+    },
+    "site": {
+      "name": "Site name",
+      "type": "Type",
+      "district": "District",
+      "state": "State",
+      "note": "You can add more later."
+    },
+    "team": {
+      "email": "Email",
+      "role": "Role",
+      "rolePlaceholder": "Choose a role",
+      "add": "Add another",
+      "remove": "Remove row {n}",
+      "max": "Up to 10 invites at a time.",
+      "send": "Send invites",
+      "skip": "Skip",
+      "sent": "{count, plural, one {{n} invite created.} other {{n} invites created.}}",
+      "linksNote": "No email is sent on the free tier: share each link yourself.",
+      "copy": "Copy link",
+      "copied": "Link copied."
+    },
+    "catalog": {
+      "materials": "Default materials",
+      "template": "Spec template",
+      "templateNote": "Added as a draft. A QA manager approves it before use. Demo values, not official limits.",
+      "finish": "Finish"
+    },
+    "materials": {
+      "ashwagandha": "Ashwagandha root",
+      "shatavari": "Shatavari root",
+      "giloy": "Guduchi stem",
+      "amla": "Amla fruit",
+      "brahmi": "Brahmi herb"
+    },
+    "continue": "Continue",
+    "back": "Back",
+    "done": {
+      "title": "You're set up.",
+      "firstLot": "Record your first lot",
+      "myWork": "Go to My Work"
+    }
   }
 }

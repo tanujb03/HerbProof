@@ -13,6 +13,20 @@ export interface ManifestEntry {
 export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly ManifestEntry[] } = {
   "commands": [
     {
+      "name": "catalog.seedDefaults",
+      "tier": "WRITE",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN",
+        "QA_MANAGER"
+      ],
+      "describe": {
+        "en": "Add the starter catalog: default materials and the demo spec template (as a draft)",
+        "hi": "शुरुआती सूची जोड़ें: डिफ़ॉल्ट सामग्री और डेमो विनिर्देश टेम्पलेट (ड्राफ़्ट के रूप में)",
+        "mr": "सुरुवातीची यादी जोडा: डीफॉल्ट साहित्य आणि डेमो विनिर्देश साचा (मसुदा म्हणून)"
+      }
+    },
+    {
       "name": "evidence.supersede",
       "tier": "WRITE",
       "scope": "ORG",
@@ -295,7 +309,7 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "ORG_ADMIN"
       ],
       "describe": {
-        "en": "Update your organisation's name, kinds or location",
+        "en": "Update your organisation's name, kinds, location or GSTIN",
         "hi": "अपने संगठन का नाम, प्रकार या स्थान बदलें",
         "mr": "तुमच्या संस्थेचे नाव, प्रकार किंवा ठिकाण बदला"
       }

@@ -330,6 +330,8 @@ model Organization {
   kinds     OrgKind[]
   district  String?
   state     String?
+  /// GSTIN (optional, onboarding step 1): 2 digits + 13 upper-case alphanumerics.
+  gstin     String?
   isSandbox Boolean   @default(false) @map("is_sandbox")
   createdBy String    @map("created_by") @db.Uuid
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)

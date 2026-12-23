@@ -76,6 +76,7 @@ export interface Commands {
   'investigation.raise': IO<typeof S.InvestigationRaiseInput, typeof S.InvestigationRaiseDTO>;
   'investigation.clear': IO<typeof S.InvestigationClearInput, typeof S.InvestigationClearDTO>;
   'material.create': IO<typeof S.MaterialCreateInput, typeof S.MaterialDTO>;
+  'catalog.seedDefaults': IO<typeof S.CatalogSeedDefaultsInput, typeof S.CatalogSeedDefaultsOutput>;
   'spec.create': IO<typeof S.SpecCreateInput, typeof S.SpecDTO>;
   'specVersion.createDraft': IO<typeof S.SpecVersionCreateDraftInput, typeof S.SpecVersionDTO>;
   'specVersion.updateDraft': IOx<

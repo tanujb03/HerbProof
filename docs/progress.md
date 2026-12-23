@@ -245,6 +245,12 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P57 · Forms:** react-hook-form 7.94.0 + @hookform/resolvers 7.0.24 (7.0.25 was younger than pnpm's minimum release age) + better-auth 1.7.29 client (same version as the API). The shared auth schemas use message keys (`auth.errors.*`) as their zod messages, so one schema serves en/hi/mr.
 - **P57 · Auth theme:** the auth wrapper is dark unless `hp.theme` is explicitly `light` (a small inline script sets it before first paint; the pill in the header switches it). `system` on auth means dark, as the spec says.
 - **P57 · Specimen poster:** `public/auth/specimen.avif` comes with P87; until then a placeholder (resin-gradient block, root sketch, HUD brackets, readouts) stands in, as the prompt says. Submit loader: static `•••` in place of the label at a fixed width (no new animation primitive).
+- **P58 · GSTIN:** the org had no GSTIN column. Added nullable `organization.gstin` (migration `org_gstin`, DB CHECK `^[0-9]{2}[A-Z0-9]{13}$`, same as the shared zod pattern; input is upper-cased, '' clears); `org.update` accepts it; `OrgDTO` and `me` memberships return it (with `district`, `state`, for step 1 prefill and resume). No rule affected.
+- **P58 · `catalog.seedDefaults`:** added as the prompt says. Materials are a global catalog (SDD §9.2), so "copy into the org" means: make sure each chosen default exists (create only, never edit an existing row). The demo spec template is created for the org with a **DRAFT** version (demo values, `isDemo`), not APPROVED: approval is RESERVED for a QA manager (R11), so seeding never bypasses it. Idempotent by template name. Roles: ORG_ADMIN, QA_MANAGER (catalog group). Matrix entry added.
+- **P58 · Step fields follow the API:** org type = the 4 API org kinds (not the 5 signup labels); site type = the API `SiteType` (Wild-collected / Cultivated), not "Forest collection / Warehouse / Processing unit / Laboratory / Factory" (no such enum); no village/town field (no column; district + state are stored). `KIND_ROLES` / `rolesForKinds` moved to `@herbproof/shared` so the invite role select is filtered by org kind exactly as the API grants roles.
+- **P58 · Resume:** steps 1, 2 and 4 are derived from server data (org state set, site count, template spec present); step 3 is done when the org has more than one member, else by a local mark set on "Send invites" or "Skip" (a skipped step leaves no server trace). A signed-in user with no workspace is sent to onboarding, whose step 1 then calls `org.create` instead of `org.update`. Non-admins are redirected to `/app`.
+- **P58 · Invites on the free tier:** no email is sent (SDD §17), so step 3 shows each created invite link with a Copy button.
+- **P58 · Motion:** steps enter with FadeUp (y 8 → 0) instead of a horizontal slide (no x-slide primitive in the kit); the lime bar under the current step slides with SlidingIndicator (MI-17). The finishing "first lot code scrambles" beat is skipped (no lot exists yet); "Go to My Work" uses the MI-19 wipe.
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -257,6 +263,7 @@ Things to do in production during P95, gathered from earlier prompts:
 - **Screen 08 (lot create), 20 Dec (owner decision, closes chapter 08 open item 4):** the Form select follows the API's `Form` enum (FRESH, DRIED_WHOLE, CUT, POWDER, OTHER; labels `lots.form.*`). "Extract" is removed: it is a manufactured product, not a raw-material form. `docs/design/screens/08-lot-create.md` and the built promptbook (`09-ui-screens.md`) are updated; the Screens canvas artboard still shows "Fresh / Dried / Powder / Extract" (the spec wins).
 - **Screen 06 (My Work), 7 Dec:** QA_MANAGER gains the section `affected_own_stock` ("affected — own stock") after `open_investigations`, at the owner's request (raiser's own lots in an investigation it raised). Update the canvas/spec when the My Work screen is built.
 
+- **Screen 05 (onboarding), 23 Dec:** "onboarding is reachable from Settings" waits for the Settings screen (P72); the message `settings.onboarding` is ready. Site types and the missing village/town field follow the API (see Deviations P58).
 ---
 
 ## 2026-12-04 · Day 1
@@ -577,13 +584,6 @@ Free space, before → after: **C: 19 GB → 19 GB**, **D: 3.4 GB → 32 GB** (6
 - **Deleted `D:\Tools\to-delete\`** (1.4 GB: `ms-playwright-dup-from-c` 744 MB, a copy of Chromium 1255 etc. moved off C: on 20 Dec; `partial-pnpm-store-copy` 638 MB, a half-copied pnpm store). Checked first: no launcher, workspace config or junction points into it. The live store is `D:\.pnpm-store\v11`, the browsers `D:\Tools\ms-playwright`, Node `D:\Tools\node`. My `rm -rf` was refused by the permission check; the owner then asked for it by command (`Remove-Item -Recurse -Force`). D: went 5.0 → 6.3 GB free.
 - **Docker disk compacted** (owner gave the UAC click, 22 Dec 22:19): `scripts/compact-docker-disk.ps1` ran clean (diskpart attach read-only → compact → detach). `docker_data.vhdx` **30.8 GB → 5.6 GB**; D: free **6.2 GB → 31.5 GB**. Docker Desktop restarted. Data checked afterwards: `herbproof` DB has 79 lots and 1,912 audit events. Closes chapter 08 open item 1.
 
-### Next session starts here
-1. `df -h /c /d` (end of 22 Dec: C: 19 GB, D: 32 GB free). Re-run `scripts/compact-docker-disk.ps1` (owner's admin click) whenever `docker_data.vhdx` grows past ~20 GB.
-2. Start the databases: `docker compose -f infra/docker-compose.yml up -d` (stopped at session end). The first `pnpm build`/`pnpm dev` rebuilds `.next` and the Turbo cache (about 0.9 GB).
-3. Confirm CI is green on the last commit (`gh run list --limit 3`; green on `ad3a435`).
-4. Chapter 09 starts with **P57 · Auth + invite screens** (`docs/promptbook/09-ui-screens.md`). For every screen: the `frontend-design` skill first; motion only from `components/motion` (catalogue ids; ask before adding an entry); screenshots at 1440/390 in both themes into `docs/reports/assets/chapter-09/`.
-5. Motion primitives waiting for their screens: MI-04/09/14/15/16/26 (forms, lists), MI-23 (trace graph), MI-24/25 (Copilot), MI-19/21/29/31 (showcase).
-
 ## 2026-12-23 · Chapter 09a (P57–P62)
 Start: C: 19 GB, D: 32 GB free. CI green on `0c8daee`. Databases started.
 
@@ -593,3 +593,17 @@ Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 66, web 117, a
 Deviations: see Deviations (P57 ×6).
 Design drift: none seen against the spec (poster is the documented placeholder).
 Next: P58
+
+### P58 · Onboarding
+Changes: API — migration `org_gstin`; `org.update` GSTIN; `me` memberships with district/state/gstin; command `catalog.seedDefaults` (+ matrix entry, manifest); `test/onboarding.test.ts` (5). Shared — `KIND_ROLES`/`rolesForKinds` (enums), `GSTIN_RE`, `DEFAULT_MATERIAL_KEYS`, `DEMO_SPEC_TEMPLATE_NAME`, `CatalogSeedDefaultsInput/Output`. Web — route `app/[locale]/app/onboarding`; `features/onboarding/{OnboardingPage,resume}` (+ test); `components/domain/Stepper` (+ test); AppShell renders onboarding without the sidebar and sends a user with no workspace there; registry + invalidations for `catalog.seedDefaults`; messages `onboarding.*`, `auth.errors.gstin`, `settings.onboarding` (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 66, web 127, api 579) · web build ✓ · walked through in the browser: sign up → step 1 (state + GSTIN) → step 2 (site) → step 3 (roles offered: Admin, Processor for a processor org; one invite, link shown) → step 4 → reload resumes at step 4 → Finish → success card · screenshots `docs/reports/assets/chapter-09a/p58-*` (1440 light steps 1–4 + done, 1440 dark done, 390 dark with errors, 390 light).
+Deviations: see Deviations (P58 ×6).
+Design drift: Settings entry point waits for P72 (logged).
+Next: P59
+
+### Next session starts here
+1. `df -h /c /d` (at halt, 23 Dec: C: 18 GB, D: 31 GB free). The dev server was stopped; the Docker databases are still running (`docker compose -f infra/docker-compose.yml stop` to stop them).
+2. **Finish P58** from the "IN PROGRESS" list just above (the working tree holds the half-built prompt; `git status` shows it). Then P59–P62, then `/code-review` on the chapter diff, `docs/reports/chapter-09a.md`, and a handoff note for 09b (P63–P68).
+3. Done this chapter so far: **P57** (`e53e49a`, not pushed). Screenshots go to `docs/reports/assets/chapter-09a/`; the Playwright MCP plugin works (its session files in `.playwright-mcp/` are git-ignored). Use `browser_run_code_unsafe` for multi-step captures.
+4. Reusable pieces from P57: `components/domain/FormField` (label/hint/error + MI-15/16), `components/auth/AuthParts` (`FormBanner`, `useColdHint`), `lib/auth/client` (`auth.signIn/signUp`, `authErrorKey`), the message-merge helper idea (patch JSON per locale).
+5. Motion primitives still waiting for their screens: MI-04/09/14/15/16/26 (forms, lists), MI-23 (trace graph), MI-24/25 (Copilot), MI-19/21/29/31 (showcase).

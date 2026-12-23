@@ -9,6 +9,7 @@ const specs = ['spec.list', 'spec.get', 'spec.compare'] as const;
 
 export const catalogInvalidations = {
   'material.create': ['material.search'],
+  'catalog.seedDefaults': ['material.search', ...specs],
   'spec.create': specs,
   'specVersion.createDraft': specs,
   'specVersion.updateDraft': specs,

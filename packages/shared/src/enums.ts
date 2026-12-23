@@ -19,6 +19,19 @@ export const Role = {
 } as const;
 export type Role = (typeof Role)[keyof typeof Role];
 
+/** The working roles each org kind needs (SDD §4.1–§4.2). ORG_ADMIN is valid for every kind. */
+export const KIND_ROLES: Record<OrgKind, Role[]> = {
+  COLLECTOR: ['COLLECTOR'],
+  PROCESSOR: ['PROCESSOR'],
+  LAB: ['LAB_TECH', 'LAB_SIGNATORY'],
+  MANUFACTURER: ['QA_MANAGER'],
+};
+
+/** Roles that make sense in an org of these kinds: ORG_ADMIN + each kind's working roles. */
+export function rolesForKinds(kinds: readonly OrgKind[]): Role[] {
+  return [...new Set<Role>(['ORG_ADMIN', ...kinds.flatMap((k) => KIND_ROLES[k])])];
+}
+
 export const MembershipStatus = {
   ACTIVE: 'ACTIVE',
   SUSPENDED: 'SUSPENDED',

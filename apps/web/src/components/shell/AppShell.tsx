@@ -4,6 +4,7 @@
 // Copilot bar slot · tour host · ⌘K palette · shortcuts · mobile drawer + bottom nav. The sidebar and
 // top bar stay static across route changes. Signed-out visitors get a sign-in state.
 import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
 
 import { ColdStart } from '@/components/states/ColdStart';
 import { EmptyState } from '@/components/states/EmptyState';
@@ -59,6 +60,14 @@ function ShellInner({ children }: { children: ReactNode }) {
   const router = useRouter();
   const mywork = useMyWork();
   const { waking } = useWaking();
+  const pathname = usePathname();
+  // Onboarding (screen 05) is a full-page column with no sidebar; it still needs the auth gate.
+  const bare = pathname === '/app/onboarding';
+  const noOrg = me.data !== undefined && memberships.length === 0;
+  useEffect(() => {
+    // A signed-in user with no workspace yet starts at onboarding (step 1 creates the org).
+    if (noOrg && !bare) router.replace('/app/onboarding');
+  }, [noOrg, bare, router]);
 
   useShortcuts({
     palette: () => {
@@ -83,6 +92,7 @@ function ShellInner({ children }: { children: ReactNode }) {
     );
   if (me.error && !me.data)
     return <ShellError code={me.error.code} onRetry={() => void me.refetch()} />;
+  if (bare) return me.data ? <>{children}</> : <ShellSkeleton />;
   if (!me.data || !membership || !ready) return <ShellSkeleton />;
 
   const roles = membership.roles;

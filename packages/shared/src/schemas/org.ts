@@ -13,6 +13,14 @@ const roleList = z
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 
+/** GSTIN: 2 digits + 13 upper-case alphanumerics (onboarding step 1). '' clears it. */
+export const GSTIN_RE = /^[0-9]{2}[A-Z0-9]{13}$/;
+const gstin = z
+  .string()
+  .trim()
+  .transform((v) => v.toUpperCase())
+  .refine((v) => v === '' || GSTIN_RE.test(v), { error: 'gstin' });
+
 // ── Inputs ──
 export const OrgCreateInput = z.object({
   name: text(120),
@@ -35,6 +43,7 @@ export const OrgUpdateInput = z
       .optional(),
     district: optionalText(80),
     state: optionalText(80),
+    gstin: gstin.optional(),
   })
   // zod drops absent optional keys, so an empty object means nothing was sent.
   .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update.' });
@@ -59,6 +68,7 @@ export const OrgDTO = z.object({
   kinds: z.array(kind),
   district: z.string().nullable(),
   state: z.string().nullable(),
+  gstin: z.string().nullable(),
   isSandbox: z.boolean(),
   createdAt: z.string(),
 });
@@ -106,6 +116,10 @@ export const MeOutput = z.object({
       orgSlug: z.string(),
       kinds: z.array(kind),
       isSandbox: z.boolean(),
+      /** Org details for onboarding step 1 (prefill + "done" check). */
+      district: z.string().nullable(),
+      state: z.string().nullable(),
+      gstin: z.string().nullable(),
       roles: z.array(role),
       status: z.enum(MembershipStatus),
     }),

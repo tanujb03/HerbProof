@@ -1,21 +1,16 @@
 // Org module helpers: DTO mapping, slugs, invite tokens, roles implied by org kinds.
 import { createHash, randomBytes } from 'node:crypto';
 
+import { rolesForKinds } from '@herbproof/shared';
+
 import { AppError } from '../../core/errors/AppError.js';
 
 import type { Tx } from '../../db/tx.js';
 import type { MembershipDTO, OrgDTO, OrgKind, PartnerLinkDTO, Role } from '@herbproof/shared';
 
-/** The creator becomes ORG_ADMIN plus the working roles each kind needs (SDD §4.1–§4.2). */
-const KIND_ROLES: Record<OrgKind, Role[]> = {
-  COLLECTOR: ['COLLECTOR'],
-  PROCESSOR: ['PROCESSOR'],
-  LAB: ['LAB_TECH', 'LAB_SIGNATORY'],
-  MANUFACTURER: ['QA_MANAGER'],
-};
-
 export function rolesForCreator(kinds: OrgKind[]): Role[] {
-  return [...new Set<Role>(['ORG_ADMIN', ...kinds.flatMap((k) => KIND_ROLES[k])])];
+  // The creator becomes ORG_ADMIN plus the working roles each kind needs (SDD §4.1–§4.2).
+  return rolesForKinds(kinds);
 }
 
 const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567';
@@ -61,6 +56,7 @@ export function toOrgDTO(o: {
   kinds: OrgKind[];
   district: string | null;
   state: string | null;
+  gstin: string | null;
   isSandbox: boolean;
   createdAt: Date;
 }): OrgDTO {
@@ -71,6 +67,7 @@ export function toOrgDTO(o: {
     kinds: o.kinds,
     district: o.district,
     state: o.state,
+    gstin: o.gstin,
     isSandbox: o.isSandbox,
     createdAt: o.createdAt.toISOString(),
   };

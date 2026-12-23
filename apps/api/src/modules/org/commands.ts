@@ -103,7 +103,7 @@ export const orgUpdate = defineCommand({
   input: OrgUpdateInput,
   output: OrgDTO.extend({ before: OrgDTO }),
   describe: {
-    en: "Update your organisation's name, kinds or location",
+    en: "Update your organisation's name, kinds, location or GSTIN",
     hi: 'अपने संगठन का नाम, प्रकार या स्थान बदलें',
     mr: 'तुमच्या संस्थेचे नाव, प्रकार किंवा ठिकाण बदला',
   },
@@ -116,6 +116,7 @@ export const orgUpdate = defineCommand({
         ...(input.kinds !== undefined && { kinds: input.kinds }),
         ...(input.district !== undefined && { district: input.district || null }),
         ...(input.state !== undefined && { state: input.state || null }),
+        ...(input.gstin !== undefined && { gstin: input.gstin || null }),
       },
     });
     return { ...toOrgDTO(after), before: toOrgDTO(before) };
