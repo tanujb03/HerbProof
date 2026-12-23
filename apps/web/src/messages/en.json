@@ -419,7 +419,13 @@
         "investigation": "Under investigation",
         "recalled": "Recalled",
         "clearAll": "Clear all",
-        "remove": "Remove filter: {label}"
+        "remove": "Remove filter: {label}",
+        "allMaterials": "All materials",
+        "allSites": "All sites",
+        "statusDefault": "Not depleted",
+        "statusSome": "{count, plural, one {{n} status} other {{n} statuses}}",
+        "materialSearch": "Search materials",
+        "noMaterial": "No material found."
       },
       "columns": {
         "code": "Code",
@@ -437,7 +443,8 @@
         "selected": "{n} selected",
         "merge": "Merge selected",
         "requestTest": "Request test",
-        "mergeRule": "Pick two or more active lots of the same material to merge."
+        "mergeRule": "Pick two or more active lots of the same material to merge.",
+        "clear": "Clear selection"
       },
       "empty": {
         "title": "No lots yet. Record your first harvest.",
@@ -446,7 +453,12 @@
       "emptyFiltered": {
         "title": "No lots match these filters.",
         "action": "Clear filters"
-      }
+      },
+      "count": "{count, plural, one {{n} lot} other {{n} lots}}",
+      "countMore": "{n}+ lots",
+      "sortBy": "Sort by {column}",
+      "csvName": "herbproof-lots",
+      "exported": "{count, plural, one {{n} row exported.} other {{n} rows exported.}}"
     },
     "create": {
       "titleNew": "New lot",

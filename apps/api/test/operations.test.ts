@@ -9,7 +9,7 @@ import { ZodError } from 'zod';
 
 import '../src/modules/index.js';
 import { getCommand } from '../src/core/command/registry.js';
-import { runCommand } from '../src/core/command/runner.js';
+import { runCommand, runQuery } from '../src/core/command/runner.js';
 import { AppError } from '../src/core/errors/AppError.js';
 import { lockStats, resetLockStats } from '../src/core/metrics/lockTiming.js';
 import { prisma } from '../src/db/prisma.js';
@@ -123,6 +123,11 @@ describe('merge', () => {
       qtyG: 100_000n,
       initialQtyG: 100_000n,
     });
+    // lot.list reports the number of distinct inputs for DERIVED rows (screen 07 Origin column).
+    const list = (await runQuery('lot.list', { q: out.outputs[0]?.code ?? '' }, ctxOf(a))).data as {
+      inputCounts: Record<string, number>;
+    };
+    expect(list.inputCounts[child.id]).toBe(2);
     for (const id of [x.id, y.id]) {
       expect(await prisma.lot.findUniqueOrThrow({ where: { id } })).toMatchObject({
         qtyG: 0n,

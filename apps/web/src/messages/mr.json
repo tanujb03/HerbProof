@@ -419,7 +419,13 @@
         "investigation": "चौकशी सुरू",
         "recalled": "परत मागवलेले",
         "clearAll": "सर्व काढा",
-        "remove": "फिल्टर काढा: {label}"
+        "remove": "फिल्टर काढा: {label}",
+        "allMaterials": "सर्व साहित्य",
+        "allSites": "सर्व ठिकाणे",
+        "statusDefault": "संपलेले नाहीत",
+        "statusSome": "{count, plural, one {{n} स्थिती} other {{n} स्थिती}}",
+        "materialSearch": "साहित्य शोधा",
+        "noMaterial": "साहित्य सापडले नाही."
       },
       "columns": {
         "code": "कोड",
@@ -437,7 +443,8 @@
         "selected": "{n} निवडले",
         "merge": "निवडलेले एकत्र करा",
         "requestTest": "चाचणीची विनंती करा",
-        "mergeRule": "एकत्र करण्यासाठी एकाच कच्च्या मालाचे दोन किंवा अधिक सक्रिय लॉट निवडा."
+        "mergeRule": "एकत्र करण्यासाठी एकाच कच्च्या मालाचे दोन किंवा अधिक सक्रिय लॉट निवडा.",
+        "clear": "निवड काढा"
       },
       "empty": {
         "title": "अजून एकही लॉट नाही. तुमची पहिली कापणी नोंदवा.",
@@ -446,7 +453,12 @@
       "emptyFiltered": {
         "title": "या फिल्टरशी जुळणारे लॉट नाहीत.",
         "action": "फिल्टर काढा"
-      }
+      },
+      "count": "{count, plural, one {{n} लॉट} other {{n} लॉट}}",
+      "countMore": "{n}+ लॉट",
+      "sortBy": "{column} नुसार क्रम लावा",
+      "csvName": "herbproof-lots",
+      "exported": "{count, plural, one {{n} ओळ निर्यात झाली.} other {{n} ओळी निर्यात झाल्या.}}"
     },
     "create": {
       "titleNew": "नवीन लॉट",

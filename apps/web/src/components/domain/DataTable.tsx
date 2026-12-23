@@ -3,7 +3,8 @@
 // DataTable<T> (DS §9.12): TanStack Table v8. Sticky 36 px header (bg-subtle, mono 2xs uppercase,
 // muted); 40 px rows with hairline dividers; hover bg-canvas; selected row = 2 px lime left bar;
 // numeric columns right-aligned mono (`meta.numeric`); empty → the EmptyState passed in; cursor
-// pagination with a full-width "Load more" + "Showing 25 of 25+".
+// pagination with a full-width "Load more" + "Showing 25 of 25+". `selectedIds` marks several rows
+// (bulk selection); rows use the MI-09 hover (lime inset bar).
 import {
   flexRender,
   getCoreRowModel,
@@ -13,6 +14,7 @@ import {
 } from '@tanstack/react-table';
 import { useTranslations } from 'next-intl';
 
+import { rowHoverClass } from '@/components/motion/RowHover';
 import { TableSkeleton } from '@/components/states/Skeletons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -36,6 +38,8 @@ export interface DataTableProps<T> {
   caption: string;
   onRowClick?: (row: T) => void;
   selectedId?: string | null;
+  /** Rows checked for a bulk action (kept separate from the single `selectedId`). */
+  selectedIds?: ReadonlySet<string>;
   loading?: boolean;
   empty?: ReactNode;
   hasMore?: boolean;
@@ -51,6 +55,7 @@ export function DataTable<T>({
   caption,
   onRowClick,
   selectedId,
+  selectedIds,
   loading = false,
   empty,
   hasMore = false,
@@ -119,15 +124,19 @@ export function DataTable<T>({
               </tr>
             ) : (
               rows.map((row) => {
-                const selected = selectedId != null && row.id === selectedId;
+                const selected =
+                  (selectedId != null && row.id === selectedId) ||
+                  (selectedIds?.has(row.id) ?? false);
                 return (
                   <tr
                     key={row.id}
                     aria-selected={onRowClick ? selected : undefined}
+                    data-selected={selected || undefined}
                     tabIndex={onRowClick ? 0 : undefined}
                     onClick={onRowClick ? activate(row.original) : undefined}
                     onKeyDown={onRowClick ? onKey(row.original) : undefined}
                     className={cn(
+                      rowHoverClass,
                       'h-[40px] border-t border-divider transition-colors duration-[var(--dur-1)] hover:bg-bg-canvas',
                       onRowClick && 'cursor-pointer',
                       selected && 'bg-bg-canvas shadow-[inset_2px_0_0_var(--lime)]',

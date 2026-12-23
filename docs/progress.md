@@ -253,6 +253,11 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P58 · Motion:** steps enter with FadeUp (y 8 → 0) instead of a horizontal slide (no x-slide primitive in the kit); the lime bar under the current step slides with SlidingIndicator (MI-17). The finishing "first lot code scrambles" beat is skipped (no lot exists yet); "Go to My Work" uses the MI-19 wipe.
 - **P59 · My Work data:** built on the real `mywork.queue` (P47 is done, no mocks). The API already merges and de-duplicates multi-role sections in table order, so the page renders them as given. The readout strip shows the first four sections of the role (QA: reviews open, signed without review, open investigations, affected own stock). Item titles are what the API sends (botanical name + quantity for lots); the row status badge maps item kind → status family (lot, transfer, order, result, review, alert, invite). "View all →" targets screens built later (P63–P72); until then they land on the in-app 404.
 - **P59 · Motion:** counts roll from 0 only on the first visit of the browser session (`hp.mywork.rolled` in sessionStorage); the greeting focuses in through PageHeader. No task can be completed inline on My Work (every row links to its screen), so the strike-through + collapse beat has nothing to run on yet; the header has no specimen thumbnail, so MI-10 has no target here.
+- **P60 · Origin column:** `lot.list` gains `inputCounts` (DERIVED lot id → number of distinct input lots on that page; counts only, no foreign ids) for "DERIVED · 3 inputs"; covered in the merge test. `SOURCE · {district}` uses the site district (the public site view has no name).
+- **P60 · Sorting:** `lot.list` pages by `updated_at desc` with a cursor and has no sort input, so Quantity and Code sorting re-order the loaded rows (Load more to extend). Updated is the server order. No rule affected.
+- **P60 · Alert filter:** the API takes one `alert` value, so "Under investigation" and "Recalled" are mutually exclusive chips. "Request test" opens `/app/samples?request=<codes>` (screen 10, P65); "Merge selected" opens `/app/operations/new?type=merge&lots=<codes>` (P63). Both land on the in-app 404 until then.
+- **P60 · Motion:** the "first 12 rows fade up" entrance is not used (CLAUDE.md: never animate table layout in /app); rows have MI-09 hover; codes do not scramble in the table (SpecimenChip has no scramble and adding one per row would run up to 50 scrambles). The filter chip fill wipes from the left (180 ms, transform) and the sorted column's arrow rotates 180° (180 ms).
+- **P60 · URL sync:** a small `parseFilters`/`serializeFilters` pair + `router.replace` instead of `nuqs` (one more dependency for one page). Status absent = the default "not depleted"; unknown values are dropped.
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -609,6 +614,13 @@ Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 66, web 130, a
 Deviations: see Deviations (P59 ×2).
 Design drift: none.
 Next: P60
+
+### P60 · Lots list
+Changes: API `lot.list` → `inputCounts` (+ assertion in `operations.test.ts`). Web — `features/lots/{LotsListPage,filters}` (+ `filters.test.ts`), route `app/[locale]/app/lots/page.tsx`; `components/domain/MaterialCombobox` (material.search, 250 ms debounce, pinned group; reused by the lot form); `DataTable` gains `selectedIds` + MI-09 row hover; `lib/csv.ts` (RFC 4180 + formula defusing, BOM) ; messages `lots.list.{count,countMore,sortBy,filters.*,bulk.clear,csvName,exported}` (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (eslint-config 12, shared 66, web 133, api 579) · web build ✓ · live as sandbox Processor: 5 lots, DERIVED · 3 inputs, selection → bulk bar (Merge disabled for two different materials), alert filter + sort in the URL, filtered-empty state, phone cards · screenshots `p60-*`.
+Deviations: see Deviations (P60 ×5).
+Design drift: none.
+Next: P61
 
 ### Next session starts here
 1. `df -h /c /d` (at halt, 23 Dec: C: 18 GB, D: 31 GB free). The dev server was stopped; the Docker databases are still running (`docker compose -f infra/docker-compose.yml stop` to stop them).

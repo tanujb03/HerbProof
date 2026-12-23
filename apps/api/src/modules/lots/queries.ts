@@ -77,9 +77,19 @@ export const lotList = defineQuery({
     });
     const page = rows.slice(0, input.limit);
     const last = page.at(-1);
+    const derived = page.filter((l) => l.originType === 'DERIVED').map((l) => l.id);
+    const pairs = derived.length
+      ? await db.lineageEdge.groupBy({
+          by: ['childLotId', 'parentLotId'],
+          where: { childLotId: { in: derived } },
+        })
+      : [];
+    const inputCounts: Record<string, number> = {};
+    for (const p of pairs) inputCounts[p.childLotId] = (inputCounts[p.childLotId] ?? 0) + 1;
     return {
       items: page.map((l) => toLotView(l, ctx.orgId)),
       nextCursor: rows.length > input.limit && last ? encodeCursor(last.updatedAt, last.id) : null,
+      inputCounts,
     };
   },
   copilot: { expose: true },

@@ -283,6 +283,8 @@ export const LotListInput = z.object({
 export const LotListOutput = z.object({
   items: z.array(LotView),
   nextCursor: z.string().nullable(),
+  /** DERIVED lots on this page → number of distinct input lots ("DERIVED · 3 inputs"). Counts only. */
+  inputCounts: z.record(z.string(), z.number().int()),
 });
 
 export const LotGetInput = z

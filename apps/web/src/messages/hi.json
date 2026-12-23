@@ -419,7 +419,13 @@
         "investigation": "जाँच जारी",
         "recalled": "वापस मंगाए गए",
         "clearAll": "सब हटाएँ",
-        "remove": "फ़िल्टर हटाएँ: {label}"
+        "remove": "फ़िल्टर हटाएँ: {label}",
+        "allMaterials": "सभी सामग्री",
+        "allSites": "सभी स्थल",
+        "statusDefault": "समाप्त नहीं हुए",
+        "statusSome": "{count, plural, one {{n} स्थिति} other {{n} स्थितियाँ}}",
+        "materialSearch": "सामग्री खोजें",
+        "noMaterial": "कोई सामग्री नहीं मिली।"
       },
       "columns": {
         "code": "कोड",
@@ -437,7 +443,8 @@
         "selected": "{n} चुने गए",
         "merge": "चुने हुए मिलाएँ",
         "requestTest": "टेस्ट का अनुरोध करें",
-        "mergeRule": "मिलाने के लिए एक ही सामग्री के दो या अधिक सक्रिय लॉट चुनें।"
+        "mergeRule": "मिलाने के लिए एक ही सामग्री के दो या अधिक सक्रिय लॉट चुनें।",
+        "clear": "चयन हटाएँ"
       },
       "empty": {
         "title": "अभी कोई लॉट नहीं। अपनी पहली फ़सल दर्ज करें।",
@@ -446,7 +453,12 @@
       "emptyFiltered": {
         "title": "इन फ़िल्टर से कोई लॉट मेल नहीं खाता।",
         "action": "फ़िल्टर हटाएँ"
-      }
+      },
+      "count": "{count, plural, one {{n} लॉट} other {{n} लॉट}}",
+      "countMore": "{n}+ लॉट",
+      "sortBy": "{column} से क्रमबद्ध करें",
+      "csvName": "herbproof-lots",
+      "exported": "{count, plural, one {{n} पंक्ति निर्यात हुई।} other {{n} पंक्तियाँ निर्यात हुईं।}}"
     },
     "create": {
       "titleNew": "नया लॉट",
