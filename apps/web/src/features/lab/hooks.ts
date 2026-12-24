@@ -7,7 +7,10 @@ import type { CommandName, Queries } from '@/lib/api/registry';
 
 const orders = [
   'testOrder.list',
+  'testOrder.summary',
   'testOrder.get',
+  'sample.list',
+  'sample.summary',
   'mywork.queue',
   'lot.get',
   'lot.records',
@@ -17,12 +20,16 @@ const results = [
   'resultSet.evaluate',
   'testOrder.get',
   'testOrder.list',
+  'testOrder.summary',
+  'sample.list',
+  'sample.summary',
   'mywork.queue',
 ] as const;
 
 export const labInvalidations = {
   'sample.create': [
     'sample.list',
+    'sample.summary',
     'lot.get',
     'lot.records',
     'lot.list',
@@ -30,7 +37,7 @@ export const labInvalidations = {
     'lot.history',
     'mywork.queue',
   ],
-  'sample.send': ['sample.list', 'lot.get', 'lot.records', 'mywork.queue'],
+  'sample.send': ['sample.list', 'sample.summary', 'lot.get', 'lot.records', 'mywork.queue'],
   'testOrder.request': orders,
   'testOrder.retest': orders,
   'testOrder.accept': orders,

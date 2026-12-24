@@ -272,6 +272,7 @@ async function history(w: World) {
   const kg = () =>
     `${String(5 + Math.floor(rand() * 140))}.${String(Math.floor(rand() * 1000)).padStart(3, '0')}`;
 
+  const powders: { lotId: string; material: MaterialKey | undefined }[] = [];
   const groups = Array.from({ length: 5 }, (_, g) => {
     const material = others[g % others.length] as MaterialKey;
     return orgs.map((org) => ({ org, material, qty: kg(), date: day() }));
@@ -296,35 +297,177 @@ async function history(w: World) {
         ),
         3,
       );
-      await run('operation.merge', { lotIds: lots.map((l) => l.id) }, as('sunil', 'agg'));
+      const merged = (
+        await run<OpOut>('operation.merge', { lotIds: lots.map((l) => l.id) }, as('sunil', 'agg'))
+      ).outputs[0];
+      if (merged) powders.push(await toPowderAtY(merged.lotId, group[0]?.material, lots));
     }),
     2,
   );
+  // The lab history (Manufacturer Y, Shree Labs) and the loose lots (collector groups) touch
+  // different orgs and lots: run them side by side.
+  await Promise.all([
+    labHistory(w, powders),
+    pool(
+      loose.map((l) => async () => {
+        if (l.draft) {
+          await run(
+            'lot.createDraft',
+            {
+              materialId: w.materials[l.material],
+              form: 'FRESH',
+              qtyKg: l.qty,
+              siteId: SITES[l.org].id,
+              collectorNames: ['Asha P.'],
+            },
+            as('asha', l.org),
+          );
+        } else {
+          await declare(l.org, w, l.material, l.qty, l.date, l.org);
+        }
+      }),
+    ),
+  ]);
+}
+
+/** Process a merged history lot into powder at the aggregator and ship it to Manufacturer Y. */
+async function toPowderAtY(
+  mergedId: string,
+  material: MaterialKey | undefined,
+  inputs: readonly Lot[],
+): Promise<{ lotId: string; material: MaterialKey | undefined }> {
+  const inG = inputs.reduce((a, l) => a + BigInt(l.qtyKg.replace('.', '')), 0n);
+  const lossG = inG / 25n; // 4 % moisture
+  const outKg = (g: bigint) =>
+    `${(g / 1000n).toString()}.${(g % 1000n).toString().padStart(3, '0')}`;
+  const powder = (
+    await run<OpOut>(
+      'operation.process',
+      {
+        inputs: [{ lotId: mergedId, qtyKg: outKg(inG) }],
+        steps: ['CLEAN', 'DRY', 'GRIND'],
+        outputForm: 'POWDER',
+        outputKg: outKg(inG - lossG),
+        losses: [{ category: 'MOISTURE', qtyKg: outKg(lossG) }],
+      },
+      as('sunil', 'agg'),
+    )
+  ).outputs[0];
+  if (!powder) throw new Error('history process');
+  await ship(powder.lotId, ['sunil', 'agg'], ['farah', 'my'], outKg(inG - lossG));
+  return { lotId: powder.lotId, material };
+}
+
+const HISTORY_RESULTS = (pb: string) => [
+  ok('FOREIGN_MATTER', '0.8', '%', 'Visual / sieve'),
+  ok('TOTAL_ASH', '6.2', '%', 'Gravimetric'),
+  ok('ACID_INSOLUBLE_ASH', '0.5', '%', 'Gravimetric'),
+  ok('LOD', '7.9', '%', 'Gravimetric'),
+  ok('ALCOHOL_SOLUBLE_EXTRACTIVE', '16', '%', 'Gravimetric'),
+  ok('WATER_SOLUBLE_EXTRACTIVE', '22', '%', 'Gravimetric'),
+  ok('PB', pb, 'ppm', 'ICP-MS'),
+  { code: 'CD', loq: '0.2', unit: 'ppm', method: 'ICP-MS', valueText: '<0.2' },
+  ok('AS', '0.6', 'ppm', 'ICP-MS'),
+  ok('HG', '0.03', 'ppm', 'ICP-MS'),
+  ok('TAMC', '4100', 'cfu/g', 'Plate count'),
+  ok('SALMONELLA', '0', 'per 25 g', 'Enrichment culture'),
+];
+
+/**
+ * Manufacturer Y's lab history (v1.3 density, screens 15–16): 12 samples on the five history
+ * powders, spread over every stage — not sent (with and without an order), new at Shree Labs, in
+ * progress, submitted for signing, returned, and signed (one non-conforming). Deterministic.
+ */
+async function labHistory(
+  w: World,
+  powders: readonly { lotId: string; material: MaterialKey | undefined }[],
+) {
+  const stages = [
+    'TAKEN',
+    'REQUESTED',
+    'SENT',
+    'SENT',
+    'ACCEPTED',
+    'ACCEPTED',
+    'SUBMITTED',
+    'RETURNED',
+    'SIGNED',
+    'SIGNED',
+    'SIGNED',
+    'SIGNED_FAIL',
+  ] as const;
+  const farah = as('farah', 'my');
+  const ravi = as('ravi', 'shree');
+  const iyer = as('iyer', 'shree');
   await pool(
-    loose.map((l) => async () => {
-      if (l.draft) {
+    stages.map((stage, i) => async () => {
+      const p = powders[i % powders.length];
+      const specVersionId = p?.material ? w.specs.historyY[p.material] : undefined;
+      if (!p || !specVersionId) return;
+      const s = await run(
+        'sample.create',
+        {
+          lotId: p.lotId,
+          qtyKg: i % 2 ? '0.25' : '0.4',
+          sealId: `SEAL-H${String(i + 1).padStart(2, '0')}`,
+        },
+        farah,
+      );
+      if (stage === 'TAKEN') return;
+      const order = await run<{ id: string; spec: { parameters: { id: string; code: string }[] } }>(
+        'testOrder.request',
+        { sampleId: s.id, labOrgId: ORGS.shree.id, specVersionId },
+        farah,
+      );
+      if (stage === 'REQUESTED') return;
+      await run('sample.send', { sampleId: s.id, testOrderId: order.id }, farah);
+      if (stage === 'SENT') return;
+      await run('testOrder.accept', { testOrderId: order.id }, ravi);
+      if (stage === 'ACCEPTED') return;
+      const pid = new Map(order.spec.parameters.map((x) => [x.code, x.id]));
+      const draft = await run<{ id: string; rowVersion: number }>(
+        'resultSet.saveDraft',
+        {
+          testOrderId: order.id,
+          results: HISTORY_RESULTS(stage === 'SIGNED_FAIL' ? '14.2' : '1.4').map(
+            ({ code, ...r }) => ({ parameterId: pid.get(code) ?? '', ...r }),
+          ),
+        },
+        ravi,
+      );
+      const coa = await run(
+        'evidence.upload',
+        { linkedType: 'TEST_ORDER', linkedId: order.id, fileName: 'CoA-demo.pdf', bytes: COA() },
+        ravi,
+      );
+      const submitted = await run<{ id: string; rowVersion: number }>(
+        'resultSet.submit',
+        { resultSetId: draft.id, expectedRowVersion: draft.rowVersion, coaEvidenceId: coa.id },
+        ravi,
+      );
+      if (stage === 'SUBMITTED') return;
+      if (stage === 'RETURNED') {
         await run(
-          'lot.createDraft',
-          {
-            materialId: w.materials[l.material],
-            form: 'FRESH',
-            qtyKg: l.qty,
-            siteId: SITES[l.org].id,
-            collectorNames: ['Asha P.'],
-          },
-          as('asha', l.org),
+          'resultSet.return',
+          { resultSetId: submitted.id, reason: 'TAMC method missing the dilution factor' },
+          iyer,
         );
-      } else {
-        await declare(l.org, w, l.material, l.qty, l.date, l.org);
+        return;
       }
+      await run(
+        'resultSet.sign',
+        { resultSetId: submitted.id, expectedRowVersion: submitted.rowVersion },
+        iyer,
+      );
     }),
+    6,
   );
 }
 
 /** The base world before the story: the healthy chain and the history. */
 export async function baseStory(w: World): Promise<void> {
-  await shatavariChain(w);
-  await history(w);
+  // Independent lots (codes are not part of the story's fixed set): run side by side.
+  await Promise.all([shatavariChain(w), history(w)]);
 }
 
 const checkpoint = (c: Checkpoint) =>

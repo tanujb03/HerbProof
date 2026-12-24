@@ -8,16 +8,25 @@ import { orderedPair } from '../../../core/authz/policies.js';
 import { prisma } from '../../../db/prisma.js';
 import { ORGS, PARTNERS, SANDBOX_ORG_IDS, SITES, USERS, type OrgKey } from '../ids.js';
 
-import { seedCatalog, type MaterialKey } from './catalog.js';
+import { MATERIALS, seedCatalog, type MaterialKey } from './catalog.js';
 import { createDemoSpec, DEMO_PARAMS } from './demoSpecs.js';
 
 export interface World {
   materials: Record<MaterialKey, string>;
-  specs: { ashwaX: string; ashwaY: string; shatavariY: string };
+  specs: {
+    ashwaX: string;
+    ashwaY: string;
+    shatavariY: string;
+    /** Manufacturer Y's powder specs for the history materials (lab volume, screens 15–16). */
+    historyY: Partial<Record<MaterialKey, string>>;
+  };
 }
 
 /** The fixed story test-order code (prompt P48): no real order may ever get it. */
 export const STORY_TEST_ORDER = 'TO-2026-000041';
+
+/** The history group materials that go on to Manufacturer Y's lab history (story.ts `history`). */
+export const HISTORY_LAB_MATERIALS = ['giloy', 'tulsi', 'brahmi', 'amla', 'haritaki'] as const;
 
 /**
  * Delete every row that belongs to the sandbox orgs, in foreign-key order, in one transaction.
@@ -198,6 +207,21 @@ async function restoreIdentities(): Promise<World> {
             'Shatavari root powder',
             DEMO_PARAMS.filter((p) => p.code !== 'WITHANOLIDES'),
           ),
+          historyY: await (async () => {
+            // One at a time: an interactive transaction runs one query at a time anyway.
+            const out: Partial<Record<MaterialKey, string>> = {};
+            for (const k of HISTORY_LAB_MATERIALS) {
+              const name = MATERIALS.find((m) => m.key === k)?.commonNames[0] ?? k;
+              out[k] = await spec(
+                ORGS.my.id,
+                USERS.farah.id,
+                materials[k],
+                `${name} powder`,
+                DEMO_PARAMS.filter((p) => p.code !== 'WITHANOLIDES'),
+              );
+            }
+            return out;
+          })(),
         },
       };
     },

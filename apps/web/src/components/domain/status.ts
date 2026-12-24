@@ -34,7 +34,7 @@ export const familyIcon: Record<StatusFamily, LucideIcon> = {
 };
 
 export type StatusKind =
-  'lot' | 'transfer' | 'order' | 'result' | 'review' | 'verdict' | 'alert' | 'invite';
+  'lot' | 'transfer' | 'order' | 'result' | 'review' | 'verdict' | 'alert' | 'invite' | 'sample';
 
 type Entry = readonly [StatusFamily, LucideIcon?];
 
@@ -84,6 +84,13 @@ const MAP: Record<StatusKind, Record<string, Entry>> = {
     INCOMPLETE: ['warn'],
   },
   alert: { UNDER_INVESTIGATION: ['investigation'], RECALLED: ['bad'] },
+  sample: {
+    NOT_SENT: ['neutral'],
+    AT_LAB: ['warn'],
+    RETURNED: ['warn', CircleQuestionMark],
+    SIGNED: ['ok'],
+    CLOSED: ['neutral'],
+  },
 };
 
 export function statusStyle(

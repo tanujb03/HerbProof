@@ -117,6 +117,13 @@
       "PENDING": "Pending",
       "ACCEPTED": "Used",
       "EXPIRED": "EXPIRED"
+    },
+    "sample": {
+      "NOT_SENT": "Not sent",
+      "AT_LAB": "At the lab",
+      "RETURNED": "Returned",
+      "SIGNED": "Signed",
+      "CLOSED": "Closed"
     }
   },
   "evidence": {
@@ -902,21 +909,54 @@
   "lab": {
     "samples": {
       "title": "Samples",
-      "description": "Samples taken from your lots and where they went.",
+      "description": "Material taken from a lot for testing. Sample mass leaves the lot’s balance.",
       "take": "Take a sample",
       "columns": {
         "sample": "Sample",
         "lot": "From lot",
         "mass": "Mass",
-        "order": "Test order",
-        "status": "Status"
+        "order": "Test order · lab",
+        "status": "Status",
+        "action": "Action"
       },
       "viewOrder": "View order",
       "send": "Send to lab",
       "mass": "Sample mass",
       "after": "Lot after sampling: {qty}",
       "requestNow": "Request a test now",
-      "empty": "No samples yet. Take one from an active lot."
+      "empty": "No samples yet. Take one from an active lot.",
+      "takeHint": "The sample mass is taken out of the lot.",
+      "lot": "From lot",
+      "seal": "Seal ID",
+      "optional": "Optional",
+      "tooMuch": "The sample can’t be more than the lot holds.",
+      "taken": "{code} taken.",
+      "takeAndRequest": "Take sample and request a test",
+      "takeOnly": "Take sample",
+      "sent": "{code} sent to the lab.",
+      "requestTest": "Request test",
+      "summary": {
+        "label": "Samples summary",
+        "notSent": "Not sent",
+        "atLab": "At the lab",
+        "signed": "Signed",
+        "returned": "Returned",
+        "month": "Sampled this month"
+      },
+      "rail": {
+        "label": "Preview",
+        "from": "From {code}",
+        "mass": "Mass",
+        "taken": "Taken",
+        "seal": "Seal",
+        "lab": "Lab",
+        "order": "Order",
+        "operation": "Operation",
+        "notSentNote": "Not sent yet. Request a test, or send it with its order.",
+        "openOrder": "Open order",
+        "openLot": "Open lot",
+        "keys": "↑ ↓ select · Enter opens"
+      }
     },
     "request": {
       "title": "Request a test",
@@ -924,7 +964,14 @@
       "spec": "Spec version",
       "specHint": "Only approved versions are listed.",
       "submit": "Request test",
-      "requested": "{code} requested."
+      "requested": "{code} requested.",
+      "for": "For {code}",
+      "labPlaceholder": "Choose a lab",
+      "noLab": "No partner lab yet. An admin can link one in Settings.",
+      "specPlaceholder": "Choose a spec version",
+      "noSpec": "No approved spec for this material and form. A QA manager approves specs.",
+      "demo": "demo",
+      "later": "Later"
     },
     "orders": {
       "title": "Lab orders",

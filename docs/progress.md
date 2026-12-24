@@ -284,6 +284,9 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P64 · route segment:** `/app/transfers/[id]` accepts a transfer code or id (My Work links use the id, the list links use the code).
 - **P64 · dispatch extras:** the dialog also offers the optional carrier reference and condition note that `transfer.dispatch` accepts; the read-back step is unchanged.
 - **P64 · after receipt / for the sender:** the same page shows the outcome read-only (received, damaged, shortage, times, carrier, note); the sender can cancel while the transfer is in transit (confirm dialog). The tab counts are the open (DISPATCHED) transfers per direction, from `transfer.summary`.
+- **P65 · sandbox lab history (density v1.3):** the seed had one Manufacturer Y sample and no lab-order volume. `history()` now processes the five merged history lots to powder at the aggregator and ships them to Manufacturer Y, which has new approved demo powder specs for those materials (`World.specs.historyY`, approved by its QA manager Farah); `labHistory()` then takes 12 samples there across every stage (taken, requested, sent, accepted ×2, submitted, returned, signed ×3, one signed non-conforming: Pb 14.2 ppm) through the real commands, Shree Labs entering and signing. To keep the SDD budget ("story reproducible in < 5 s"), the Shatavari chain now runs beside `history()`, and the lab history beside the loose lots (no shared lots; only the story's fixed codes are pinned). `sandbox.test.ts` resets: 3.9 / 3.1 / 2.4 / 3.0 s locally with the dev server running.
+- **P65 · Samples statuses and actions:** the Status column shows the derived stage (Not sent, At the lab, Returned, Signed, Closed; `status.sample.*`), not the raw sample status. Row actions: "Send to lab" (an order exists, sample not sent), "Request test" (no order yet; opens the request form), "View order" (→ the lot's Lab tab, `/app/lots/<code>?tab=lab`; the requester never opens the lab's results entry). After `testOrder.request` the form also runs `sample.send` (the chained request sends the sample with its order).
+- **P65 · spec picker:** approved versions of the org's specs for the same material (botanical name) and form only; the lab list is ACTIVE partner labs, plus the org itself when it is a lab.
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -299,6 +302,7 @@ Things to do in production during P95, gathered from earlier prompts:
 - **Screen 05 (onboarding), 23 Dec:** "onboarding is reachable from Settings" waits for the Settings screen (P72); the message `settings.onboarding` is ready. Site types and the missing village/town field follow the API (see Deviations P58).
 - **Screen 07 (lots list), 24 Dec:** the preview rail shows at ≥ 1280 px *and* when the list area is ≥ 1060 px (five-column table ~700 px + 16 px gap + 340 px rail). At exactly 1280 with the sidebar expanded the list area is ~984 px: with the rail the table clipped its Updated column and wrapped quantities, so there the rows open the lot instead. With the sidebar collapsed at 1280, and at 1440, the rail shows. The spec says only "≥ 1280 px".- **Screens 10–12 (operations), 24 Dec:** the kicker is `[ PROCESSING ]` (v1.4 shell pattern, `shell.kicker.processing`); the canvas shows `[ Operations ]`. The canvas card numbers ("10 · Merge") are artboard ids and are not shown; each card has a mono kicker (MERGE / SPLIT / PROCESS). The merge output preview reads "OUTPUT · new lot · 65.750 kg · whole inputs only" (the code is assigned on save). The yield readout has no spec band to compare with, so the saffron/MI-16 out-of-spec flip does not apply; the child chips' pop-in is not shown because success navigates to the new lot (spec: toast + navigate).
 - **Screens 13–14 (transfers), 24 Dec:** the receive page has a page header ("Receive transfer", `[ MOVEMENT ]`) above the card the canvas shows alone; the route line (origin → destination, truck while in transit) is drawn by masking the dashed line with the MI-23 path draw, because `DrawPath` draws a solid stroke.
+- **Screen 15 (samples), 24 Dec:** no filter row ("Status · all / Lab / This month" on the canvas): the summary strip and the master–detail cover the screen's checklist, and `sample.list` filters by raw status only. The rail omits "By" (who took it) and "Spec" (not in `SampleDTO`) and shows Seal and Operation instead. Print-label motion is not applicable (no label printing in the app).
 
 ---
 
@@ -709,6 +713,13 @@ Tests: lint ✓ typecheck ✓ tests ✓ (web 151) · live: Processor dispatches 
 Deviations: see Deviations (P64 ×3).
 Design drift: screens 13–14 (logged).
 Next: P65
+
+### P65 · Samples
+Changes: API seed `sandbox/seed/{world,story}.ts` (lab history, see Deviations); shared `sampleStage.test.ts`. Web — route `app/[locale]/app/samples/page.tsx`; `features/lab/{SamplesPage,SampleDialogs}` (TakeSampleDialog with the live "Lot after sampling" helper, RequestTestForm/Dialog); `components/domain/PreviewRail` (+ test); `lib/useMasterDetail`; StatusBadge kind `sample`; invalidations: lab commands refresh `sample.list`/`sample.summary`/`testOrder.summary`, transfer commands `transfer.summary`; messages `lab.samples.*`, `lab.request.*`, `status.sample.*` (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (shared 91, web 152, api sandbox+passport 28) · live as QA Manufacturer Y: summary Not sent 2 · At the lab 5 · Signed 5 · Returned 1 · 4.400 kg; 12 rows + Load more; rail follows the selection; Take a sample from LOT-2026-001123, 0.3 kg → "Lot after sampling: 244.793 kg" → request: Shree Labs + "Tulsi powder · v1 (demo)" (the only approved version offered) → "TO-2026-000175 requested.", new row At the lab, summary At the lab 6 and 4.700 kg. Found and fixed: action buttons in the mono numeric font. Screenshots `p65-*`.
+Deviations: see Deviations (P65 ×3).
+Design drift: screen 15 (logged).
+Next: P66
 
 ### Next session starts here
 1. `df -h /c /d` and free RAM (24 Dec end: C: 13 GB, D: 29 GB; RAM is shared with up to four Claude terminals). WSL is capped by `%USERPROFILE%\.wslconfig` (6 GB, 8 CPUs, 2 GB swap on D:). Start Docker Desktop if it's off, then `docker compose -f infra/docker-compose.yml up -d`.

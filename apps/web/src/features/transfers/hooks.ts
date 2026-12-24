@@ -7,6 +7,7 @@ import type { CommandName, Queries } from '@/lib/api/registry';
 
 const custody = [
   'transfer.list',
+  'transfer.summary',
   'transfer.get',
   'lot.list',
   'lot.summary',
