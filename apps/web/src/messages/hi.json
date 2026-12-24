@@ -391,9 +391,9 @@
       "viewOrders": "सभी ऑर्डर देखें"
     },
     "header": {
-      "held": "पास में",
+      "held": "मौजूद स्टॉक",
       "flagged": "चिह्नित",
-      "dueToday": "आज देय",
+      "dueToday": "आज के काम",
       "lots": "{count, plural, one {{n} लॉट} other {{n} लॉट}}"
     }
   },
@@ -476,7 +476,7 @@
       "exported": "{count, plural, one {{n} पंक्ति निर्यात हुई।} other {{n} पंक्तियाँ निर्यात हुईं।}}",
       "summary": {
         "label": "आपके संगठन का योग",
-        "onHand": "हाथ में",
+        "onHand": "मौजूद स्टॉक",
         "active": "सक्रिय",
         "inTransit": "रास्ते में",
         "flagged": "चिह्नित"
@@ -486,7 +486,7 @@
         "open": "लॉट खोलें →",
         "quantity": "मात्रा",
         "form": "रूप",
-        "origin": "मूल",
+        "origin": "उत्पत्ति",
         "holder": "धारक",
         "updated": "अद्यतन",
         "events": "हाल की घटनाएँ",

@@ -391,9 +391,9 @@
       "viewOrders": "सर्व ऑर्डर पाहा"
     },
     "header": {
-      "held": "ताब्यात",
+      "held": "सध्याचा साठा",
       "flagged": "चिन्हांकित",
-      "dueToday": "आज देय",
+      "dueToday": "आजची कामे",
       "lots": "{count, plural, one {{n} लॉट} other {{n} लॉट}}"
     }
   },
@@ -476,7 +476,7 @@
       "exported": "{count, plural, one {{n} ओळ निर्यात झाली.} other {{n} ओळी निर्यात झाल्या.}}",
       "summary": {
         "label": "तुमच्या संस्थेची बेरीज",
-        "onHand": "हातात",
+        "onHand": "सध्याचा साठा",
         "active": "सक्रिय",
         "inTransit": "वाटेत",
         "flagged": "चिन्हांकित"
@@ -486,7 +486,7 @@
         "open": "लॉट उघडा →",
         "quantity": "प्रमाण",
         "form": "स्वरूप",
-        "origin": "मूळ",
+        "origin": "उगम",
         "holder": "धारक",
         "updated": "अद्ययावत",
         "events": "अलीकडील घटना",
