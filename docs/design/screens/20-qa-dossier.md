@@ -20,5 +20,5 @@
 ## Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Sections open like dossier tabs: the content reveals with clip-path top → bottom (300 ms).
-- Evidence thumbnails tilt on hover (MI-10); opening one zooms from its thumbnail (shared-element, 300 ms).
+- Sections: standard fade-up (MI-18), no clip-path reveal (dropped 24 Dec).
+- Evidence thumbnails tilt on hover (MI-10); opening one is a plain dialog.

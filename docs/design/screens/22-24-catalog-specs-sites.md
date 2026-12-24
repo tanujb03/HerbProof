@@ -26,5 +26,4 @@ Table Site, Type, District/State; no map (privacy).
 ## Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Tables MI-09; spec ranges render as band bars that grow from the centre (240 ms) on first view.
-- Site cards: the small map pin drops (y −8 → 0 + bounce, spring) on enter.
+- Tables MI-09. No band growth or pin drop (dropped 24 Dec).

@@ -696,8 +696,8 @@ Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every it
 ##### Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Sections open like dossier tabs: the content reveals with clip-path top → bottom (300 ms).
-- Evidence thumbnails tilt on hover (MI-10); opening one zooms from its thumbnail (shared-element, 300 ms).
+- Sections: standard fade-up (MI-18), no clip-path reveal (dropped 24 Dec).
+- Evidence thumbnails tilt on hover (MI-10); opening one is a plain dialog.
 
 - Decide uses a dialog that repeats the allocation (structured + spelled out) and the reason; on success, navigate to the parent lot (now DEPLETED) and show its children.
 **Commit:** `feat(web): QA list, dossier, disposition decision [screens 19–20]`
@@ -737,7 +737,9 @@ Card "Impact · {n} lots · {m} organisations": table Lot, Holder, On hand, Aler
 ##### Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Graph enter: nodes fade/scale .9 → 1 from the focus outward (40 ms per hop); edges draw (MI-23).
+- Graph enter: MI-23 (nodes and edges from the focus outward).
+- Node text is at least 11 px at the default zoom. If the whole graph can't fit at that size, centre the focus lot and let the user pan; the graph fills at least 70% of the frame height or the frame shrinks to it. Node line 2 is the common name. Quantities always carry their unit.
+- Dark theme: canvas background is the night-lab `bg-canvas` token (never React Flow's default near-black), with the contour lines visible; edge labels use dark chips.
 - Recall simulation: impacted path draws in saffron, impacted nodes flash; the impacted-quantity total rolls (MI-02).
 - Pan/zoom is direct (no easing); "fit view" eases 400 ms. MI-31 dwell sketch in the sandbox only.
 
@@ -776,8 +778,7 @@ Table Site, Type, District/State; no map (privacy).
 ##### Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Tables MI-09; spec ranges render as band bars that grow from the centre (240 ms) on first view.
-- Site cards: the small map pin drops (y −8 → 0 + bounce, spring) on enter.
+- Tables MI-09. No band growth or pin drop (dropped 24 Dec).
 
 **Commit:** `feat(web): materials, spec versions with compare/approve, sites [screens 22–24]`
 
@@ -813,8 +814,8 @@ Filters Actor, Command, Via (APP / COPILOT / SYSTEM), Date range; table Time, Ac
 ##### Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Audit log rows appear instantly (no stagger: records are evidence, not show). Hash values scramble in once on hover (MI-01) to show they are verifiable.
-- Export: the button becomes a progress bar inside itself (width via scaleX), then a MI-15 tick.
+- Audit log rows appear instantly (no stagger: records are evidence, not show). No hash scramble (dropped 24 Dec).
+- Export: button loading state, then the MI-15 tick.
 
 
 > **Inlined screen spec — `docs/design/screens/28-settings.md`** (verification copy lives in the repo and on the canvas)
@@ -876,8 +877,9 @@ Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every it
 ##### Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Public passport: the specimen render rotates in once (y-rotation 20° → 0, 900 ms); the passport fields scramble in top to bottom (80 ms apart).
-- QR code: modules fade in in a diagonal sweep (500 ms). The verification badge draws its check (MI-15, larger).
+- MI-34 passport reveal.
+- The 64 px specimen thumbnail (shell §5) sits left of the lot code in the band; 48 px on phones.
+- Process: consecutive identical steps collapse into one line, e.g. "Received (3 lots) · by Aggregator & Processing Co."
 
 **Acceptance:** Lighthouse on `/p/<sandbox slug>` ≥ 90 performance, ≥ 95 accessibility.
 **Commit:** `feat(web): public passport page with QR [screen 29]`

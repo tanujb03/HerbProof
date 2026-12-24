@@ -25,5 +25,5 @@ Filters Actor, Command, Via (APP / COPILOT / SYSTEM), Date range; table Time, Ac
 ## Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Audit log rows appear instantly (no stagger: records are evidence, not show). Hash values scramble in once on hover (MI-01) to show they are verifiable.
-- Export: the button becomes a progress bar inside itself (width via scaleX), then a MI-15 tick.
+- Audit log rows appear instantly (no stagger: records are evidence, not show). No hash scramble (dropped 24 Dec).
+- Export: button loading state, then the MI-15 tick.

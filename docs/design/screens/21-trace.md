@@ -24,6 +24,8 @@ Card "Impact · {n} lots · {m} organisations": table Lot, Holder, On hand, Aler
 ## Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Graph enter: nodes fade/scale .9 → 1 from the focus outward (40 ms per hop); edges draw (MI-23).
+- Graph enter: MI-23 (nodes and edges from the focus outward).
+- Node text is at least 11 px at the default zoom. If the whole graph can't fit at that size, centre the focus lot and let the user pan; the graph fills at least 70% of the frame height or the frame shrinks to it. Node line 2 is the common name. Quantities always carry their unit.
+- Dark theme: canvas background is the night-lab `bg-canvas` token (never React Flow's default near-black), with the contour lines visible; edge labels use dark chips.
 - Recall simulation: impacted path draws in saffron, impacted nodes flash; the impacted-quantity total rolls (MI-02).
 - Pan/zoom is direct (no easing); "fit view" eases 400 ms. MI-31 dwell sketch in the sandbox only.

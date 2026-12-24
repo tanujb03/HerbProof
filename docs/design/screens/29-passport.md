@@ -20,5 +20,6 @@
 ## Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Public passport: the specimen render rotates in once (y-rotation 20° → 0, 900 ms); the passport fields scramble in top to bottom (80 ms apart).
-- QR code: modules fade in in a diagonal sweep (500 ms). The verification badge draws its check (MI-15, larger).
+- MI-34 passport reveal.
+- The 64 px specimen thumbnail (shell §5) sits left of the lot code in the band; 48 px on phones.
+- Process: consecutive identical steps collapse into one line, e.g. "Received (3 lots) · by Aggregator & Processing Co."
