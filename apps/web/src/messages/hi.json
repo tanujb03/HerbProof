@@ -1224,7 +1224,56 @@
     }
   },
   "settings": {
-    "onboarding": "वर्कस्पेस सेटअप"
+    "onboarding": "वर्कस्पेस सेटअप",
+    "description": "आपका संगठन, उसके लोग और साझेदार, और आपकी अपनी पसंद।",
+    "org": {
+      "kinds": "संगठन का प्रकार",
+      "district": "ज़िला",
+      "state": "राज्य या केंद्रशासित प्रदेश",
+      "gstin": "GSTIN",
+      "optional": "वैकल्पिक",
+      "slug": "संगठन आईडी",
+      "slugHint": "साझेदार इससे आपको अनुरोध भेजते हैं।",
+      "adminOnly": "इन्हें केवल संगठन का एडमिन बदल सकता है।",
+      "newTitle": "संगठन बनाएँ",
+      "newConfirm": "संगठन बनाएँ",
+      "created": "{name} बनाया गया।"
+    },
+    "members": {
+      "emailOptional": "वैकल्पिक: इसके बिना लिंक ख़ुद साझा करें।",
+      "inviteLink": "यह लिंक साझा करें। यह एक बार चलता है और {date} को समाप्त होता है।",
+      "copyLink": "लिंक कॉपी करें",
+      "copied": "लिंक कॉपी हुआ।",
+      "rolesTitle": "{name} की भूमिकाएँ",
+      "saveRoles": "भूमिकाएँ सहेजें",
+      "rolesSaved": "भूमिकाएँ सहेजी गईं।",
+      "suspendTitle": "{name} को निलंबित करें?",
+      "suspendBody": "वे तुरंत इस संगठन तक पहुँच खो देंगे। उनके पुराने रिकॉर्ड बने रहेंगे।",
+      "suspended": "{name} निलंबित।",
+      "you": "आप",
+      "status": {
+        "ACTIVE": "सक्रिय",
+        "SUSPENDED": "निलंबित"
+      }
+    },
+    "partners": {
+      "requestTitle": "साझेदारी का अनुरोध",
+      "slug": "उनकी संगठन आईडी",
+      "slugHint": "उन्हें यह सेटिंग्स → संगठन में मिलती है।",
+      "confirm": "अनुरोध भेजें",
+      "requested": "{name} को अनुरोध भेजा गया।",
+      "accepted": "{name} अब साझेदार है।",
+      "declined": "अनुरोध अस्वीकार किया गया।",
+      "revoked": "{name} के साथ साझेदारी समाप्त।",
+      "empty": "यहाँ कुछ नहीं।",
+      "since": "{date} से"
+    },
+    "profile": {
+      "saved": "सहेजा गया।",
+      "tourRestarted": "टूर My Work पर फिर से शुरू होता है।",
+      "voiceHint": "Copilot से बात करने पर आपकी भाषा में बोलकर जवाब।",
+      "tour": "Follow-the-lot टूर"
+    }
   },
   "lab": {
     "samples": {
@@ -1596,6 +1645,33 @@
       "columns": {
         "shown": "ऐसे दिखता है"
       }
+    }
+  },
+  "records": {
+    "notifications": {
+      "description": "आपके लॉट, ऑर्डर और साझेदारों के साथ क्या हुआ।",
+      "unread": "अपठित",
+      "marked": "सब पढ़ लिया।"
+    },
+    "copilotLog": {
+      "soon": "हर Copilot रन यहाँ उसके हर कदम के साथ दिखेगा।"
+    },
+    "audit": {
+      "filters": {
+        "all": "सभी",
+        "anyone": "कोई भी",
+        "from": "से",
+        "to": "तक",
+        "commandHint": "जैसे lot.submit",
+        "clear": "फ़िल्टर हटाएँ"
+      },
+      "export": "CSV निर्यात करें",
+      "exported": "{n} घटनाएँ निर्यात हुईं।",
+      "before": "पहले",
+      "after": "बाद में",
+      "request": "अनुरोध {id}",
+      "system": "सिस्टम",
+      "expand": "घटना {id} का बदलाव दिखाएँ"
     }
   }
 }

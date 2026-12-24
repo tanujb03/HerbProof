@@ -290,6 +290,11 @@ const MATRIX: Record<string, Entry> = {
   })),
   'material.search': own('global catalog', () => ({ q: 'Isolatia' })),
   'material.usage': own('counts the active org’s lots per material'),
+  'audit.list': own(
+    'lists the active org’s own audit events (incl. its own partnership request to A)',
+    undefined,
+    partnerIdentity,
+  ),
   'evidence.list': own('lists the active org’s own files only', (f) => ({
     linkedType: 'LOT',
     linkedId: f.lot1.id,

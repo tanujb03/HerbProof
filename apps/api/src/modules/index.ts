@@ -27,3 +27,4 @@ import './mywork/queries.js';
 import './sandbox/commands.js';
 import './sandbox/queries.js';
 import './profile/commands.js';
+import './audit/queries.js';

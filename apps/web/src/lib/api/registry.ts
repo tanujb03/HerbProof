@@ -33,6 +33,7 @@ export interface Queries {
   'qa.list': IO<typeof S.QaListInput, typeof S.QaListOutput>;
   'qa.dossier': IO<typeof S.QaReviewRef, typeof S.DossierDTO>;
   'qa.queue': IO<typeof S.QaQueueInput, typeof S.QaQueueOutput>;
+  'audit.list': IO<typeof S.AuditListInput, typeof S.AuditListOutput>;
   'qa.summary': { input: Empty; output: Out<typeof S.QaSummaryOutput> };
   'material.search': IO<typeof S.MaterialSearchInput, typeof S.MaterialSearchOutput>;
   'material.usage': { input: Empty; output: Out<typeof S.MaterialUsageOutput> };

@@ -5,6 +5,7 @@ export * from './enums.js';
 export * from './errors.js';
 export * from './geo/states.js';
 export * from './massBalance.js';
+export * from './schemas/audit.js';
 export * from './schemas/auth.js';
 export * from './schemas/catalog.js';
 export * from './schemas/evidence.js';

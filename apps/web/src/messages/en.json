@@ -1460,7 +1460,10 @@
     "notifications": {
       "title": "Notifications",
       "markAllRead": "Mark all read",
-      "empty": "You’re all caught up."
+      "empty": "You’re all caught up.",
+      "description": "What happened to your lots, orders and partners.",
+      "unread": "Unread",
+      "marked": "All caught up."
     },
     "copilotLog": {
       "title": "Copilot log",
@@ -1474,7 +1477,8 @@
         "prepared": "Prepared"
       },
       "tokenHidden": "Confirmation tokens are never shown.",
-      "empty": "No Copilot runs yet."
+      "empty": "No Copilot runs yet.",
+      "soon": "Each Copilot run will be listed here with every step it took."
     },
     "audit": {
       "title": "Audit",
@@ -1483,7 +1487,13 @@
         "actor": "Actor",
         "command": "Command",
         "via": "Via",
-        "dates": "Date range"
+        "dates": "Date range",
+        "all": "All",
+        "anyone": "Anyone",
+        "from": "From",
+        "to": "To",
+        "commandHint": "e.g. lot.submit",
+        "clear": "Clear filters"
       },
       "via": {
         "UI": "APP",
@@ -1497,7 +1507,14 @@
         "entity": "Entity",
         "via": "Via"
       },
-      "empty": "No events match these filters."
+      "empty": "No events match these filters.",
+      "export": "Export CSV",
+      "exported": "Exported {n} events.",
+      "before": "Before",
+      "after": "After",
+      "request": "Request {id}",
+      "system": "System",
+      "expand": "Show the change for event {id}"
     }
   },
   "settings": {
@@ -1514,7 +1531,18 @@
       "save": "Save",
       "saved": "Saved.",
       "danger": "Danger zone",
-      "typeToConfirm": "Type {name} to confirm."
+      "typeToConfirm": "Type {name} to confirm.",
+      "kinds": "Organisation type",
+      "district": "District",
+      "state": "State or UT",
+      "gstin": "GSTIN",
+      "optional": "Optional",
+      "slug": "Organisation ID",
+      "slugHint": "Partners use it to send you a request.",
+      "adminOnly": "Only an organisation admin can change these.",
+      "newTitle": "Create an organisation",
+      "newConfirm": "Create organisation",
+      "created": "{name} created."
     },
     "members": {
       "invite": "Invite member",
@@ -1532,7 +1560,22 @@
         "roles": "Roles",
         "confirm": "Send invite"
       },
-      "invited": "Invite sent to {email}."
+      "invited": "Invite sent to {email}.",
+      "emailOptional": "Optional: without one, share the link yourself.",
+      "inviteLink": "Share this link. It works once and expires {date}.",
+      "copyLink": "Copy link",
+      "copied": "Link copied.",
+      "rolesTitle": "Roles of {name}",
+      "saveRoles": "Save roles",
+      "rolesSaved": "Roles saved.",
+      "suspendTitle": "Suspend {name}?",
+      "suspendBody": "They lose access to this organisation at once. Their past records stay.",
+      "suspended": "{name} suspended.",
+      "you": "you",
+      "status": {
+        "ACTIVE": "Active",
+        "SUSPENDED": "Suspended"
+      }
     },
     "partners": {
       "request": "Request partnership",
@@ -1541,16 +1584,31 @@
       "active": "Partners",
       "accept": "Accept",
       "decline": "Decline",
-      "revoke": "Revoke"
+      "revoke": "Revoke",
+      "requestTitle": "Request a partnership",
+      "slug": "Their organisation ID",
+      "slugHint": "They find it under Settings → Organisation.",
+      "confirm": "Send request",
+      "requested": "Request sent to {name}.",
+      "accepted": "{name} is now a partner.",
+      "declined": "Request declined.",
+      "revoked": "Partnership with {name} ended.",
+      "empty": "Nothing here.",
+      "since": "since {date}"
     },
     "profile": {
       "appearance": "Appearance",
       "language": "Language",
       "voice": "Copilot voice replies",
       "restartTour": "Restart the Follow-the-lot tour",
-      "voiceNote": "Voice uses your browser's speech engine. Where on-device recognition isn't available, audio is processed by the browser vendor."
+      "voiceNote": "Voice uses your browser's speech engine. Where on-device recognition isn't available, audio is processed by the browser vendor.",
+      "saved": "Saved.",
+      "tourRestarted": "The tour starts again on My Work.",
+      "voiceHint": "Spoken answers in your language when you talk to the Copilot.",
+      "tour": "Follow-the-lot tour"
     },
-    "onboarding": "Workspace setup"
+    "onboarding": "Workspace setup",
+    "description": "Your organisation, its people and partners, and your own preferences."
   },
   "passport": {
     "band": {

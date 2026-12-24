@@ -770,6 +770,19 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
   ],
   "queries": [
     {
+      "name": "audit.list",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": [
+        "ORG_ADMIN"
+      ],
+      "describe": {
+        "en": "List your organisation’s audit events, newest first (filter by actor, command, channel, dates)",
+        "hi": "आपके संगठन की ऑडिट घटनाएँ, नवीनतम पहले (कर्ता, कमांड, माध्यम, तारीख़ से छानें)",
+        "mr": "तुमच्या संस्थेच्या ऑडिट नोंदी, नवीनतम आधी (कर्ता, आदेश, माध्यम, तारखांनुसार गाळा)"
+      }
+    },
+    {
       "name": "evidence.list",
       "tier": "READ",
       "scope": "ORG",

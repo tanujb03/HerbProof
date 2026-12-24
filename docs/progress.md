@@ -312,6 +312,9 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P71 · material.usage:** new read query (lots of each material the active org holds) for the Materials table's "Lots" column; isolation-matrix entry + test.
 - **P71 · parameter codes up to 32 characters:** `SpecParameterInput.code` allowed 24, but the demo specs (seeded directly) carry `ALCOHOL_SOLUBLE_EXTRACTIVE` (26), so no draft copied from a demo spec could ever be saved ("Codes are upper case…"). Found in the browser; the limit is now 32 (test in `packages/shared/src/schemas/catalog.test.ts`). No rule affected.
 - **P71 · approve dialog:** `specVersion.approve` is RESERVED; like sign-off, the dialog needs a ticked check ("I checked every limit against its source.") and repeats the approve note (approving retires the previous version; orders keep their pinned version).
+- **P72 · audit.list:** built (SDD §12 lists it): the active org's audit events for ORG_ADMIN, newest first by `created_at` then id (seeded history replays at past instants, so the sequence id alone isn't chronological), filters actor / command / via / IST date range, opaque cursor. Not exposed to the Copilot tools for now (before/after JSON). Matrix entry shows the org's own partner request to A (A's public identity, as `partner.list`).
+- **P72 · Copilot log:** an empty state until the Copilot's task/step queries arrive (P81, as the prompt says); it already states that confirmation tokens are never shown.
+- **P72 · danger zone:** no destructive org-level command exists (SDD §12), so the "type the name; the confirm button fills left → right" pattern guards **Suspend member**. `?new=1` on Settings → Organisation (from the org switcher) opens "Create an organisation".
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -339,6 +342,7 @@ Things to do in production during P95, gathered from earlier prompts:
 - **Screen 20 (QA dossier), 24 Dec:** the clip-path "dossier tab" section reveal and the evidence-thumbnail tilt/zoom (shared element) are not in the motion catalogue (MI-10 is the specimen-chip hover), so sections use FadeUp and evidence is a file list — **owner decision needed** (add catalogue entries, or keep). MI-33 gains a fifth stamp, **DECIDED** (warn colours), for a disposition split across accept / quarantine / reject; all-accept → RELEASED, all-reject → REJECTED. "Copilot gets a prepare card" waits for P77 (`qa.decide` is RESERVED in the API).
 - **Screen 21 (trace), 24 Dec:** built: HUD brackets + label, dot grid + seeded contour lines, recall path in saffron dashes drawn in sequence 120 ms apart from the focus (up, then down to sisters and descendants), impacted nodes flash once (MI-23 RingFlash), static dashed under reduced motion (OS setting now covered too), impacted-stock readout rolls (MI-02), fit view eases 400 ms, MI-31 root sketch after 6 s idle in the sandbox. Not built: the "graph enter" node fade/scale from the focus outward (40 ms per hop) and a draw-in of the non-recall edges — neither is a catalogue primitive (MI-23 here is the recall path) — **owner decision** with the screen 20 items. On phones the graph stacks top → bottom and the zoom buttons move bottom-left (the direction control spans the top).
 - **Screens 22–24 (catalog, specs, sites), 24 Dec:** the spec-range band bars "growing from the centre" and the sites' map-pin drop are not built: neither is a catalogue primitive (SpecBand needs a result value; there are no site cards on desktop, the spec asks for a table). Sites on phones are cards with a static pin. The new draft of a demo spec is not itself a demo version (API behaviour since P21): it carries the demo text as its source, and the warn banner shows only on demo versions.
+- **Screens 25–28 (records, settings), 25 Dec:** checked against the `Records` and `Settings` artboards (the canvas is reachable again from the owner's account): members table now "Member" (name + email) with status badges; profile is one card of label/control rows. Not built: pending invites as "Invited" rows in the members table (`org.members` lists memberships only), the audit hash scramble (MI-01) and the export's in-button progress bar (export ends in the MI-15 tick), the toggle spring. Restart tour shows in the sandbox only (the tour exists only there).
 
 ## 2026-12-04 · Day 1
 Prompts done: P00
@@ -816,6 +820,13 @@ Tests: lint ✓ typecheck ✓ tests ✓ (api catalog 15, shared catalog 2, web c
 Deviations: see Deviations (P71 ×3).
 Design drift: screens 22–24 (logged).
 Next: P72
+
+### P72 · Records (notifications, Copilot log, audit) + Settings
+Changes: API `audit.list` (`modules/audit/queries.ts`, shared `schemas/audit.ts`, matrix, manifest, `test/audit.test.ts`). Web — routes `app/[locale]/app/{notifications,copilot,audit}/page.tsx`, `settings/page.tsx` (→ profile), `settings/[tab]/page.tsx`; `features/notifications/{RecordsPages,format}` (+ test), `features/org/{SettingsPages,confirm}` (+ test); the bell links only inside `/app`; registry `audit.list`; messages `records.*`, `settings.*` additions (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (api audit 2 + matrix; web notifications/org/i18n) · live: notifications for QA Mfr X (unread tint, kind dots, ages); audit as Admin with filters, a row expanded to before/after JSON; settings members/profile/org/partners; suspend dialog fill at 50 % with the button still disabled. Found and fixed: result-set notifications lost their order code; settings breadcrumb showed the raw segment; members table clipped at 390. Screenshots `p72-*`.
+Deviations: see Deviations (P72 ×3).
+Design drift: screens 25–28 (logged).
+Next: P73
 
 ### Next session starts here
 **Chapter 09c is half done (stopped at the usage limit, 24 Dec evening).** Committed and NOT pushed: owner items 1–7, P69, P70, P71 (`4116b64` … `50036fe`). Not started: push, CI.

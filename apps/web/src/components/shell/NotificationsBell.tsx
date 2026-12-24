@@ -8,13 +8,11 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { codeOf, linkOf } from '@/features/notifications/format';
 import { useNotifications } from '@/features/notifications/hooks';
 import { formatAge } from '@/lib/format/date';
 import { Link } from '@/lib/i18n/navigation';
 import { cn } from '@/lib/utils';
-
-const codeOf = (p: Record<string, unknown>) =>
-  [p.lotCode, p.code, p.rootCode, p.review].find((v): v is string => typeof v === 'string') ?? '';
 
 export function NotificationsBell() {
   const t = useTranslations('shell.notifications');
@@ -55,8 +53,7 @@ export function NotificationsBell() {
               // Types are open-ended (new notification kinds may arrive before their label).
               const tr = t as unknown as (k: string, v: { code: string }) => string;
               const title = t.has(key as never) ? tr(key, { code }) : t('types.other', { code });
-              const link =
-                typeof n.payload.link === 'string' ? n.payload.link : '/app/notifications';
+              const link = linkOf(n.payload) ?? '/app/notifications';
               return (
                 <li key={n.id}>
                   <Link
