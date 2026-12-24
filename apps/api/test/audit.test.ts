@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import '../src/modules/index.js';
 import { runCommand, runQuery } from '../src/core/command/runner.js';
+import { prisma } from '../src/db/prisma.js';
 
 import { codeOf, colleague, ctxOf, lot, material, newOrg } from './helpers/world.js';
 
@@ -62,5 +63,26 @@ describe('audit.list', () => {
     expect(await codeOf(runQuery('audit.list', { cursor: 'nope' }, ctxOf(a, ['ORG_ADMIN'])))).toBe(
       'E_VALIDATION',
     );
+  });
+
+  it('pages through events that share one microsecond timestamp without skipping any', async () => {
+    const a = await newOrg('Micro');
+    const m = await material();
+    const l = await lot(a, m, 1_000n);
+    // Older rows (and rows written outside the runner) keep microseconds; three in one transaction.
+    await prisma.$executeRaw`
+      INSERT INTO audit_event (org_id, actor_user_id, command, entity_type, entity_id, via, created_at)
+      SELECT ${a.orgId}::uuid, ${a.userId}::uuid, 'lot.submit', 'LOT', ${l.id}::uuid, 'UI',
+             '2026-12-01 10:00:00.123456+00'::timestamptz
+      FROM generate_series(1, 3)`;
+    const seen: string[] = [];
+    let cursor: string | null | undefined;
+    do {
+      const page = await list(a, { command: 'lot.submit', limit: 1, ...(cursor && { cursor }) });
+      seen.push(...page.items.map((e) => e.id));
+      cursor = page.nextCursor;
+    } while (cursor);
+    expect(seen).toHaveLength(3);
+    expect(new Set(seen).size).toBe(3);
   });
 });

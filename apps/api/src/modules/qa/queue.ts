@@ -70,23 +70,32 @@ async function awaiting(db: Db, ctx: Ctx): Promise<QaQueueRow[]> {
     include: orderInclude,
   });
   const lotIds = [...new Set(orders.map((o) => o.sample.lot.id))];
-  const [lots, open] = await Promise.all([
+  const [lots, reviews] = await Promise.all([
     db.lot.findMany({ where: { id: { in: lotIds } }, select: lotSelect }),
     db.qaReview.findMany({
-      where: { lotId: { in: lotIds }, status: 'OPEN' },
-      select: { lotId: true },
+      where: { lotId: { in: lotIds }, status: { in: ['OPEN', 'DECIDED'] } },
+      select: { lotId: true, status: true, decidedAt: true },
     }),
   ]);
   const byId = new Map(lots.map((l) => [l.id, l]));
-  const reviewing = new Set(open.map((r) => r.lotId));
+  const reviewing = new Set(reviews.filter((r) => r.status === 'OPEN').map((r) => r.lotId));
+  /** The latest decision on each lot: results signed before it were already judged. */
+  const decidedAt = new Map<string, number>();
+  for (const r of reviews)
+    if (r.status === 'DECIDED' && r.decidedAt)
+      decidedAt.set(r.lotId, Math.max(decidedAt.get(r.lotId) ?? 0, r.decidedAt.getTime()));
+  // One row per lot: its newest signed result set (orders come newest first). A lot is a single
+  // quantity, so it is awaiting once, whatever number of specs it was tested against.
   const seen = new Set<string>();
   const rows: QaQueueRow[] = [];
   for (const o of orders) {
     const lot = byId.get(o.sample.lot.id);
     const rs = o.resultSets[0];
     const key = `lot:${o.sample.lot.id}:${o.specVersionId}`;
-    if (!lot || !rs || reviewing.has(lot.id) || seen.has(key)) continue;
-    seen.add(key);
+    if (!lot || !rs || reviewing.has(lot.id) || seen.has(lot.id)) continue;
+    seen.add(lot.id);
+    const decided = decidedAt.get(lot.id);
+    if (decided !== undefined && (rs.signedAt?.getTime() ?? 0) <= decided) continue;
     rows.push({
       key,
       state: 'AWAITING',

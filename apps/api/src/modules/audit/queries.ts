@@ -6,8 +6,7 @@ import { AuditListInput, AuditListOutput } from '@herbproof/shared';
 
 import { defineQuery } from '../../core/command/defineQuery.js';
 import { AppError } from '../../core/errors/AppError.js';
-
-import type { Prisma } from '../../generated/prisma/client.js';
+import { Prisma } from '../../generated/prisma/client.js';
 
 const IST_MS = 330 * 60_000;
 const DAY_MS = 86_400_000;
@@ -15,19 +14,21 @@ const DAY_MS = 86_400_000;
 const istDay = (d: string, plusDays = 0) =>
   new Date(Date.parse(`${d}T00:00:00Z`) - IST_MS + plusDays * DAY_MS);
 
-function decode(cursor: string): { t: Date; i: bigint } {
+/** Cursor = the last row's exact created_at (microseconds, as text) and id. */
+function decode(cursor: string): { t: string; i: bigint } {
   try {
     const v = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as {
       t: string;
       i: string;
     };
-    return { t: new Date(v.t), i: BigInt(v.i) };
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(v.t)) throw new Error('t');
+    return { t: v.t, i: BigInt(v.i) };
   } catch {
     throw new AppError('E_VALIDATION', { message: 'Bad cursor.' });
   }
 }
-const encode = (t: Date, i: bigint) =>
-  Buffer.from(JSON.stringify({ t: t.toISOString(), i: i.toString() })).toString('base64url');
+const encode = (t: string, i: bigint) =>
+  Buffer.from(JSON.stringify({ t, i: i.toString() })).toString('base64url');
 
 export const auditList = defineQuery({
   name: 'audit.list',
@@ -40,29 +41,42 @@ export const auditList = defineQuery({
     mr: 'तुमच्या संस्थेच्या ऑडिट नोंदी, नवीनतम आधी (कर्ता, आदेश, माध्यम, तारखांनुसार गाळा)',
   },
   handler: async (ctx, input, db) => {
-    const and: Prisma.AuditEventWhereInput[] = [{ orgId: ctx.orgId }];
-    if (input.actorId) and.push({ actorUserId: input.actorId });
-    if (input.command) and.push({ command: input.command });
-    if (input.via) and.push({ via: input.via });
-    if (input.from) and.push({ createdAt: { gte: istDay(input.from) } });
-    if (input.to) and.push({ createdAt: { lt: istDay(input.to, 1) } });
+    // The page is chosen in SQL so the cursor compares (created_at, id) as a row value at full
+    // microsecond precision (a JS Date has milliseconds only, and older rows keep microseconds).
+    const where: Prisma.Sql[] = [Prisma.sql`org_id = ${ctx.orgId}::uuid`];
+    if (input.actorId) where.push(Prisma.sql`actor_user_id = ${input.actorId}::uuid`);
+    if (input.command) where.push(Prisma.sql`command = ${input.command}`);
+    if (input.via) where.push(Prisma.sql`via = ${input.via}::"Via"`);
+    if (input.from) where.push(Prisma.sql`created_at >= ${istDay(input.from)}`);
+    if (input.to) where.push(Prisma.sql`created_at < ${istDay(input.to, 1)}`);
     if (input.cursor) {
       const c = decode(input.cursor);
-      and.push({ OR: [{ createdAt: { lt: c.t } }, { createdAt: c.t, id: { lt: c.i } }] });
+      where.push(Prisma.sql`(created_at, id) < (${c.t}::timestamptz, ${c.i})`);
     }
-    const rows = await db.auditEvent.findMany({
-      where: { AND: and },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take: input.limit + 1,
+    const picked = await db.$queryRaw<{ id: bigint; t: string }[]>`
+      SELECT id, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS t
+      FROM audit_event
+      WHERE ${Prisma.join(where, ' AND ')}
+      ORDER BY created_at DESC, id DESC
+      LIMIT ${input.limit + 1}`;
+    const pageIds = picked.slice(0, input.limit);
+    const byId = new Map(
+      (await db.auditEvent.findMany({ where: { id: { in: pageIds.map((r) => r.id) } } })).map(
+        (r) => [r.id, r],
+      ),
+    );
+    const rows = pageIds.flatMap((r) => {
+      const row = byId.get(r.id);
+      return row ? [row] : [];
     });
-    const page = rows.slice(0, input.limit);
+    const page = rows;
     const actorIds = [...new Set(page.flatMap((r) => (r.actorUserId ? [r.actorUserId] : [])))];
     const users = await db.user.findMany({
       where: { id: { in: actorIds } },
       select: { id: true, name: true },
     });
     const names = new Map(users.map((u) => [u.id, u.name]));
-    const last = page.at(-1);
+    const last = pageIds.at(-1);
     return {
       items: page.map((r) => ({
         id: r.id.toString(),
@@ -78,7 +92,7 @@ export const auditList = defineQuery({
         after: r.after ?? null,
         requestId: r.requestId,
       })),
-      nextCursor: rows.length > input.limit && last ? encode(last.createdAt, last.id) : null,
+      nextCursor: picked.length > input.limit && last ? encode(last.t, last.id) : null,
     };
   },
 });

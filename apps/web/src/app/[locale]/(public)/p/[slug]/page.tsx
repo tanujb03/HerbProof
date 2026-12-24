@@ -8,7 +8,6 @@
 // The only client JS is "Copy link". Light by default; dark follows `hp.theme` (root theme script).
 // The QR stays dark on paper in both themes: inverted codes fail on many phone scanners.
 import { CircleCheck, Radar, TriangleAlert } from 'lucide-react';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
@@ -25,6 +24,7 @@ import type { Metadata } from 'next';
 export const revalidate = 0;
 
 const API = process.env.API_ORIGIN ?? 'http://localhost:4000';
+const ORIGIN = (process.env.PUBLIC_WEB_ORIGIN ?? 'http://localhost:3000').replace(/\/$/, '');
 
 async function load(slug: string): Promise<PassportDTO | null> {
   const res = await fetch(`${API}/api/public/passport/${encodeURIComponent(slug)}`, {
@@ -69,10 +69,9 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
   const tVerdict = await getTranslations('status.verdict');
   const tStep = await getTranslations('ops.process.step');
 
-  const h = await headers();
-  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000';
-  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
-  const url = `${proto}://${host}/p/${encodeURIComponent(p.slug)}`;
+  // From configuration, never from request headers: the page is CDN-cacheable, and a forged
+  // X-Forwarded-Host must not put another domain into the QR or the copied link.
+  const url = `${ORIGIN}/p/${encodeURIComponent(p.slug)}`;
   const qr = qrPath(url);
 
   const m = p.lot.material;

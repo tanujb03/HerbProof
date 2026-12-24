@@ -14,6 +14,8 @@ export default function proxy(request: NextRequest) {
   const response = intl(request);
   if (PASSPORT.test(request.nextUrl.pathname) && response.status === 200) {
     response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
+    // A shared cache must never store (and replay) a visitor's locale cookie.
+    response.headers.delete('set-cookie');
   }
   return response;
 }

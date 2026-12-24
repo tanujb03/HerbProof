@@ -12,7 +12,7 @@ Everything runs on free tiers (₹0, no card): Vercel Hobby (web), Render free (
 | Install command | `pnpm install --frozen-lockfile` |
 | Build command | `pnpm --filter @herbproof/web build` |
 | Node.js version | 24.x (env `ENABLE_EXPERIMENTAL_COREPACK=1` so Vercel uses `packageManager` pnpm 11) |
-| Environment variables | `API_ORIGIN` = the Render service URL (e.g. `https://herbproof-api.onrender.com`), `NEXT_PUBLIC_APP_NAME=HerbProof` |
+| Environment variables | `API_ORIGIN` = the Render service URL (e.g. `https://herbproof-api.onrender.com`), `PUBLIC_WEB_ORIGIN` = the public web URL (passport QR codes and links; never read from request headers), `NEXT_PUBLIC_APP_NAME=HerbProof` |
 
 Preview deployments run per pull request; production deploys from `main`. The browser only talks to the Vercel domain: `/api/*` is rewritten to `API_ORIGIN` (SDD §6.2, ADR-0007).
 

@@ -837,3 +837,45 @@ describe('qa.queue + qa.summary (screen 19)', () => {
     expect(byCreator.hash).toBe(byQa.hash);
   });
 });
+
+describe('qa.queue review findings (09c)', () => {
+  const queue = async (a: Actor) =>
+    (await runQuery('qa.queue', {}, ctxOf(a, ['QA_MANAGER']))).data as {
+      items: QaQueueRow[];
+      total: number;
+    };
+
+  it('a lot tested against two spec versions is awaiting once, its quantity counted once', async () => {
+    const proc = await newOrg('Processor');
+    const lab = await newOrg('Lab', ['LAB']);
+    await partner(proc, lab);
+    const qa = await colleague(proc, ['QA_MANAGER']);
+    const l = await lot(proc, mat, 60_000n);
+    const v1 = await specVersion(proc, mat);
+    const v2 = await specVersion(proc, mat);
+    await signedResults(proc, lab, l.id, v1.versionId);
+    await signedResults(proc, lab, l.id, v2.versionId);
+    const q = await queue(qa);
+    expect(q.items.filter((i) => i.lot.id === l.id)).toHaveLength(1);
+    const s = (await runQuery('qa.summary', {}, asQa(qa))).data as QaSummaryOutput;
+    expect(s.awaiting).toBe(1);
+    expect(s.pending.qtyKg).toBe('59.000');
+  });
+
+  it('a lot whose signed results were already decided does not come back as awaiting', async () => {
+    const w = await received();
+    const r = await open(w);
+    // Partial disposition: the reviewed quantity is split; the lot itself is not ACTIVE afterwards,
+    // so simulate the dangerous case directly: decide, then put the lot back to ACTIVE.
+    expect((await decide(w, r, [{ kind: 'ACCEPT', qtyKg: '179.5' }])).ok).toBe(true);
+    await prisma.lot.update({ where: { id: w.lotId }, data: { status: 'ACTIVE', qtyG: 1_000n } });
+    expect(
+      (await queue(w.qa)).items.some((i) => i.state === 'AWAITING' && i.lot.id === w.lotId),
+    ).toBe(false);
+    // New signed results after the decision make it awaiting again.
+    await signedResults(w.proc, w.lab, w.lotId, w.spec.versionId);
+    expect(
+      (await queue(w.qa)).items.some((i) => i.state === 'AWAITING' && i.lot.id === w.lotId),
+    ).toBe(true);
+  });
+});

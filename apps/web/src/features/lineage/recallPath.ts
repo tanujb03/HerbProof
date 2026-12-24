@@ -54,7 +54,9 @@ export function impactCsv(
   rows: readonly (readonly (string | null)[])[],
 ): string {
   const cell = (v: string | null) => {
-    const s = v ?? '';
+    // Neutralise spreadsheet formulas: other organisations' names end up in these cells.
+    const raw = v ?? '';
+    const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return [header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';

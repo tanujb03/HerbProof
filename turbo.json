@@ -9,7 +9,7 @@
     "build": {
       "dependsOn": ["^build", "generate"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
-      "env": ["API_ORIGIN", "NEXT_PUBLIC_*"]
+      "env": ["API_ORIGIN", "PUBLIC_WEB_ORIGIN", "NEXT_PUBLIC_*"]
     },
     "dev": {
       "cache": false,

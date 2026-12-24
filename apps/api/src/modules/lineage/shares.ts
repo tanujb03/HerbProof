@@ -75,3 +75,35 @@ export function downstreamShares(
   }
   return share;
 }
+
+/**
+ * Like downstreamShares, from several seeds at once (each seed = ONE): for every lot reachable
+ * through `edges`, the share of it that came from any seed. Linear, so it equals the sum of one
+ * downstreamShares per seed, in one pass. Lots are processed once all their in-set parents are.
+ */
+export function downstreamSharesFrom(
+  seeds: readonly string[],
+  edges: readonly Edge[],
+  inflow: ReadonlyMap<string, bigint>,
+): Map<string, bigint> {
+  const childrenOf = new Map<string, Edge[]>();
+  const pendingParents = new Map<string, number>();
+  for (const e of edges) {
+    (childrenOf.get(e.parent) ?? childrenOf.set(e.parent, []).get(e.parent))?.push(e);
+    pendingParents.set(e.child, (pendingParents.get(e.child) ?? 0) + 1);
+  }
+  const share = new Map<string, bigint>(seeds.map((s) => [s, ONE]));
+  const ready = seeds.filter((s) => !pendingParents.has(s));
+  while (ready.length > 0) {
+    const lot = ready.pop() as string;
+    const own = share.get(lot) ?? 0n;
+    for (const e of childrenOf.get(lot) ?? []) {
+      const total = inflow.get(e.child) ?? 0n;
+      if (total > 0n) share.set(e.child, (share.get(e.child) ?? 0n) + (own * e.qtyG) / total);
+      const left = (pendingParents.get(e.child) ?? 1) - 1;
+      pendingParents.set(e.child, left);
+      if (left === 0) ready.push(e.child);
+    }
+  }
+  return share;
+}

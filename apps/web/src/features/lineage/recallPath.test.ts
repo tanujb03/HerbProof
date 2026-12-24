@@ -41,4 +41,9 @@ describe('impact CSV', () => {
       'Lot,Holder\r\nPWD-01B,"Manufacturer ""Y"", Pune"\r\n',
     );
   });
+  it('neutralises cells a spreadsheet would run as formulas', () => {
+    expect(impactCsv(['Holder'], [['=HYPERLINK("x")'], ['@SUM(A1)'], ['+1'], ['-2']])).toBe(
+      'Holder\r\n"\'=HYPERLINK(""x"")"\r\n\'@SUM(A1)\r\n\'+1\r\n\'-2\r\n',
+    );
+  });
 });
