@@ -667,9 +667,12 @@ Deviations: see Deviations (09a fix pass ×5).
 Design drift: none beyond the deviations.
 RAM/disk: browser closed and dev server stopped after the checks; free RAM 5.9 GB, C: 13 GB, D: 29 GB.
 
+### Chapter 09a fix pass 2 (24 Dec)
+Reviewer items 1–10 done (details and screenshots: `docs/reports/chapter-09a.md` §10). Tests: 838 passing (eslint-config 12, shared 90, web 146, api 590); lint, typecheck and build pass.
+
 ### Next session starts here
 1. `df -h /c /d` (end of 24 Dec: C: 13 GB, D: 29 GB free; C: fell 6 GB this chapter, likely the pagefile). If Docker Desktop is off, start it, then `docker compose -f infra/docker-compose.yml up -d`.
-2. **Push** chapter 09a (8 commits, not pushed yet) and confirm CI is green (`gh run list --limit 3`). If `sandbox.test.ts › rebuild time` fails locally again on a quiet machine, look at it before 09b (CI's limit is 15 s).
+2. Chapter 09a was pushed on 24 Dec (owner authorised pushes to main once local tests pass); confirm CI is green (`gh run list --limit 3`). If `sandbox.test.ts › rebuild time` fails locally again on a quiet machine, look at it before 09b (CI's limit is 15 s).
 3. Chapter **09b = P63–P68** (`docs/promptbook/09-ui-screens.md`): operations, transfers + receive, samples, lab orders queue, results entry, sign-off review. Per screen: `frontend-design` skill first; motion only from `components/motion`; Playwright plugin screenshots at 1440/390 × light/dark into `docs/reports/assets/chapter-09b/`. After P68: `/code-review`, `docs/reports/chapter-09b.md`, handoff for 09c (P69–P73).
 4. Ready for 09b: `components/domain/{FormField,MaterialCombobox,AlertBanner,ReadoutStrip,QueueRow,Stepper,DataTable(selectedIds)}`, `features/evidence/upload` (upload + supersede), `lib/csv`, API `lot.records` / `evidence.list`, shared `spellKg`. Links already pointing at 09b routes: `/app/operations/new?type=merge&lots=…`, `/app/samples?request=…`, `/app/lab/orders/<code>`, `/app/transfers/<id>`.
 5. Lessons from 09a: message keys must not contain "." (a catalogue test now enforces it); use `history.replaceState` (not `router.replace`) when a form's own URL changes after a first save; one Idempotency-Key per form/row, rotated after success; gate commits on the test exit code.

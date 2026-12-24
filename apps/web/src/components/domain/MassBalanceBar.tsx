@@ -106,7 +106,8 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
       aria-label={t('label')}
       data-state={s.state}
       className={cn(
-        'flex min-h-[56px] w-full items-center gap-[16px] rounded-md border border-border bg-bg-card px-[16px] py-[12px]',
+        // Phones: IN · OUT · pill on one row, the bar on its own row underneath (nothing overflows).
+        'flex min-h-[56px] w-full flex-wrap items-center gap-x-[16px] gap-y-[10px] rounded-md border border-border bg-bg-card px-[16px] py-[12px] sm:flex-nowrap',
         className,
       )}
     >
@@ -119,7 +120,7 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
         className="shrink-0"
       />
       <div
-        className="relative h-[8px] min-w-[80px] flex-1 overflow-hidden rounded-pill bg-bg-subtle"
+        className="relative order-last h-[8px] min-w-[80px] flex-1 basis-full overflow-hidden rounded-pill bg-bg-subtle sm:order-none sm:basis-auto"
         aria-hidden
       >
         {shown.outputs.map((l, i) => (
@@ -162,7 +163,7 @@ export function MassBalanceBar({ inG, outputs, onStatusChange, className }: Mass
         value={kgText(outLoss)}
         unit="kg"
         animate="roll"
-        className="shrink-0 text-right"
+        className="ml-auto shrink-0 text-right sm:ml-0"
       />
       <span
         aria-live="polite"

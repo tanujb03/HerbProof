@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={workspaceAccentFontVariables}>
+    <div className={`${workspaceAccentFontVariables} font-stacks`}>
       <AppShell>{children}</AppShell>
     </div>
   );

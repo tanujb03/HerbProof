@@ -16,7 +16,7 @@
   | Review | 11 code-review findings fixed | `6cae104` |
 
 - **Commits:** 7 so far, plus this report, all authored by the owner with no trailers. **None are pushed**, so CI hasn't seen this chapter yet (§8).
-- **Tests: 845 passing**, up from 744:
+- **Tests: 831 at the end of P62 + review (830 passing, 1 local timing flake)**, up from 744. Corrected 24 Dec: this line first said 845, but the table adds up to 831. **Current total after fix passes 1 and 2: 838, all passing** (eslint-config 12, shared 90, web 146, api 590).
 
   | Package | Tests |
   |---|---|
@@ -142,3 +142,19 @@
 - `p60-lots-1440-light-bulk.png`
 - `p61-submit-dialog-1440-light.png` (spelled read-back)
 - `p62-detail-qa-flagged-1440-light.png`, `p62-detail-history-1440-dark.png`
+
+## 10. Fix pass 2 (24 Dec, reviewer's list)
+Screenshots: `docs/reports/assets/chapter-09a/fix-pass-2/`, each named after its item, all taken after animations finished.
+1. **hi/mr label fixes:** the reviewer's 4 + 4 label fixes are committed as they were (`c4a497e`).
+2. **Forgot password:** en/hi/mr now say plainly that reset emails aren't available on this free demo, and offer the sandbox. The page still never reveals whether an account exists. The reset URL is never logged in production (`resetLogFields`, with a test).
+3. **Auth panel:** the caption renders in Instrument Serif. The cause was the token stacks resolving at `:root`, before next/font's variables exist; a `.font-stacks` class now re-declares them on each layout wrapper, which also fixes Unbounded in the wordmark. The rendered posters `public/posters/hero-{light,dark}.webp` fill the panel, switching with the theme.
+4. **Lot detail:**
+   - Tab underline: exactly as wide as its label (57/57 px) and 9–10 px below the text at 1440 and 390. Scrollbars are hidden in scrolling tab lists, and the bar is re-measured after fonts load and on scroll.
+   - "Held by you" is lowercase.
+   - Lineage node content starts below the lime top bar.
+5. **390 px:** the BALANCED pill stays inside its card (the balance bar wraps onto its own row). The mini lineage stacks vertically. Only the bottom-nav mic button is shown.
+6. **Lot edit breadcrumb:** reads "Lots / Draft".
+7. **My Work header:** reads "1 lot" (plural message).
+8. **Lots summary:** FLAGGED counts depleted lots too. Clicking it lists every status plus the investigation alert, so the count matches the list (5 → 5 rows). New API test: `onboarding.test.ts › lot.summary counts match lot.list`.
+9. **Preview rail:** sticky between the filter bar and the Copilot bar at 1440×900 and 1440×640, at the top and the end of the scroll. It scrolls inside when taller and reaches opacity 1.
+10. **This report:** the test count is corrected (above), and the empty `.git/stale-index-lock` and `-2` files are deleted.

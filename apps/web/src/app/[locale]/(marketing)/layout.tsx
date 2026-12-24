@@ -5,5 +5,5 @@ import { showcaseFontVariables } from '../../fonts';
 import type { ReactNode } from 'react';
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
-  return <div className={showcaseFontVariables}>{children}</div>;
+  return <div className={`${showcaseFontVariables} font-stacks`}>{children}</div>;
 }

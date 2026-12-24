@@ -24,9 +24,18 @@ export function filterTrace(trace: LineageTraceDTO, direction: Direction) {
   return { nodes, edges };
 }
 
-export function layoutTrace(nodes: readonly TraceNode[], edges: readonly TraceEdge[]) {
+/** `TB` stacks the levels vertically (narrow screens: the graph can't be wider than the phone). */
+export function layoutTrace(
+  nodes: readonly TraceNode[],
+  edges: readonly TraceEdge[],
+  rankdir: 'LR' | 'TB' = 'LR',
+) {
   const g = new Graph();
-  g.setGraph({ rankdir: 'LR', nodesep: 24, ranksep: 80 });
+  g.setGraph(
+    rankdir === 'LR'
+      ? { rankdir, nodesep: 24, ranksep: 80 }
+      : { rankdir, nodesep: 16, ranksep: 48 },
+  );
   g.setDefaultEdgeLabel(() => ({}));
   for (const n of nodes) g.setNode(n.lotId, { width: NODE_W, height: NODE_H });
   for (const e of edges) g.setEdge(e.parentLotId, e.childLotId);

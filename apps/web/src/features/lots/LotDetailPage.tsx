@@ -76,6 +76,7 @@ import { formatDate, formatStamp } from '@/lib/format/date';
 import { formatKg } from '@/lib/format/qty';
 import { Link, usePathname, useRouter } from '@/lib/i18n/navigation';
 import { notify } from '@/lib/toast';
+import { useMinWidth } from '@/lib/useMinWidth';
 import { cn } from '@/lib/utils';
 import { todayInIndia, type LotRecords, type Role } from '@herbproof/shared';
 
@@ -97,8 +98,9 @@ export function LotDetailPage({ code }: { code: string }) {
   useEffect(() => {
     if (lot?.status === 'DRAFT') router.replace(`/app/lots/${lot.id}/edit`);
   }, [lot, router]);
+  const tList = useTranslations('lots.list');
   useBreadcrumbs(
-    lot ? [{ label: 'Lots', href: '/app/lots' }, { label: lot.code ?? lot.id.slice(0, 8) }] : [],
+    lot ? [{ label: tList('title'), href: '/app/lots' }, { label: lot.code ?? '—' }] : [],
   );
 
   return (
@@ -171,7 +173,8 @@ function Detail({ lot }: { lot: Lot }) {
       ? tLots('origin.SOURCE', { site: place ?? '—' })
       : tLots('origin.DERIVED', { count: parents, n: String(parents) });
   const provenance = [
-    t('held', { holder: isHolder ? tLots('list.you') : lot.holderOrg.name }),
+    // Mid-sentence "you" stays lowercase (own message, not the column label "You").
+    isHolder ? t('heldByYou') : t('held', { holder: lot.holderOrg.name }),
     lot.originType === 'SOURCE'
       ? [
           t('declaredBy', {
@@ -403,7 +406,7 @@ function Detail({ lot }: { lot: Lot }) {
 
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="max-w-full overflow-x-auto">
+        <TabsList className="max-w-full overflow-x-auto overflow-y-hidden">
           <TabsTrigger value="overview">{t('tabs.overview')}</TabsTrigger>
           <TabsTrigger value="lineage">{t('tabs.lineage')}</TabsTrigger>
           <TabsTrigger value="custody">{withCount(t('tabs.custody'), counts.custody)}</TabsTrigger>
@@ -456,6 +459,8 @@ function OverviewTab({
   const t = useTranslations('lots.detail');
   const history = useApiQuery('lot.history', { lotId: lot.id, limit: 5 });
   const tEvent = useEventTitle();
+  // Phones: the mini graph stacks its levels vertically instead of being cut off at the sides.
+  const narrow = !useMinWidth(768);
   return (
     <div className="grid gap-[16px] lg:grid-cols-2">
       <Card>
@@ -477,8 +482,15 @@ function OverviewTab({
           <SkeletonBlock className="h-[300px] w-full" />
         ) : trace.data && trace.data.nodes.length > 1 ? (
           // Mini graph: one level each way at zoom ≥ 1 (node text ≥ 11 px), no minimap, no second frame.
-          <div className="-mx-[16px] h-[300px] border-y border-divider sm:-mx-[20px]">
-            <LineageGraph trace={trace.data} className="h-full" bare minimap={false} minZoom={1} />
+          <div className="-mx-[16px] h-[440px] border-y border-divider sm:-mx-[20px] md:h-[300px]">
+            <LineageGraph
+              trace={trace.data}
+              className="h-full"
+              bare
+              minimap={false}
+              minZoom={1}
+              vertical={narrow}
+            />
           </div>
         ) : (
           <EmptyState sketch="empty-root" title={t('lineageEmpty')} />

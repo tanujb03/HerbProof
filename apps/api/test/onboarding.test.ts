@@ -131,3 +131,49 @@ describe('org.update GSTIN', () => {
     expect(cleared.gstin).toBeNull();
   });
 });
+
+describe('lot.summary counts match lot.list (09a fix pass 2)', () => {
+  it('FLAGGED includes depleted flagged lots, and the matching list returns exactly that many', async () => {
+    const { lot, material, newOrg: org2 } = await import('./helpers/world.js');
+    const holder = await newOrg('Summary Holder', ['PROCESSOR']);
+    const raiser = await org2('Summary Raiser', ['MANUFACTURER']);
+    const m = await material();
+    const active = await lot(holder, m);
+    const depleted = await lot(holder, m, 0n, { status: 'DEPLETED' });
+    await lot(holder, m); // not flagged
+    for (const l of [active, depleted]) {
+      await prisma.investigationFlag.create({
+        data: {
+          id: crypto.randomUUID(),
+          lotId: l.id,
+          rootLotId: l.id,
+          raisedByOrgId: raiser.orgId,
+          raisedByUserId: raiser.userId,
+          reason: 'Lead above limit in a sister lot',
+        },
+      });
+    }
+    const ctx = ctxOf(holder);
+    const summary = (await runQuery('lot.summary', {}, ctx)).data as {
+      flagged: number;
+      active: number;
+    };
+    expect(summary.flagged).toBe(2);
+    // What the summary strip applies on click: every status + the investigation alert.
+    const flaggedList = (
+      await runQuery(
+        'lot.list',
+        {
+          status: ['DRAFT', 'ACTIVE', 'IN_TRANSIT', 'DEPLETED', 'QUARANTINED', 'REJECTED'],
+          alert: 'UNDER_INVESTIGATION',
+        },
+        ctx,
+      )
+    ).data as { items: unknown[] };
+    expect(flaggedList.items).toHaveLength(summary.flagged);
+    const activeList = (await runQuery('lot.list', { status: ['ACTIVE'] }, ctx)).data as {
+      items: unknown[];
+    };
+    expect(activeList.items).toHaveLength(summary.active);
+  });
+});

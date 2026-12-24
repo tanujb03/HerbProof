@@ -55,7 +55,7 @@ import { StatusBadge } from './StatusBadge';
 
 import type { LineageTraceDTO } from '@herbproof/shared';
 
-type LotNodeData = { lot: TraceNode; focus: boolean };
+type LotNodeData = { lot: TraceNode; focus: boolean; vertical: boolean };
 type LotNode = Node<LotNodeData, 'lot'>;
 type QtyEdgeData = { qtyKg: string | null; recall: boolean };
 type QtyEdge = Edge<QtyEdgeData, 'qty'>;
@@ -64,7 +64,7 @@ const material = (n: TraceNode) =>
   `${n.botanicalName} · ${n.plantPart.toLowerCase()} · ${n.form.toLowerCase()}`;
 
 function LotNodeView({ data }: NodeProps<LotNode>) {
-  const { lot, focus } = data;
+  const { lot, focus, vertical } = data;
   const recalled = lot.alert === 'RECALLED';
   const flagged = lot.alert === 'UNDER_INVESTIGATION';
   return (
@@ -73,7 +73,8 @@ function LotNodeView({ data }: NodeProps<LotNode>) {
       data-alert={lot.alert}
       style={{ width: NODE_W, height: NODE_H }}
       className={cn(
-        'relative flex flex-col justify-center gap-[6px] overflow-hidden rounded-md border bg-bg-card px-[10px] shadow-1',
+        // Content starts below the 4 px top bar (focus / recalled) and fits 76 px with a 2 px border.
+        'relative flex flex-col justify-start gap-[4px] overflow-hidden rounded-md border bg-bg-card px-[10px] pb-[4px] pt-[8px] shadow-1',
         focus ? 'border-2 border-fg' : flagged ? 'border-dashed border-saffron' : 'border-border',
       )}
     >
@@ -83,7 +84,12 @@ function LotNodeView({ data }: NodeProps<LotNode>) {
           className={cn('absolute inset-x-0 top-0 h-[4px]', recalled ? 'bg-saffron' : 'bg-lime')}
         />
       )}
-      <Handle type="target" position={Position.Left} isConnectable={false} className="!opacity-0" />
+      <Handle
+        type="target"
+        position={vertical ? Position.Top : Position.Left}
+        isConnectable={false}
+        className="!opacity-0"
+      />
       <div className="flex min-w-0 items-center gap-[6px] overflow-hidden">
         {lot.code ? (
           <SpecimenChip
@@ -101,17 +107,17 @@ function LotNodeView({ data }: NodeProps<LotNode>) {
         )}
       </div>
       <div className="flex min-w-0 items-baseline gap-[6px]">
-        <span className="truncate text-text-xs text-fg">{material(lot)}</span>
+        <span className="truncate text-text-xs leading-[14px] text-fg">{material(lot)}</span>
         {lot.qtyKg && (
           <span className="tnum ml-auto shrink-0 font-mono text-[13px] text-fg">
             {lot.qtyKg} kg
           </span>
         )}
       </div>
-      <span className="truncate text-text-xs text-fg-muted">{lot.holderName}</span>
+      <span className="truncate text-text-xs leading-[14px] text-fg-muted">{lot.holderName}</span>
       <Handle
         type="source"
-        position={Position.Right}
+        position={vertical ? Position.Bottom : Position.Right}
         isConnectable={false}
         className="!opacity-0"
       />
@@ -179,6 +185,8 @@ export interface LineageGraphCanvasProps {
   minZoom?: number;
   /** No border/radius: for a graph that sits inside a card (one card level, shell §5). */
   bare?: boolean;
+  /** Stack levels top → bottom instead of left → right (lot detail mini graph on phones). */
+  vertical?: boolean;
   className?: string;
 }
 
@@ -198,6 +206,7 @@ function Inner({
   minimap = true,
   minZoom = 0.2,
   bare = false,
+  vertical = false,
   className,
 }: LineageGraphCanvasProps) {
   const t = useTranslations('lineage');
@@ -208,14 +217,14 @@ function Inner({
 
   const { nodes, edges } = useMemo(() => {
     const f = filterTrace(trace, direction);
-    const pos = layoutTrace(f.nodes, f.edges);
+    const pos = layoutTrace(f.nodes, f.edges, vertical ? 'TB' : 'LR');
     const recall = new Set(recallPath);
     return {
       nodes: f.nodes.map<LotNode>((n) => ({
         id: n.lotId,
         type: 'lot',
         position: pos.get(n.lotId) ?? { x: 0, y: 0 },
-        data: { lot: n, focus: n.lotId === trace.focusLotId },
+        data: { lot: n, focus: n.lotId === trace.focusLotId, vertical },
         draggable: false,
         connectable: false,
       })),
@@ -227,7 +236,7 @@ function Inner({
         data: { qtyKg: e.qtyKg, recall: recall.has(edgeId(e)) },
       })),
     };
-  }, [trace, direction, recallPath]);
+  }, [trace, direction, recallPath, vertical]);
 
   const setDirection = (d: Direction) => {
     setOwn(d);

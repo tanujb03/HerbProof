@@ -5,6 +5,7 @@ import { v7 as uuidv7 } from 'uuid';
 import { describe, expect, it } from 'vitest';
 
 import { createApp } from '../src/app.js';
+import { resetLogFields } from '../src/auth/betterAuth.js';
 import { sessionMiddleware } from '../src/auth/session.js';
 import { prisma } from '../src/db/prisma.js';
 
@@ -171,5 +172,14 @@ describe('password reset (no paid email)', () => {
       .set('Origin', ORIGIN)
       .send({ email: uniqueEmail(), redirectTo: `${ORIGIN}/reset` });
     expect(res.status).toBe(200);
+  });
+});
+
+describe('password reset logging (free tier, no email)', () => {
+  it('never puts the reset URL in production logs', () => {
+    const url = 'https://app.example/reset-password/tok?callbackURL=%2Freset';
+    expect(resetLogFields('production', 'u1', url)).toEqual({ userId: 'u1' });
+    expect(JSON.stringify(resetLogFields('production', 'u1', url))).not.toContain('tok');
+    expect(resetLogFields('development', 'u1', url)).toEqual({ userId: 'u1', resetUrl: url });
   });
 });

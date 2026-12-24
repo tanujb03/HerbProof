@@ -38,6 +38,19 @@
     --font-hand: var(--font-kalam), cursive;
   }
 
+  /* next/font defines its family variables on the wrapper that loads them (the showcase layouts, the
+     app shell), not on :root, so the stacks above resolve without them at :root. Re-declare them on
+     those wrappers so Instrument Serif / Unbounded / Kalam actually apply (09a fix pass 2). */
+  .font-stacks {
+    --font-serif:
+      var(--font-instrument-serif), var(--font-noto-serif-deva), 'Noto Serif Devanagari', Georgia,
+      serif;
+    --font-display:
+      var(--font-unbounded), var(--font-noto-sans-deva), 'Noto Sans Devanagari', system-ui,
+      sans-serif;
+    --font-hand: var(--font-kalam), cursive;
+  }
+
   html {
     background: var(--bg-canvas);
     color: var(--fg);

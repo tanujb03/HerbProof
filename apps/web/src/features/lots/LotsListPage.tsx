@@ -9,7 +9,7 @@ import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 import { ArrowDown, Download, Plus, X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { DataTable } from '@/components/domain/DataTable';
 import { MaterialCombobox } from '@/components/domain/MaterialCombobox';
@@ -42,6 +42,7 @@ import { formatAge, formatStamp } from '@/lib/format/date';
 import { formatKg } from '@/lib/format/qty';
 import { Link, usePathname, useRouter } from '@/lib/i18n/navigation';
 import { notify } from '@/lib/toast';
+import { useMinWidth } from '@/lib/useMinWidth';
 import { cn } from '@/lib/utils';
 import { LotStatus, type LotView } from '@herbproof/shared';
 
@@ -80,22 +81,6 @@ function useUrlFilters(): [LotFilters, (next: LotFilters) => void] {
   return [filters, set];
 }
 
-/** `(min-width: Npx)` as a live boolean (false on the server and during hydration). */
-function useMinWidth(px: number): boolean {
-  const query = `(min-width: ${String(px)}px)`;
-  return useSyncExternalStore(
-    (cb) => {
-      const m = window.matchMedia(query);
-      m.addEventListener('change', cb);
-      return () => {
-        m.removeEventListener('change', cb);
-      };
-    },
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-}
-
 function sortRows(rows: readonly LotView[], sort: LotSort, dir: 'asc' | 'desc'): LotView[] {
   const sign = dir === 'asc' ? 1 : -1;
   const cmp = (a: LotView, b: LotView): number => {
@@ -119,6 +104,21 @@ export function LotsListPage() {
   const summary = useApiQuery('lot.summary', {});
   const wide = useMinWidth(1280);
   const [previewId, setPreviewId] = useState<string | null>(null);
+  // The preview rail sits between the sticky filter bar and the Copilot bar: track the bar's height
+  // (it grows when filter chips appear).
+  const filterBar = useRef<HTMLDivElement>(null);
+  const [filterBarH, setFilterBarH] = useState(64);
+  useEffect(() => {
+    const el = filterBar.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      setFilterBarH(el.getBoundingClientRect().height);
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+    };
+  }, []);
   const router = useRouter();
   const { membership, ready } = useActiveMembership();
   const [filters, setFilters] = useUrlFilters();
@@ -501,7 +501,8 @@ export function LotsListPage() {
                 </span>
               ),
               onSelect: () => {
-                setFilters({ ...filters, alert: 'UNDER_INVESTIGATION' });
+                // FLAGGED counts depleted lots too: list every status so the count matches.
+                setFilters({ ...filters, status: STATUSES, alert: 'UNDER_INVESTIGATION' });
               },
             },
           ]}
@@ -509,7 +510,10 @@ export function LotsListPage() {
       )}
 
       {/* Filter bar (sticky under the top bar) */}
-      <div className="sticky top-[56px] z-[5] -mx-[16px] mb-[12px] border-b border-divider bg-bg-canvas/95 px-[16px] py-[8px] backdrop-blur-[2px] md:-mx-[24px] md:px-[24px]">
+      <div
+        ref={filterBar}
+        className="sticky top-[56px] z-[5] -mx-[16px] mb-[12px] border-b border-divider bg-bg-canvas/95 px-[16px] py-[8px] backdrop-blur-[2px] md:-mx-[24px] md:px-[24px]"
+      >
         <div className="flex flex-wrap items-center gap-[8px]">
           <Input
             type="search"
@@ -673,8 +677,9 @@ export function LotsListPage() {
                 loadingMore={q.isFetchingNextPage}
               />
               {wide && preview && (
-                <div className="w-[340px] shrink-0">
+                <div className="w-[340px] shrink-0 self-stretch">
                   <LotPreviewRail
+                    top={56 + filterBarH + 12}
                     lot={preview}
                     href={lotHref(preview)}
                     holder={holder(preview)}

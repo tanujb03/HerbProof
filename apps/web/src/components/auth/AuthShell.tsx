@@ -1,14 +1,13 @@
 'use client';
 
 // Auth split shell (screens 03, 04): left 480 px form panel on the night-lab canvas with the 24 px
-// grid; right panel in `frost` with contour lines, the static specimen poster and an Instrument Serif
+// grid; right panel = the rendered specimen poster (light/dark, `public/posters/`) and an Instrument Serif
 // caption. Dark by default: the wrapper carries data-theme="dark" unless the visitor explicitly chose
 // light (hp.theme). No WebGL here. < 1024 px the right panel is hidden.
 import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useSyncExternalStore, type ReactNode } from 'react';
 
-import { ContourLines } from '@/components/domain/ContourLines';
 import { FadeUp } from '@/components/motion/FadeUp';
 import { Link } from '@/lib/i18n/navigation';
 import { THEME_KEY } from '@/lib/theme/themeScript';
@@ -81,11 +80,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
         aria-label={t('specimenAlt')}
         className="relative hidden flex-1 overflow-hidden bg-frost lg:block"
       >
-        <ContourLines />
-        <div className="absolute inset-0 grid place-items-center">
-          <SpecimenPoster alt={t('specimenAlt')} />
-        </div>
-        <p className="absolute bottom-[48px] left-[48px] max-w-[18ch] font-serif text-[32px] italic leading-[1.15] text-fg-muted">
+        <SpecimenPoster alt={t('specimenAlt')} />
+        {/* A soft scrim keeps the caption legible over the poster in both themes. */}
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-frost/90 to-transparent"
+        />
+        <p className="absolute bottom-[48px] left-[48px] max-w-[24ch] font-serif text-[32px] italic leading-[1.15] text-fg">
           {t('caption')}
         </p>
       </aside>

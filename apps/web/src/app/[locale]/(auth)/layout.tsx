@@ -11,7 +11,7 @@ export const metadata: Metadata = { robots: { index: false } };
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={showcaseFontVariables}>
+    <div className={`${showcaseFontVariables} font-stacks`}>
       <AuthShell>{children}</AuthShell>
     </div>
   );

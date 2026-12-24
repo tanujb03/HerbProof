@@ -82,12 +82,18 @@ export function SlidingIndicator({
     });
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     ro?.observe(c);
+    // Items change width when web fonts swap in (the label grows): watch them too.
+    for (const child of Array.from(c.children)) if (child !== self.current) ro?.observe(child);
+    // jsdom has no FontFaceSet; browsers do.
+    if ('fonts' in document) void document.fonts.ready.then(measure);
+    c.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('resize', measure);
     // Re-measure after an enter animation (e.g. the palette's zoom) settles: rects read mid-zoom.
     document.addEventListener('animationend', measure, true);
     return () => {
       mo.disconnect();
       ro?.disconnect();
+      c.removeEventListener('scroll', measure);
       window.removeEventListener('resize', measure);
       document.removeEventListener('animationend', measure, true);
     };

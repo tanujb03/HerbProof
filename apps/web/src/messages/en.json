@@ -728,7 +728,8 @@
         "published": "Passport published.",
         "view": "View passport"
       },
-      "recallHint": "Recall starts from the trace, where the impact is shown first."
+      "recallHint": "Recall starts from the trace, where the impact is shown first.",
+      "heldByYou": "Held by you"
     }
   },
   "ops": {
@@ -1401,7 +1402,7 @@
     "site": "Site",
     "backToSite": "Back to the site",
     "caption": "Every gram accounted for.",
-    "specimenAlt": "A resin block holding an ashwagandha root, labelled LOT-2026-000123 · VERIFIED",
+    "specimenAlt": "A resin block holding an ashwagandha root, resting on a field of contour lines.",
     "fields": {
       "email": "Email",
       "password": "Password",
@@ -1451,10 +1452,12 @@
     },
     "forgot": {
       "title": "Reset password",
-      "sub": "We'll email you a link.",
-      "submit": "Send link",
-      "sent": "If an account exists for that email, a link is on its way.",
-      "back": "Back to sign in"
+      "sub": "Reset emails aren't available on this free demo.",
+      "submit": "Request a reset",
+      "sent": "Request received. Reset emails aren't available on this free demo, so nothing will arrive by email.",
+      "back": "Back to sign in",
+      "noEmail": "HerbProof runs on free hosting with no email service. To look around now, use the sandbox: it signs you in to a ready-made workspace.",
+      "sandbox": "Try the sandbox instead"
     },
     "reset": {
       "title": "Choose a new password",

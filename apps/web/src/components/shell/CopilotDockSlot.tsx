@@ -28,11 +28,12 @@ export function CopilotDockSlot({ sidebarCollapsed = false }: { sidebarCollapsed
         onSubmit={(e) => {
           e.preventDefault();
         }}
-        className="pointer-events-auto flex h-[56px] w-full max-w-[680px] items-center gap-[10px] rounded-pill border border-border bg-bg-card pl-[8px] pr-[12px] shadow-3"
+        className="pointer-events-auto flex h-[56px] w-full max-w-[680px] items-center gap-[10px] rounded-pill border border-border bg-bg-card pl-[8px] pr-[12px] shadow-3 max-md:pl-[16px]"
       >
+        {/* Phones have the bottom nav's centre mic: one mic button per screen. */}
         <span
           aria-hidden
-          className="grid size-[40px] shrink-0 place-items-center rounded-pill bg-ink text-lime"
+          className="grid size-[40px] shrink-0 place-items-center rounded-pill bg-ink text-lime max-md:hidden"
         >
           <Mic className="size-[18px]" />
         </span>

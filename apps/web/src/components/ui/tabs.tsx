@@ -31,7 +31,9 @@ function TabsList({
       data-slot="tabs-list"
       data-indicator={ready ? 'ready' : undefined}
       className={cn(
-        'group/tabs-list relative inline-flex h-[40px] items-stretch gap-[24px] border-b border-divider',
+        // A list that scrolls sideways hides its scrollbar: a visible one would eat into the 40 px
+        // row and push the underline onto the label.
+        'group/tabs-list relative inline-flex h-[40px] items-stretch gap-[24px] border-b border-divider [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className,
       )}
       {...props}

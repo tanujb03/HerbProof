@@ -4,6 +4,7 @@
 // a provenance line, five key/value rows, the last 3 timeline events and "Open lot →". The content
 // cross-fades when the selection changes (MI-09 PreviewCrossfade); the rail itself stays still.
 import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
 
 import { SpecimenThumb } from '@/components/domain/SpecimenThumb';
 import { StatusBadge } from '@/components/domain/StatusBadge';
@@ -17,12 +18,18 @@ import { Link } from '@/lib/i18n/navigation';
 
 import type { LotView } from '@herbproof/shared';
 
+/** Copilot bar clearance below the rail: bottom 20 + bar 56 + gap 12 (shell §5). */
+const COPILOT_CLEARANCE = 88;
+
 export function LotPreviewRail({
+  top,
   lot,
   href,
   holder,
   origin,
 }: {
+  /** px from the viewport top where the rail sticks (under the filter bar). */
+  top: number;
   lot: LotView | null;
   href: string | null;
   holder: string;
@@ -32,6 +39,34 @@ export function LotPreviewRail({
   const tForm = useTranslations('lots.form');
   const tStatus = useTranslations('status.lot');
   const tEvent = useTranslations('lots.detail.events');
+  // Before the page scrolls the rail sits lower than its sticky offset (under the summary strip):
+  // size it from where it actually is, so its bottom never passes the Copilot bar.
+  const railRef = useRef<HTMLElement>(null);
+  const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    let frame = 0;
+    const fit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const el = railRef.current;
+        if (!el) return;
+        const from = Math.max(el.getBoundingClientRect().top, top);
+        // Also never taller than what is left of its column: a sticky box taller than the room
+        // left in its container gets pushed up under the filter bar near the end of the page.
+        const columnBottom = el.parentElement?.getBoundingClientRect().bottom ?? Infinity;
+        const room = Math.min(window.innerHeight - from - COPILOT_CLEARANCE, columnBottom - from);
+        setMaxHeight(Math.max(160, room));
+      });
+    };
+    fit();
+    window.addEventListener('scroll', fit, { passive: true });
+    window.addEventListener('resize', fit);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+    };
+  }, [top]);
   const history = useApiQuery(
     'lot.history',
     { lotId: lot?.id ?? '', limit: 3 },
@@ -51,7 +86,10 @@ export function LotPreviewRail({
   return (
     <aside
       aria-label={t('list.rail.label')}
-      className="sticky top-[132px] flex max-h-[calc(100dvh-160px)] flex-col overflow-auto rounded-md border border-border bg-bg-card p-[16px]"
+      ref={railRef}
+      // Sticky between the filter bar and the Copilot bar; its content scrolls inside if taller.
+      style={{ top, maxHeight }}
+      className="sticky flex flex-col overflow-y-auto overscroll-contain rounded-md border border-border bg-bg-card p-[16px]"
     >
       <PreviewCrossfade id={lot.id} className="flex flex-col gap-[14px]">
         <div className="flex items-center gap-[12px]">

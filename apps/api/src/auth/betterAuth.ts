@@ -11,11 +11,20 @@ import { prisma } from '../db/prisma.js';
 import { sandboxSession } from './sandboxSession.js';
 
 /**
- * No paid email (SDD §17): the reset link goes to the server log and to an in-app notification
- * for the user in each org they belong to. A user with no org gets the log line only.
+ * No paid email (SDD §17): the reset link goes to an in-app notification for the user in each org
+ * they belong to, and to the server log outside production only (never in production logs).
  */
+/** The reset URL is a credential: it is logged only outside production (dev has no mailbox). */
+export function resetLogFields(
+  nodeEnv: string,
+  userId: string,
+  url: string,
+): { userId: string; resetUrl?: string } {
+  return nodeEnv === 'production' ? { userId } : { userId, resetUrl: url };
+}
+
 async function deliverPasswordReset(user: { id: string; email: string }, url: string) {
-  logger.info({ userId: user.id, resetUrl: url }, 'password reset requested');
+  logger.info(resetLogFields(env.NODE_ENV, user.id, url), 'password reset requested');
 
   const memberships = await prisma.membership.findMany({
     where: { userId: user.id, status: 'ACTIVE' },

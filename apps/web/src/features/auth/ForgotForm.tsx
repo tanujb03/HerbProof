@@ -1,7 +1,7 @@
 'use client';
 
 // /forgot (screen 03): always the same success state, whether or not the account exists (no leak).
-// Free tier: the link goes to the server log and the user's in-app notifications (SDD §17).
+// Free tier, no email service: the page says so plainly and offers the sandbox instead (SDD §17).
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -11,6 +11,7 @@ import { AuthHeading, AuthSubmit, FormBanner, useBannerFocus } from '@/component
 import { FormField } from '@/components/domain/FormField';
 import { DrawTick } from '@/components/motion/DrawTick';
 import { FocusIn } from '@/components/motion/FocusIn';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth/client';
 import { Link, getPathname } from '@/lib/i18n/navigation';
@@ -61,6 +62,10 @@ export function ForgotForm() {
           <DrawTick className="size-[18px]" />
         </span>
         <FocusIn as="p" text={t('forgot.sent')} className="text-text-md text-fg" />
+        <p className="text-text-sm text-fg-muted">{t('forgot.noEmail')}</p>
+        <Button asChild variant="secondary" size="lg" className="w-full">
+          <Link href="/sandbox">{t('forgot.sandbox')}</Link>
+        </Button>
         <Link href="/login" className="text-text-sm font-medium text-fg hover:underline">
           {t('forgot.back')}
         </Link>
@@ -77,6 +82,10 @@ export function ForgotForm() {
         )}
       </FormField>
       <AuthSubmit pending={isSubmitting}>{t('forgot.submit')}</AuthSubmit>
+      <p className="text-text-sm text-fg-muted">{t('forgot.noEmail')}</p>
+      <Button asChild variant="secondary" size="lg" className="w-full">
+        <Link href="/sandbox">{t('forgot.sandbox')}</Link>
+      </Button>
       <Link href="/login" className="text-text-sm text-fg-muted hover:text-fg">
         {t('forgot.back')}
       </Link>

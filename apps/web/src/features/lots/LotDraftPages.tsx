@@ -4,8 +4,10 @@
 // [code] is the draft's id (drafts get their code on submit) or a code. A lot that is no longer a
 // DRAFT goes to its detail page.
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
+import { useBreadcrumbs } from '@/components/shell/breadcrumbs';
 import { QueryBoundary } from '@/components/states/QueryBoundary';
 import { CardSkeleton } from '@/components/states/Skeletons';
 import { useApiQuery } from '@/lib/api/hooks';
@@ -36,6 +38,10 @@ export function LotEditPage({ code }: { code: string }) {
   const q = useApiQuery('lot.get', UUID.test(ref) ? { lotId: ref } : { code: ref });
   const lot = q.data;
   const notDraft = lot !== undefined && (lot.view !== 'OWN' || lot.status !== 'DRAFT');
+  // A draft has no code yet: the breadcrumb says "Draft", never the id in the URL.
+  const tLots = useTranslations('lots.list');
+  const tStatus = useTranslations('status.lot');
+  useBreadcrumbs([{ label: tLots('title'), href: '/app/lots' }, { label: tStatus('DRAFT') }]);
   useEffect(() => {
     if (lot && notDraft) router.replace(`/app/lots/${encodeURIComponent(lot.code ?? lot.id)}`);
   }, [lot, notDraft, router]);
