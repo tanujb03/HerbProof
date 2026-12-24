@@ -99,10 +99,12 @@ export function PreviewRail({
         <dl className="flex flex-col divide-y divide-divider border-y border-divider">
           {rows.map((r) => (
             <div key={r.label} className="flex items-baseline justify-between gap-[12px] py-[6px]">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-fg-muted">
+              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] text-fg-muted">
                 {r.label}
               </dt>
-              <dd className="tnum truncate text-right font-mono text-[12px] text-fg">{r.value}</dd>
+              <dd className="tnum min-w-0 break-words text-right font-mono text-[12px] text-fg">
+                {r.value}
+              </dd>
             </div>
           ))}
         </dl>

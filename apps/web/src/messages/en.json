@@ -975,20 +975,22 @@
     },
     "orders": {
       "title": "Lab orders",
-      "description": "Test orders sent to your lab.",
+      "description": "Test requests from partner organisations.",
       "tabs": {
         "new": "New",
         "inProgress": "In progress",
         "returned": "Returned",
-        "signed": "Signed"
+        "signed": "Signed",
+        "all": "All"
       },
       "columns": {
         "order": "Order",
         "lot": "Lot",
-        "panel": "Panel",
+        "panel": "Panel · pinned spec",
         "from": "From",
         "status": "Status",
-        "date": "Date"
+        "date": "Date",
+        "actions": "Actions"
       },
       "accept": "Accept",
       "reject": "Reject",
@@ -998,9 +1000,35 @@
         "title": "Reject this order?",
         "reason": "Reason",
         "hint": "At least 10 characters.",
-        "confirm": "Reject order"
+        "confirm": "Reject order",
+        "body": "The requester sees your reason. {code} can’t be accepted afterwards."
       },
-      "empty": "No test orders here."
+      "empty": "No test orders here.",
+      "accepted": "{code} accepted. It’s in progress now.",
+      "rejected": "{code} rejected.",
+      "summary": {
+        "label": "Lab orders summary",
+        "signedWeek": "Signed this week",
+        "turnaround": "Median turnaround",
+        "days": "d",
+        "hours": "h",
+        "minutes": "min"
+      },
+      "rail": {
+        "label": "Preview",
+        "from": "from {org}",
+        "requested": "Requested",
+        "sample": "Sample",
+        "spec": "Spec",
+        "demo": "demo",
+        "parametersLabel": "Parameters",
+        "parameters": "{required} required · {reportOnly} report-only",
+        "lot": "Lot",
+        "results": "Results",
+        "decideNote": "Accepting moves the order to In progress. Rejecting needs a reason (10+ characters).",
+        "rejected": "Rejected: {reason}",
+        "keys": "↑ ↓ select · Enter opens"
+      }
     },
     "results": {
       "title": "Results entry",
