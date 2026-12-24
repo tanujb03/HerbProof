@@ -59,7 +59,8 @@
     "new": "नया",
     "edit": "संपादित करें",
     "cancel": "रद्द करें",
-    "confirm": "पुष्टि करें"
+    "confirm": "पुष्टि करें",
+    "copyCode": "एरर कोड कॉपी करें"
   },
   "status": {
     "lot": {
@@ -743,7 +744,10 @@
       "pickerEmpty": "कोई उपयोगी लॉट नहीं। केवल आपके संगठन के पास मौजूद सक्रिय लॉट इस्तेमाल हो सकते हैं।",
       "remove": "हटाएँ",
       "imbalance": "इनपुट और आउटपुट में {kg} kg का अंतर है। इसे हानि के रूप में दर्ज करें या मात्राएँ ठीक करें।",
-      "created": "{code} बन गया"
+      "created": "{code} बन गया",
+      "search": "कोड या नाम से खोजें",
+      "removeLot": "{code} हटाएँ",
+      "balanceEmpty": "मास बैलेंस देखने के लिए इनपुट लॉट चुनें।"
     },
     "merge": {
       "inputs": "इनपुट",
@@ -751,16 +755,22 @@
       "sameMaterial": "केवल एक ही सामग्री के लॉट मिलाए जा सकते हैं।",
       "wholeOnly": "केवल पूरे लॉट।",
       "output": "आउटपुट {code} · {qty}",
-      "submit": "{count, plural, other {{n} लॉट मिलाएँ}}"
+      "submit": "{count, plural, other {{n} लॉट मिलाएँ}}",
+      "kicker": "मिलाना",
+      "title": "एक ही सामग्री के लॉट मिलाएँ",
+      "outputNew": "आउटपुट · नया लॉट · {qty} · केवल पूरे इनपुट"
     },
     "split": {
-      "parent": "मूल लॉट",
+      "parent": "बाँटने वाला लॉट",
       "outputs": "आउटपुट",
-      "addOutput": "+ आउटपुट जोड़ें",
+      "addOutput": "आउटपुट जोड़ें",
       "outputLabel": "आउटपुट {n}",
-      "remainder": "मूल लॉट में रहेगा",
+      "remainder": "बचा हुआ {code} में रहेगा",
       "maxOutputs": "अधिकतम 10 आउटपुट।",
-      "submit": "{count, plural, other {{n} लॉट में बाँटें}}"
+      "submit": "{count, plural, other {{n} लॉट में बाँटें}}",
+      "kicker": "बाँटना",
+      "title": "{code} बाँटें · {qty}",
+      "removeOutput": "आउटपुट {n} हटाएँ"
     },
     "process": {
       "steps": "चरण",
@@ -776,8 +786,8 @@
       },
       "outputForm": "आउटपुट का रूप",
       "output": "आउटपुट",
-      "losses": "हानियाँ",
-      "addLoss": "+ हानि जोड़ें",
+      "losses": "श्रेणी के अनुसार हानियाँ",
+      "addLoss": "हानि जोड़ें",
       "lossNote": "टिप्पणी",
       "yield": "यील्ड (प्राप्ति)",
       "lossCategory": {
@@ -789,7 +799,23 @@
         "TRANSIT_SHORTAGE": "रास्ते में कमी",
         "OTHER": "अन्य"
       },
-      "submit": "प्रोसेस करें"
+      "submit": "प्रोसेस करें",
+      "kicker": "प्रोसेस",
+      "title": "{code} प्रोसेस करें · {qty}",
+      "inputs": "इनपुट",
+      "addInput": "लॉट जोड़ें",
+      "takeFrom": "{code} से ली गई मात्रा",
+      "outputFormPlaceholder": "रूप चुनें",
+      "outputQty": "आउटपुट मात्रा",
+      "lossCategoryLabel": "हानि {n} की श्रेणी",
+      "lossQtyLabel": "हानि {n} की मात्रा",
+      "removeLoss": "हानि {n} हटाएँ"
+    },
+    "page": {
+      "title": "मिलाएँ, बाँटें, प्रोसेस करें",
+      "description": "हर कार्य ग्राम तक संतुलित होना चाहिए, तभी सहेजा जा सकता है।",
+      "typeLabel": "कार्य का प्रकार",
+      "noRole": "आपकी भूमिका ये कार्य नहीं कर सकती। एडमिन से प्रोसेसर या QA मैनेजर भूमिका माँगें।"
     }
   },
   "transfers": {

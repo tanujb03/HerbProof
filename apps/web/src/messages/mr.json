@@ -59,7 +59,8 @@
     "new": "नवीन",
     "edit": "संपादित करा",
     "cancel": "रद्द करा",
-    "confirm": "पुष्टी करा"
+    "confirm": "पुष्टी करा",
+    "copyCode": "एरर कोड कॉपी करा"
   },
   "status": {
     "lot": {
@@ -743,7 +744,10 @@
       "pickerEmpty": "वापरण्याजोगे लॉट नाहीत. फक्त तुमच्या संस्थेकडील सक्रिय लॉट वापरता येतात.",
       "remove": "काढा",
       "imbalance": "इनपुट आणि आउटपुटमध्ये {kg} kg चा फरक आहे. तो घट म्हणून नोंदवा किंवा प्रमाण दुरुस्त करा.",
-      "created": "{code} तयार झाला"
+      "created": "{code} तयार झाला",
+      "search": "कोड किंवा नावाने शोधा",
+      "removeLot": "{code} काढा",
+      "balanceEmpty": "मास बॅलन्स पाहण्यासाठी इनपुट लॉट निवडा."
     },
     "merge": {
       "inputs": "इनपुट",
@@ -751,16 +755,22 @@
       "sameMaterial": "फक्त एकाच कच्च्या मालाचे लॉट एकत्र करता येतात.",
       "wholeOnly": "फक्त संपूर्ण लॉट.",
       "output": "आउटपुट {code} · {qty}",
-      "submit": "{count, plural, other {{n} लॉट एकत्र करा}}"
+      "submit": "{count, plural, other {{n} लॉट एकत्र करा}}",
+      "kicker": "एकत्रीकरण",
+      "title": "एकाच कच्च्या मालाचे लॉट एकत्र करा",
+      "outputNew": "आउटपुट · नवीन लॉट · {qty} · फक्त संपूर्ण इनपुट"
     },
     "split": {
-      "parent": "मूळ लॉट",
+      "parent": "विभागायचा लॉट",
       "outputs": "आउटपुट",
-      "addOutput": "+ आउटपुट जोडा",
+      "addOutput": "आउटपुट जोडा",
       "outputLabel": "आउटपुट {n}",
-      "remainder": "मूळ लॉटमध्ये राहील",
+      "remainder": "उरलेले {code} मध्ये राहील",
       "maxOutputs": "जास्तीत जास्त 10 आउटपुट.",
-      "submit": "{count, plural, other {{n} लॉटमध्ये विभागा}}"
+      "submit": "{count, plural, other {{n} लॉटमध्ये विभागा}}",
+      "kicker": "विभागणी",
+      "title": "{code} विभागा · {qty}",
+      "removeOutput": "आउटपुट {n} काढा"
     },
     "process": {
       "steps": "टप्पे",
@@ -776,8 +786,8 @@
       },
       "outputForm": "आउटपुटचे स्वरूप",
       "output": "आउटपुट",
-      "losses": "घट",
-      "addLoss": "+ घट जोडा",
+      "losses": "प्रकारानुसार घट",
+      "addLoss": "घट जोडा",
       "lossNote": "टीप",
       "yield": "उतारा",
       "lossCategory": {
@@ -789,7 +799,23 @@
         "TRANSIT_SHORTAGE": "वाटेत तूट",
         "OTHER": "इतर"
       },
-      "submit": "प्रक्रिया करा"
+      "submit": "प्रक्रिया करा",
+      "kicker": "प्रक्रिया",
+      "title": "{code} वर प्रक्रिया · {qty}",
+      "inputs": "इनपुट",
+      "addInput": "लॉट जोडा",
+      "takeFrom": "{code} मधून घेतलेले प्रमाण",
+      "outputFormPlaceholder": "स्वरूप निवडा",
+      "outputQty": "आउटपुट प्रमाण",
+      "lossCategoryLabel": "घट {n} चा प्रकार",
+      "lossQtyLabel": "घट {n} चे प्रमाण",
+      "removeLoss": "घट {n} काढा"
+    },
+    "page": {
+      "title": "एकत्र करा, विभागा, प्रक्रिया करा",
+      "description": "प्रत्येक क्रिया ग्रॅमपर्यंत संतुलित असल्याशिवाय जतन होत नाही.",
+      "typeLabel": "क्रियेचा प्रकार",
+      "noRole": "तुमच्या भूमिकेला या क्रिया करता येत नाहीत. ॲडमिनकडे प्रोसेसर किंवा QA व्यवस्थापक भूमिका मागा."
     }
   },
   "transfers": {

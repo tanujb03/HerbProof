@@ -275,6 +275,12 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **09a fix pass · lineage mini graph:** depth 1 (one level each way) at `minZoom` 1 so node text stays ≥ 11 px; the minimap is off on both lot-detail graphs (Trace keeps it). `LineageGraph` gains `minimap`, `minZoom` and `bare` props.
 - **09a fix pass · lot form action bar:** sticky inside the content column at `bottom: 88px` (above the Copilot bar: 20 + 56 + 12), rounded, instead of a full-width bar fixed to the window bottom; static at the end of the form under 768 px.
 - **24 Dec · effect pin:** CI's `pnpm audit --prod --audit-level high` went red on a new advisory (GHSA-7589-6fvf-x4pw, `effect` <=3.22.0 ReDoS), reached only through `@prisma/config` (exact pin 3.20.0). Override `effect@<3.22.1: 3.22.6` (same major, 22 days old); Prisma generate / migrate status and all tests pass with it. No rule affected.
+- **09b · new read queries:** the samples, lab orders and transfers screens need counts no query returned (summary strips, tab counts, "Test order · lab" column). New queries `sample.summary` (stages NOT_SENT / AT_LAB / RETURNED / SIGNED + grams sampled this month, India time), `testOrder.summary` (per-tab counts for a side, signed in the last 7 days, median request→signature hours over the last 50), `transfer.summary` (open and all, per direction), each ANY_MEMBER, own-org only, with a matrix entry and tests. `SampleDTO` gains `testOrder` (newest order: code, status, lab name, newest result-set status; owning org only) and `stage` (shared `sampleStage`); `TestOrderDTO` gains `requestedAt` (from the uuidv7 id; the table has no created_at). No rule affected.
+- **P63 · process steps:** the chips follow the API's `ProcessStep` enum (Clean, Sort, Dry, Cut, Grind, Sieve, Blend, Pack); the spec lists Clean, Dry, Grind, Sieve, Wash. There is no WASH step in the API.
+- **P63 · split output labels:** `operation.split` takes quantities only, so output rows are "Output 1…n" with a QtyInput; the canvas's free-text labels ("for Manufacturer X") have nowhere to be stored.
+- **P63 · route + type switch:** `/app/operations` (the sidebar link) redirects to `/app/operations/new`; one card per type, with tabs for the types the user's roles allow (merge PROCESSOR/QA_MANAGER, split +COLLECTOR, process PROCESSOR). URL presets: `lots=CODE,CODE` (merge, from the lots bulk bar) and `lot=CODE` (split/process).
+- **P63 · empty balance:** with no inputs the MassBalanceBar would read BALANCED (0 = 0); a dashed hint "Choose the input lots to see the mass balance." takes its place and submit stays disabled.
+- **P63 · process inputs:** the API accepts several inputs with partial quantities; the form supports that (rows with a QtyInput, default = the whole lot). Losses offer the process categories only (no transit categories).
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -288,7 +294,8 @@ Things to do in production during P95, gathered from earlier prompts:
 - **Screen 06 (My Work), 7 Dec:** QA_MANAGER gains the section `affected_own_stock` ("affected — own stock") after `open_investigations`, at the owner's request (raiser's own lots in an investigation it raised). Update the canvas/spec when the My Work screen is built.
 
 - **Screen 05 (onboarding), 23 Dec:** "onboarding is reachable from Settings" waits for the Settings screen (P72); the message `settings.onboarding` is ready. Site types and the missing village/town field follow the API (see Deviations P58).
-- **Screen 07 (lots list), 24 Dec:** the preview rail shows at ≥ 1280 px *and* when the list area is ≥ 1060 px (five-column table ~700 px + 16 px gap + 340 px rail). At exactly 1280 with the sidebar expanded the list area is ~984 px: with the rail the table clipped its Updated column and wrapped quantities, so there the rows open the lot instead. With the sidebar collapsed at 1280, and at 1440, the rail shows. The spec says only "≥ 1280 px".
+- **Screen 07 (lots list), 24 Dec:** the preview rail shows at ≥ 1280 px *and* when the list area is ≥ 1060 px (five-column table ~700 px + 16 px gap + 340 px rail). At exactly 1280 with the sidebar expanded the list area is ~984 px: with the rail the table clipped its Updated column and wrapped quantities, so there the rows open the lot instead. With the sidebar collapsed at 1280, and at 1440, the rail shows. The spec says only "≥ 1280 px".- **Screens 10–12 (operations), 24 Dec:** the kicker is `[ PROCESSING ]` (v1.4 shell pattern, `shell.kicker.processing`); the canvas shows `[ Operations ]`. The canvas card numbers ("10 · Merge") are artboard ids and are not shown; each card has a mono kicker (MERGE / SPLIT / PROCESS). The merge output preview reads "OUTPUT · new lot · 65.750 kg · whole inputs only" (the code is assigned on save). The yield readout has no spec band to compare with, so the saffron/MI-16 out-of-spec flip does not apply; the child chips' pop-in is not shown because success navigates to the new lot (spec: toast + navigate).
+
 ---
 
 ## 2026-12-04 · Day 1
@@ -681,6 +688,16 @@ After fix pass 2, the checks that had only been partly done were closed:
 - draft breadcrumb: "Lots / Draft" in dark at 1440 and 390, with no id;
 - rail at 1280: found the table clipped with the sidebar expanded, so the rail now also needs list-area room (Design drift). Checked 1280 expanded (no rail, nothing clipped), 1280 collapsed and 1440 (rail between the filter bar and the Copilot bar, opacity 1).
 Screenshots: `docs/reports/assets/chapter-09a/fix-pass-2/gap-*`. Tests: 838 passing.
+
+## 2026-12-24 · Chapter 09b session
+Start: C: 24 GB free, D: 16 GB free, RAM 10 GB free. Specs `docs/design/screens/10…18` unchanged since the 09a pass (the promptbook copies match). The `frontend-design` skill is not installed in this environment; screens follow the spec, the canvas artboards (pulled from the Screens canvas) and the 09a patterns. `useCopilotContext` does not exist yet (P77), as in 09a.
+
+### P63 · Operations (merge, split, process)
+Changes: API summaries commit `0c68887` (see Deviations: 09b new read queries). Web — routes `app/[locale]/app/operations/{page,new/page}.tsx`; `features/operations/{OperationsPage,usableLots}`; `components/domain/LotPicker` (+ `LotPicker.test.tsx`, also covers the usable-lot rule R1/R6 and the merge same-kind rule); `lib/api/useErrorText`; registry entries for the three summaries; messages `ops.*` additions, `common.copyCode` (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (web 149, api lab/transfers/matrix 183) · live as sandbox Processor: merge LOT-2026-000458 + 000459 (65.750 kg, BALANCED) → toast "LOT-2026-000460 created" → lot page; split 000460 into 40 + 20.75 (remainder 5.000 kg) → "LOT-2026-000461, LOT-2026-000462 created" → parent; 30 kg in output 2 → OVER, submit disabled, exact warn copy; process 000460 5 kg → 4.2 kg powder + 0.5 moisture → UNDER 0.300 kg (disabled), 0.8 → balanced → LOT-2026-000463. Found and fixed in the browser: BALANCED shown with no inputs; selects not full width; the process input row overflowed at 390. Screenshots `p63-*` (1440/390 × light/dark).
+Deviations: see Deviations (09b new read queries, P63 ×5).
+Design drift: screens 10–12 (logged).
+Next: P64
 
 ### Next session starts here
 1. `df -h /c /d` and free RAM (24 Dec end: C: 13 GB, D: 29 GB; RAM is shared with up to four Claude terminals). WSL is capped by `%USERPROFILE%\.wslconfig` (6 GB, 8 CPUs, 2 GB swap on D:). Start Docker Desktop if it's off, then `docker compose -f infra/docker-compose.yml up -d`.

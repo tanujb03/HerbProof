@@ -59,7 +59,8 @@
     "new": "New",
     "edit": "Edit",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "copyCode": "Copy error code"
   },
   "status": {
     "lot": {
@@ -743,7 +744,10 @@
       "pickerEmpty": "No usable lots. Only active lots your organisation holds can be used.",
       "remove": "Remove",
       "imbalance": "Inputs and outputs differ by {kg} kg. Record it as a loss or fix the quantities.",
-      "created": "{code} created"
+      "created": "{code} created",
+      "search": "Search by code or name",
+      "removeLot": "Remove {code}",
+      "balanceEmpty": "Choose the input lots to see the mass balance."
     },
     "merge": {
       "inputs": "Inputs",
@@ -751,16 +755,22 @@
       "sameMaterial": "Only lots of the same material can be merged.",
       "wholeOnly": "Whole lots only.",
       "output": "OUTPUT {code} · {qty}",
-      "submit": "{count, plural, one {Merge {n} lot} other {Merge {n} lots}}"
+      "submit": "{count, plural, one {Merge {n} lot} other {Merge {n} lots}}",
+      "kicker": "MERGE",
+      "title": "Merge lots of the same material",
+      "outputNew": "OUTPUT · new lot · {qty} · whole inputs only"
     },
     "split": {
-      "parent": "Parent",
+      "parent": "Lot to split",
       "outputs": "Outputs",
-      "addOutput": "+ Add output",
+      "addOutput": "Add output",
       "outputLabel": "Output {n}",
-      "remainder": "Stays in parent",
+      "remainder": "Remainder stays in {code}",
       "maxOutputs": "Up to 10 outputs.",
-      "submit": "{count, plural, one {Split into {n} lot} other {Split into {n} lots}}"
+      "submit": "{count, plural, one {Split into {n} lot} other {Split into {n} lots}}",
+      "kicker": "SPLIT",
+      "title": "Split {code} · {qty}",
+      "removeOutput": "Remove output {n}"
     },
     "process": {
       "steps": "Steps",
@@ -776,8 +786,8 @@
       },
       "outputForm": "Output form",
       "output": "Output",
-      "losses": "Losses",
-      "addLoss": "+ Add loss",
+      "losses": "Losses by category",
+      "addLoss": "Add loss",
       "lossNote": "Note",
       "yield": "Yield",
       "lossCategory": {
@@ -789,7 +799,23 @@
         "TRANSIT_SHORTAGE": "Short in transit",
         "OTHER": "Other"
       },
-      "submit": "Process"
+      "submit": "Process",
+      "kicker": "PROCESS",
+      "title": "Process {code} · {qty}",
+      "inputs": "Inputs",
+      "addInput": "Add lot",
+      "takeFrom": "Quantity taken from {code}",
+      "outputFormPlaceholder": "Choose a form",
+      "outputQty": "Output quantity",
+      "lossCategoryLabel": "Loss {n} category",
+      "lossQtyLabel": "Loss {n} quantity",
+      "removeLoss": "Remove loss {n}"
+    },
+    "page": {
+      "title": "Merge, split, process",
+      "description": "Every operation must balance to the gram before it can be saved.",
+      "typeLabel": "Operation type",
+      "noRole": "Your role can’t run operations. Ask an admin for the Processor or QA manager role."
     }
   },
   "transfers": {
