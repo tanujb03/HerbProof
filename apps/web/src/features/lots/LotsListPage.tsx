@@ -61,6 +61,8 @@ import type { Queries } from '@/lib/api/registry';
 import type { ColumnDef } from '@tanstack/react-table';
 
 const CSV_MAX = 500;
+/** Table (~700 px with the rail open) + 16 px gap + 340 px rail. */
+const RAIL_MIN_LIST_WIDTH = 1060;
 type ListPage = Queries['lot.list']['output'];
 const STATUSES = Object.values(LotStatus) as LotStatus[];
 
@@ -102,7 +104,24 @@ export function LotsListPage() {
   const tTable = useTranslations('dataTable');
   const tShell = useTranslations('shell');
   const summary = useApiQuery('lot.summary', {});
-  const wide = useMinWidth(1280);
+  // Master-detail needs ≥ 1280 px *and* room: the five-column table needs ~700 px next to the
+  // 340 px rail. At 1280 with the sidebar expanded the list area is ~984 px, so the rail waits
+  // (rows open the lot); with the sidebar collapsed, or at 1440, it shows.
+  const viewportWide = useMinWidth(1280);
+  const listArea = useRef<HTMLDivElement>(null);
+  const [listW, setListW] = useState(0);
+  useEffect(() => {
+    const el = listArea.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      setListW(el.getBoundingClientRect().width);
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+    };
+  });
+  const wide = viewportWide && listW >= RAIL_MIN_LIST_WIDTH;
   const [previewId, setPreviewId] = useState<string | null>(null);
   // The preview rail sits between the sticky filter bar and the Copilot bar: track the bar's height
   // (it grows when filter chips appear).
@@ -650,7 +669,7 @@ export function LotsListPage() {
           )
         ) : (
           <>
-            <div className="flex items-start gap-[16px] max-md:hidden">
+            <div ref={listArea} className="flex items-start gap-[16px] max-md:hidden">
               <DataTable
                 className="min-w-0 flex-[3]"
                 caption={t('list.title')}

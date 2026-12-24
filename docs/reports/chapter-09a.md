@@ -158,3 +158,13 @@ Screenshots: `docs/reports/assets/chapter-09a/fix-pass-2/`, each named after its
 8. **Lots summary:** FLAGGED counts depleted lots too. Clicking it lists every status plus the investigation alert, so the count matches the list (5 → 5 rows). New API test: `onboarding.test.ts › lot.summary counts match lot.list`.
 9. **Preview rail:** sticky between the filter bar and the Copilot bar at 1440×900 and 1440×640, at the top and the end of the scroll. It scrolls inside when taller and reaches opacity 1.
 10. **This report:** the test count is corrected (above), and the empty `.git/stale-index-lock` and `-2` files are deleted.
+
+### Gap checks after fix pass 2 (24 Dec)
+- **Item 2:** Hindi and Marathi screens checked. The only reset-URL log line goes through the tested `resetLogFields`.
+- **Item 3:** the caption renders in Instrument Serif on one line at 1440 (light and dark) and at 1024.
+- **Item 4:** the underline matches its label and sits 10 px below the text at 768, 1024 and 1280, as well as 390 and 1440.
+- **Item 6:** breadcrumb checked in the dark theme at 1440 and 390.
+- **Item 9 at 1280:** with the sidebar expanded, the table next to the rail clipped its Updated column and wrapped its quantities. The rail now also requires a list area of at least 1060 px; this is logged as design drift. Checked at 1280 expanded (no rail, nothing clipped), 1280 collapsed and 1440 (rail within bounds, opacity 1).
+
+Screenshots: `fix-pass-2/gap-*`.
+

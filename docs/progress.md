@@ -288,6 +288,7 @@ Things to do in production during P95, gathered from earlier prompts:
 - **Screen 06 (My Work), 7 Dec:** QA_MANAGER gains the section `affected_own_stock` ("affected — own stock") after `open_investigations`, at the owner's request (raiser's own lots in an investigation it raised). Update the canvas/spec when the My Work screen is built.
 
 - **Screen 05 (onboarding), 23 Dec:** "onboarding is reachable from Settings" waits for the Settings screen (P72); the message `settings.onboarding` is ready. Site types and the missing village/town field follow the API (see Deviations P58).
+- **Screen 07 (lots list), 24 Dec:** the preview rail shows at ≥ 1280 px *and* when the list area is ≥ 1060 px (five-column table ~700 px + 16 px gap + 340 px rail). At exactly 1280 with the sidebar expanded the list area is ~984 px: with the rail the table clipped its Updated column and wrapped quantities, so there the rows open the lot instead. With the sidebar collapsed at 1280, and at 1440, the rail shows. The spec says only "≥ 1280 px".
 ---
 
 ## 2026-12-04 · Day 1
@@ -670,6 +671,16 @@ RAM/disk: browser closed and dev server stopped after the checks; free RAM 5.9 G
 
 ### Chapter 09a fix pass 2 (24 Dec)
 Reviewer items 1–10 done (details and screenshots: `docs/reports/chapter-09a.md` §10). Tests: 838 passing (eslint-config 12, shared 90, web 146, api 590); lint, typecheck and build pass.
+
+### Chapter 09a gap checks (24 Dec)
+After fix pass 2, the checks that had only been partly done were closed:
+- Hindi and Marathi forgot-password screens viewed;
+- the only reset-URL log line goes through the tested `resetLogFields`;
+- caption: Instrument Serif on one line at 1440 light and dark and at 1024;
+- tab underline: equal to its label and 10 px below the text at 768, 1024 and 1280 (Overview, Custody, History);
+- draft breadcrumb: "Lots / Draft" in dark at 1440 and 390, with no id;
+- rail at 1280: found the table clipped with the sidebar expanded, so the rail now also needs list-area room (Design drift). Checked 1280 expanded (no rail, nothing clipped), 1280 collapsed and 1440 (rail between the filter bar and the Copilot bar, opacity 1).
+Screenshots: `docs/reports/assets/chapter-09a/fix-pass-2/gap-*`. Tests: 838 passing.
 
 ### Next session starts here
 1. `df -h /c /d` and free RAM (24 Dec end: C: 13 GB, D: 29 GB; RAM is shared with up to four Claude terminals). WSL is capped by `%USERPROFILE%\.wslconfig` (6 GB, 8 CPUs, 2 GB swap on D:). Start Docker Desktop if it's off, then `docker compose -f infra/docker-compose.yml up -d`.
