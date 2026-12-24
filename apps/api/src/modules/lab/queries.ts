@@ -121,7 +121,9 @@ const TABS: Record<string, Prisma.TestOrderWhereInput> = {
     resultSets: { none: { status: 'RETURNED' } },
   },
   returned: { resultSets: { some: { status: 'RETURNED' } } },
-  submitted: { status: 'SUBMITTED' },
+  // Waiting for a signature: a first submission (order SUBMITTED) or a submitted amendment (the
+  // order stays SIGNED while v(n+1) is SUBMITTED).
+  submitted: { OR: [{ status: 'SUBMITTED' }, { resultSets: { some: { status: 'SUBMITTED' } } }] },
   signed: { status: 'SIGNED' },
   closed: { status: { in: ['REJECTED', 'CANCELLED'] } },
 };

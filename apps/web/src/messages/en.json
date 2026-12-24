@@ -1084,30 +1084,61 @@
       "toSignoff": "Review for sign-off",
       "confirmTitle": "Submit with missing results?",
       "keepEditing": "Keep editing",
-      "submitAnyway": "Submit anyway"
+      "submitAnyway": "Submit anyway",
+      "amendStartedLab": "Amendment started: a new draft version is open for the technician."
     },
     "signoff": {
       "title": "Sign-off",
       "submittedBy": "Submitted by {name} · {date}",
       "return": "Return to technician",
       "sign": "Sign result set",
-      "twoKeys": "Two keys",
-      "twoKeysBody": "One person enters results, another signs them. Signing is human-only; the Copilot can prepare the screen but never sign.",
+      "twoKeys": "Two keys.",
+      "twoKeysBody": "You did not enter these results, so you can sign them. Signing is a human-only action: the Copilot can open this screen but never press Sign.",
       "sodTooltip": "You submitted this result set; another signatory must sign (E_SOD_SIGNER_IS_SUBMITTER)",
       "diff": "Changes since v{version}",
       "changed": "changed",
       "dialog": {
-        "title": "Sign this result set?",
+        "title": "Sign result set",
         "statement": "I reviewed every parameter and the attached CoA.",
-        "confirm": "Sign"
+        "confirm": "Sign",
+        "body": "Sign result set v{v} for {code}? This cannot be edited afterwards; corrections need an amendment.",
+        "cancel": "Cancel"
       },
       "returnDialog": {
         "title": "Return to the technician?",
         "reason": "What needs fixing?",
-        "confirm": "Return"
+        "confirm": "Return",
+        "body": "The technician sees your reason and the results become editable again."
       },
       "signed": "Result set signed.",
-      "holdToSign": "Press and hold to sign"
+      "holdToSign": "Press and hold to sign",
+      "twoKeysSubmitter": "You submitted these results, so another signatory must sign them. Signing is a human-only action: the Copilot can open this screen but never press Sign.",
+      "reviewTitle": "Review result set v{v}",
+      "headerLine": "Sign-off · {code} · {lot} — Submitted by {name} · {date}",
+      "someone": "a lab technician",
+      "notPending": "This result set is {status}; there is nothing to sign.",
+      "openResults": "Open the results",
+      "signature": "Signature",
+      "signedLine": "Signed by {name} · {date}",
+      "evaluation": "Evaluation against the pinned spec",
+      "diffTitle": "Amendment view · v{b} vs v{a}",
+      "diffNone": "Amendment view",
+      "diffFirst": "This is the first version: there is nothing to compare.",
+      "diffParameter": "Parameter",
+      "diffNote": "Amendments create a new version. v{a} becomes SUPERSEDED only when the new one is signed.",
+      "amendmentReason": "Reason for the amendment",
+      "returned": "Returned to the technician.",
+      "queue": {
+        "title": "Sign-off",
+        "description": "Result sets waiting for a second signature.",
+        "order": "Order",
+        "lot": "Lot",
+        "panel": "Panel · pinned spec",
+        "version": "Version",
+        "from": "From",
+        "requested": "Requested",
+        "empty": "Nothing is waiting for your signature."
+      }
     }
   },
   "qa": {

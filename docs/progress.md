@@ -294,6 +294,10 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P67 · live verdict:** evaluation starts with the first entered result (an empty draft array would be dropped from the GET query and evaluate the saved set instead); read-only views evaluate the saved result set. Autosave is single-flight with the newest draft and one Idempotency-Key per attempt (rotated after a success).
 - **P67 · CoA:** PDF only, linked to the test order (a second upload supersedes the first). Submit needs a CoA, at least one result, and confirms when parameters are MISSING. A signed latest version offers "Start amendment" (reason ≥ 10). A signatory on a submitted set gets "Review for sign-off". The requester (and anyone outside the lab's technician on an open version) sees the grid read-only.
 - **P67 · phones:** under 768 px each parameter row reflows into a stacked card (same controls, CSS grid), so the grid never scrolls sideways.
+- **P68 · amendments:** `resultSet.startAmendment` is LAB_SIGNATORY (SDD §12.4), so "Start amendment" is offered to signatories on a signed set (sign-off review and the results page); the technician then edits the new draft (the results page now allows editing whenever the newest version is DRAFT or RETURNED on an accepted, in-progress, submitted or signed order — the same rule as `resultSet.saveDraft`).
+- **P68 · queue includes submitted amendments (API):** `testOrder.list` tab `submitted` (and its `testOrder.summary` count) now also matches orders whose newest result set is SUBMITTED; an amended order stays SIGNED, so its v2 never reached the signatory's queue. Covered in `lab-results.test.ts › amendments`.
+- **P68 · submitter name:** `ResultSetDTO.lab.submittedBy` is an id; the header resolves it with `org.members` (the lab's own members).
+- **P68 · SoD:** `signState()` (pure, tested) decides; when the viewer submitted the set, Sign is disabled with the spec tooltip and the banner says another signatory must sign. The API still enforces R4.
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -312,6 +316,7 @@ Things to do in production during P95, gathered from earlier prompts:
 - **Screen 15 (samples), 24 Dec:** no filter row ("Status · all / Lab / This month" on the canvas): the summary strip and the master–detail cover the screen's checklist, and `sample.list` filters by raw status only. The rail omits "By" (who took it) and "Spec" (not in `SampleDTO`) and shows Seal and Operation instead. Print-label motion is not applicable (no label printing in the app).
 - **Screen 16 (lab orders), 24 Dec:** a table with tabs, as the spec's layout says; the Motion section's kanban columns (layoutId card moves) and SLA timers (no due time on test orders) do not apply. Summary counters roll (MI-02). The rail's "Due" row is omitted (no due date in the model).
 - **Screen 17 (results entry), 24 Dec:** the order context (`TO-… · LOT · org`) moves from the kicker into the description line, because every 09b page uses the `[ IN THE LAB ]` bracket kicker (v1.4 shell pattern). The version switcher appears from v2 on (one version has nothing to switch to). The spec band shows once a numeric value is entered; MI-15 tick on conforming rows, saffron marker + MI-16 on non-conforming; the overall verdict chip flips (settle flip) when it changes.
+- **Screen 18 (sign-off), 24 Dec:** the RESERVED press-and-hold (1.2 s lime ring) and the verdict stamp + thud are not built: there is no such primitive in the motion catalogue (MI-01…MI-32), and the web rules say not to hand-roll new animations — **owner decision needed** (add a catalogue entry, or keep the checkbox-gated dialog). After signing, the signature line draws with the MI-23 path draw (300 ms, not 600 ms) and a soft tick plays when sound is on. The evaluation table spans the page for v1 (nothing to diff); the two-column layout with the diff appears from v2. "Copilot can only open this screen (prepare card)" waits for the Copilot chapter (P77); `resultSet.sign` is already RESERVED in the API.
 
 ---
 
@@ -743,6 +748,13 @@ Tests: lint ✓ typecheck ✓ tests ✓ (web 160) · live as Shree Labs technici
 Deviations: see Deviations (P67 ×5).
 Design drift: screen 17 (logged).
 Next: P68
+
+### P68 · Sign-off review
+Changes: routes `app/[locale]/app/lab/signoff/{page,[code]/page}.tsx`; `features/lab/SignoffPages` (queue + review: Two keys banner, SoD-disabled Sign with tooltip, SpecEvalTable, amendment diff, checkbox-gated sign dialog, return dialog, Start amendment, signature line); `features/lab/results` `diffResults`, `resultText`, `signState` (+ tests in `results.test.ts`, `signoff.test.ts`); API `testOrder.list`/`summary` tab `submitted` includes submitted amendments (+ test); messages `lab.signoff.*` (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (web 164, api lab 31) · live as Shree Labs signatory: queue TO-2026-000175 + 000168; review v1 "Submitted by Ravi K.", Two keys banner; Sign disabled until the checkbox is ticked → "Result set signed.", signature "Signed by Dr R. Iyer · 24 DEC 2026 · 18:18"; Start amendment (signatory) → technician edits v2 (Pb 14.2 → 14.1, Salmonella 0) → submit → queue shows v2 → diff v2 vs v1 marks Pb and Salmonella CHANGED; Return TO-2026-000168 with a reason → "Returned to the technician." Found and fixed in the browser: amendment start offered to the wrong role, v2 drafts read-only, submitted amendments missing from the queue, nested bordered boxes, hi/mr placeholder in `diffNote`. Screenshots `p68-*`.
+Deviations: see Deviations (P68 ×4).
+Design drift: screen 18 (logged; owner decision on press-and-hold).
+Next: chapter 09b close-out (code review, report)
 
 ### Next session starts here
 1. `df -h /c /d` and free RAM (24 Dec end: C: 13 GB, D: 29 GB; RAM is shared with up to four Claude terminals). WSL is capped by `%USERPROFILE%\.wslconfig` (6 GB, 8 CPUs, 2 GB swap on D:). Start Docker Desktop if it's off, then `docker compose -f infra/docker-compose.yml up -d`.

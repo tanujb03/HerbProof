@@ -115,3 +115,42 @@ export function missingRequired(params: readonly Param[], rows: Record<string, R
   );
   return params.filter((p) => p.requirement === 'REQUIRED' && !withValue.has(p.id));
 }
+
+type SavedResult = Parameters<typeof rowFromResult>[0] & { parameterId: string };
+
+/** Display text of a saved result ("14.2", "<0.2", "not tested", "—"). */
+export const resultText = (r: SavedResult | undefined, notTestedLabel: string) =>
+  !r ? '—' : r.notTested ? notTestedLabel : rowFromResult(r).text || '—';
+
+/** Amendment diff (screen 18): v(n−1) vs v(n) per spec parameter, in spec order. */
+export function diffResults(
+  params: readonly Param[],
+  before: readonly SavedResult[],
+  after: readonly SavedResult[],
+  notTestedLabel: string,
+) {
+  return params.map((p) => {
+    const a = resultText(
+      before.find((r) => r.parameterId === p.id),
+      notTestedLabel,
+    );
+    const b = resultText(
+      after.find((r) => r.parameterId === p.id),
+      notTestedLabel,
+    );
+    return { id: p.id, code: p.code, name: p.name, before: a, after: b, changed: a !== b };
+  });
+}
+
+/** Who may sign (R4 separation of duties, SDD §11): a signatory who did not submit the set. */
+export function signState(a: {
+  status: string | null;
+  submittedBy: string | null;
+  meId: string | null;
+  roles: readonly string[];
+}) {
+  const pending = a.status === 'SUBMITTED';
+  const isSignatory = a.roles.includes('LAB_SIGNATORY');
+  const isSubmitter = a.submittedBy !== null && a.meId === a.submittedBy;
+  return { pending, isSignatory, isSubmitter, canSign: pending && isSignatory && !isSubmitter };
+}

@@ -449,6 +449,17 @@ describe('amendments', () => {
     const edited = await save(w, v2.rowVersion, '6.1');
     const sub2 = await submit(w, edited);
     expect(await orderStatus(w)).toBe('SIGNED');
+    // The submitted amendment waits in the signatory's queue (tab "submitted"), and is counted.
+    const queue = (await runQuery('testOrder.list', { side: 'LAB', tab: 'submitted' }, asSigner(w)))
+      .data as { items: { id: string }[] };
+    expect(queue.items.map((o) => o.id)).toContain(w.order.id);
+    expect(
+      (
+        (await runQuery('testOrder.summary', { side: 'LAB' }, asSigner(w))).data as {
+          tabs: { submitted: number };
+        }
+      ).tabs.submitted,
+    ).toBe(1);
     expect((await prisma.resultSet.findUniqueOrThrow({ where: { id: v1.id } })).status).toBe(
       'SIGNED',
     );

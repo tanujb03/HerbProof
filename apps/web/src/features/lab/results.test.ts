@@ -75,3 +75,31 @@ describe('results entry helpers', () => {
     ).toBe('<0.2');
   });
 });
+
+describe('amendment diff', () => {
+  it('compares v(n−1) and v(n) per parameter and marks the changed ones', async () => {
+    const { diffResults } = await import('./results');
+    const r = (parameterId: string, valueNum: string | null, extra = {}) => ({
+      parameterId,
+      valueNum,
+      valueText: null,
+      loq: null,
+      method: 'm',
+      notTested: false,
+      remark: null,
+      ...extra,
+    });
+    const params = [P(), P({ id: 'p2', code: 'AS' }), P({ id: 'p3', code: 'TAMC' })];
+    const d = diffResults(
+      params,
+      [r('p1', '14.2'), r('p2', '1.1')],
+      [r('p1', '14.1'), r('p2', '1.1'), r('p3', '8200')],
+      'not tested',
+    );
+    expect(d.map((x) => [x.code, x.before, x.after, x.changed])).toEqual([
+      ['PB', '14.2', '14.1', true],
+      ['AS', '1.1', '1.1', false],
+      ['TAMC', '—', '8200', true],
+    ]);
+  });
+});

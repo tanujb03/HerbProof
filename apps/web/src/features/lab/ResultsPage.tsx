@@ -115,7 +115,9 @@ function ResultsScreen({ order }: { order: TestOrderDTO }) {
   );
   const viewingLatest = shown === null || shown === latest?.version;
   const openStatus = latest === null || latest.status === 'DRAFT' || latest.status === 'RETURNED';
-  const orderOpen = order.status === 'ACCEPTED' || order.status === 'IN_PROGRESS';
+  // Same as resultSet.saveDraft: an accepted order, or a submitted/signed one with an amendment
+  // (or returned) version open.
+  const orderOpen = ['ACCEPTED', 'IN_PROGRESS', 'SUBMITTED', 'SIGNED'].includes(order.status);
   const editable = isLab && roles.includes('LAB_TECH') && orderOpen && openStatus && viewingLatest;
   const ready = latest === null || rs.data !== undefined || rs.isError;
 
@@ -164,7 +166,8 @@ function ResultsScreen({ order }: { order: TestOrderDTO }) {
           set={rs.data ?? null}
           editable={editable}
           canAmend={
-            isLab && roles.includes('LAB_TECH') && viewingLatest && latest?.status === 'SIGNED'
+            // resultSet.startAmendment is LAB_SIGNATORY (SDD §12.4); the technician edits the draft.
+            isLab && roles.includes('LAB_SIGNATORY') && viewingLatest && latest?.status === 'SIGNED'
           }
           signoffHref={
             isLab && roles.includes('LAB_SIGNATORY') && latest?.status === 'SUBMITTED'
@@ -543,7 +546,7 @@ function ResultsEditor({
               <EvidenceBadge kind="DECLARED" />
             </div>
           ) : null}
-          {(editable || (!coa && order.side === 'LAB' && orderOpenFor(order))) && (
+          {editable && (
             <FileDrop
               label={uploading ? t('uploading') : coa ? t('coaReplace') : t('coaDrop')}
               hint={t('coaHint')}
@@ -675,8 +678,6 @@ function ResultsEditor({
     </div>
   );
 }
-
-const orderOpenFor = (o: TestOrderDTO) => o.status === 'ACCEPTED' || o.status === 'IN_PROGRESS';
 
 /** "Not tested" checkbox; checking it asks why in a popover (the reason is required to save). */
 function NotTested({
