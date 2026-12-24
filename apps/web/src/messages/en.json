@@ -1333,8 +1333,13 @@
         "common": "Common name",
         "botanical": "Botanical name",
         "parts": "Allowed plant parts",
-        "confirm": "Add material"
-      }
+        "confirm": "Add material",
+        "part": "Plant part",
+        "botanicalHint": "Genus species, e.g. Withania somnifera",
+        "commonHint": "Comma-separated"
+      },
+      "created": "{name} added.",
+      "empty": "No materials yet."
     },
     "specs": {
       "title": "Specs",
@@ -1354,7 +1359,8 @@
         "rule": "Rule",
         "limit": "Limit",
         "unit": "Unit",
-        "required": "Required"
+        "required": "Required",
+        "method": "Method"
       },
       "rule": {
         "MAX": "MAX",
@@ -1363,7 +1369,57 @@
         "REPORT_ONLY": "REPORT"
       },
       "addParameter": "+ Parameter",
-      "approveNote": "Approving retires the previous version. Orders keep their pinned version."
+      "approveNote": "Approving retires the previous version. Orders keep their pinned version.",
+      "list": {
+        "spec": "Spec",
+        "material": "Material",
+        "form": "Form",
+        "approved": "Approved",
+        "latest": "Latest",
+        "none": "none"
+      },
+      "empty": "No specs yet.",
+      "newDialog": {
+        "title": "New spec",
+        "name": "Name",
+        "material": "Material",
+        "form": "Form",
+        "confirm": "Create spec"
+      },
+      "created": "{name} created.",
+      "versions": "Versions",
+      "newDraft": "New draft version",
+      "draftCreated": "v{v} draft created.",
+      "saveDraft": "Save draft",
+      "saved": "Draft saved.",
+      "approved": "v{v} approved.",
+      "approveTitle": "Approve v{v}?",
+      "approveConfirm": "Approve v{v}",
+      "approveCheck": "I checked every limit against its source.",
+      "retire": "Retire",
+      "retireTitle": "Retire v{v}?",
+      "retireBody": "Orders that already pinned it keep it; no new order can use it.",
+      "retired": "v{v} retired.",
+      "compareTitle": "v{from} ↔ v{to}",
+      "diff": {
+        "added": "Added",
+        "removed": "Removed",
+        "changed": "Changed",
+        "none": "No differences.",
+        "field": "{code} · {field}"
+      },
+      "limitMin": "Minimum",
+      "limitMax": "Maximum",
+      "removeParameter": "Remove {code}",
+      "requirement": {
+        "REQUIRED": "Required",
+        "OPTIONAL": "Optional"
+      },
+      "source": "Source",
+      "effectiveFrom": "Effective from",
+      "readOnly": "Approved and retired versions are read-only. Start a new draft to change limits.",
+      "noParameters": "No parameters yet.",
+      "approverOnly": "Only a QA manager approves specs."
     },
     "sites": {
       "title": "Sites",
@@ -1372,9 +1428,32 @@
       "columns": {
         "site": "Site",
         "type": "Type",
-        "region": "District / State"
+        "region": "District / State",
+        "shown": "Shown as"
       },
-      "privacy": "Sites show district and state only."
+      "privacy": "Sites show district and state only.",
+      "empty": "No sites yet.",
+      "edit": "Edit",
+      "created": "{name} added.",
+      "updated": "{name} saved.",
+      "dialog": {
+        "title": "Add a site",
+        "editTitle": "Edit {name}",
+        "name": "Site name",
+        "type": "Type",
+        "district": "District",
+        "state": "State or UT",
+        "lat": "Latitude",
+        "lng": "Longitude",
+        "coordsHint": "Optional. Coordinates never leave your organisation.",
+        "precision": "Shown to others as",
+        "confirm": "Add site",
+        "save": "Save"
+      },
+      "precision": {
+        "DISTRICT": "District and state",
+        "STATE": "State only"
+      }
     }
   },
   "records": {

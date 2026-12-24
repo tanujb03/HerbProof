@@ -1504,5 +1504,98 @@
       "empty": "तुमचा कोणताही लॉट तपासाधीन नाही."
     },
     "dwell": "सगळे एका मुळापासून सुरू होते"
+  },
+  "catalog": {
+    "materials": {
+      "created": "{name} जोडले.",
+      "empty": "अजून कोणतेही साहित्य नाही.",
+      "dialog": {
+        "part": "वनस्पतीचा भाग",
+        "botanicalHint": "Genus species, उदा. Withania somnifera",
+        "commonHint": "स्वल्पविरामाने वेगळे करा"
+      }
+    },
+    "specs": {
+      "list": {
+        "spec": "विनिर्देश",
+        "material": "साहित्य",
+        "form": "स्वरूप",
+        "approved": "मंजूर",
+        "latest": "नवीनतम",
+        "none": "काहीही नाही"
+      },
+      "empty": "अजून कोणतेही विनिर्देश नाहीत.",
+      "newDialog": {
+        "title": "नवीन विनिर्देश",
+        "name": "नाव",
+        "material": "साहित्य",
+        "form": "स्वरूप",
+        "confirm": "विनिर्देश तयार करा"
+      },
+      "created": "{name} तयार केले.",
+      "versions": "आवृत्त्या",
+      "newDraft": "नवीन मसुदा आवृत्ती",
+      "draftCreated": "v{v} मसुदा तयार झाला.",
+      "saveDraft": "मसुदा जतन करा",
+      "saved": "मसुदा जतन केला.",
+      "approved": "v{v} मंजूर.",
+      "approveTitle": "v{v} मंजूर करायची?",
+      "approveConfirm": "v{v} मंजूर करा",
+      "approveCheck": "मी प्रत्येक मर्यादा तिच्या स्रोताशी पडताळली आहे.",
+      "retire": "निवृत्त करा",
+      "retireTitle": "v{v} निवृत्त करायची?",
+      "retireBody": "ज्या ऑर्डरवर ती निश्चित आहे तिथे राहील; नवीन ऑर्डर ती वापरू शकत नाही.",
+      "retired": "v{v} निवृत्त.",
+      "compareTitle": "v{from} ↔ v{to}",
+      "diff": {
+        "added": "जोडले",
+        "removed": "काढले",
+        "changed": "बदलले",
+        "none": "कोणताही फरक नाही.",
+        "field": "{code} · {field}"
+      },
+      "columns": {
+        "method": "पद्धत"
+      },
+      "limitMin": "किमान",
+      "limitMax": "कमाल",
+      "removeParameter": "{code} काढा",
+      "requirement": {
+        "REQUIRED": "आवश्यक",
+        "OPTIONAL": "ऐच्छिक"
+      },
+      "source": "स्रोत",
+      "effectiveFrom": "पासून लागू",
+      "readOnly": "मंजूर आणि निवृत्त आवृत्त्या फक्त वाचण्यासाठी आहेत. मर्यादा बदलण्यासाठी नवीन मसुदा सुरू करा.",
+      "noParameters": "अजून कोणतेही मापदंड नाहीत.",
+      "approverOnly": "फक्त QA व्यवस्थापक विनिर्देश मंजूर करतो."
+    },
+    "sites": {
+      "empty": "अजून कोणतीही ठिकाणे नाहीत.",
+      "edit": "संपादित करा",
+      "created": "{name} जोडले.",
+      "updated": "{name} जतन केले.",
+      "dialog": {
+        "title": "ठिकाण जोडा",
+        "editTitle": "{name} संपादित करा",
+        "name": "ठिकाणाचे नाव",
+        "type": "प्रकार",
+        "district": "जिल्हा",
+        "state": "राज्य किंवा केंद्रशासित प्रदेश",
+        "lat": "अक्षांश",
+        "lng": "रेखांश",
+        "coordsHint": "ऐच्छिक. निर्देशांक तुमच्या संस्थेबाहेर जात नाहीत.",
+        "precision": "इतरांना असे दिसेल",
+        "confirm": "ठिकाण जोडा",
+        "save": "जतन करा"
+      },
+      "precision": {
+        "DISTRICT": "जिल्हा आणि राज्य",
+        "STATE": "फक्त राज्य"
+      },
+      "columns": {
+        "shown": "असे दिसते"
+      }
+    }
   }
 }

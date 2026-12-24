@@ -869,6 +869,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "material.usage",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Count the lots of each material your organisation holds",
+        "hi": "आपके संगठन के पास हर सामग्री के कितने लॉट हैं, गिनें",
+        "mr": "तुमच्या संस्थेकडे प्रत्येक साहित्याचे किती लॉट आहेत ते मोजा"
+      }
+    },
+    {
       "name": "me",
       "tier": "READ",
       "scope": "USER",

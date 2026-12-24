@@ -1,7 +1,10 @@
-// Catalog queries (SDD §12.4): material.search, spec.list, spec.get, spec.compare.
+// Catalog queries (SDD §12.4): material.search, material.usage, spec.list, spec.get, spec.compare.
+import { z } from 'zod';
+
 import {
   MaterialSearchInput,
   MaterialSearchOutput,
+  MaterialUsageOutput,
   SpecCompareInput,
   SpecCompareOutput,
   SpecGetInput,
@@ -187,6 +190,27 @@ export const specCompare = defineQuery({
       removed,
       changed,
     };
+  },
+  copilot: { expose: true },
+});
+
+export const materialUsage = defineQuery({
+  name: 'material.usage',
+  roles: 'ANY_MEMBER',
+  input: z.object({}),
+  output: MaterialUsageOutput,
+  describe: {
+    en: 'Count the lots of each material your organisation holds',
+    hi: 'आपके संगठन के पास हर सामग्री के कितने लॉट हैं, गिनें',
+    mr: 'तुमच्या संस्थेकडे प्रत्येक साहित्याचे किती लॉट आहेत ते मोजा',
+  },
+  handler: async (ctx, _input, db) => {
+    const rows = await db.lot.groupBy({
+      by: ['materialId'],
+      where: { holderOrgId: ctx.orgId },
+      _count: { _all: true },
+    });
+    return { items: rows.map((r) => ({ materialId: r.materialId, lots: r._count._all })) };
   },
   copilot: { expose: true },
 });

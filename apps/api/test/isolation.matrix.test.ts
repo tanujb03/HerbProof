@@ -289,6 +289,7 @@ const MATRIX: Record<string, Entry> = {
     plantPart: 'ROOT',
   })),
   'material.search': own('global catalog', () => ({ q: 'Isolatia' })),
+  'material.usage': own('counts the active org’s lots per material'),
   'evidence.list': own('lists the active org’s own files only', (f) => ({
     linkedType: 'LOT',
     linkedId: f.lot1.id,

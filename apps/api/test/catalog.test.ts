@@ -431,3 +431,24 @@ describe('spec.compare and spec.get', () => {
     expect(list.items).toHaveLength(0);
   });
 });
+
+describe('material.usage (screen 22)', () => {
+  it('counts the lots of each material the active org holds, nobody else’s', async () => {
+    const { newOrg, material: mat, lot, ctxOf: ctx } = await import('./helpers/world.js');
+    const { runQuery } = await import('../src/core/command/runner.js');
+    const a = await newOrg('Holder');
+    const b = await newOrg('Other');
+    const m = await mat();
+    await lot(a, m, 1_000n);
+    await lot(a, m, 2_000n);
+    await lot(b, m, 3_000n);
+    const usage = async (o: typeof a) =>
+      (
+        (await runQuery('material.usage', {}, ctx(o))).data as {
+          items: { materialId: string; lots: number }[];
+        }
+      ).items.find((i) => i.materialId === m)?.lots;
+    expect(await usage(a)).toBe(2);
+    expect(await usage(b)).toBe(1);
+  });
+});

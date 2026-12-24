@@ -309,6 +309,9 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P70 · dependencies:** `d3-contour` 4.0.3 and `simplex-noise` 4.0.3 (+ `@types/d3-contour` 3.0.6), pinned, for the HUD's seeded contour lines (the prompt names both). Paths are built from the MultiPolygons directly (no d3-geo).
 - **P70 · /app/trace:** the nav item has no code; the bare route is a small entry page (lot code field + your lots under investigation or recalled), each opening `/app/trace/[code]`.
 - **P70 · recall:** offered when the viewer's org holds the focus lot, it isn't recalled or a draft, and the viewer is QA (the API's rule); on success MI-33 stamps RECALLED in the header (owner request). The raise dialog lists the organisations to be notified (holders of related lots other than yours, not recalled) and the R15 sentence.
+- **P71 · material.usage:** new read query (lots of each material the active org holds) for the Materials table's "Lots" column; isolation-matrix entry + test.
+- **P71 · parameter codes up to 32 characters:** `SpecParameterInput.code` allowed 24, but the demo specs (seeded directly) carry `ALCOHOL_SOLUBLE_EXTRACTIVE` (26), so no draft copied from a demo spec could ever be saved ("Codes are upper case…"). Found in the browser; the limit is now 32 (test in `packages/shared/src/schemas/catalog.test.ts`). No rule affected.
+- **P71 · approve dialog:** `specVersion.approve` is RESERVED; like sign-off, the dialog needs a ticked check ("I checked every limit against its source.") and repeats the approve note (approving retires the previous version; orders keep their pinned version).
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -335,6 +338,7 @@ Things to do in production during P95, gathered from earlier prompts:
 - **Screen 19 (QA reviews), 24 Dec:** the sandbox shows 4 rows for Manufacturer Y (3 awaiting, 1 decided), not the 10–14 of the density note: each extra row is a full lot → sample → order → results → signature chain, and the reset budget (< 5 s locally) has no room for ten more. The "new review slides in" and "row exits right after a decision" motions are not built (no live push yet; decisions happen on the dossier page).
 - **Screen 20 (QA dossier), 24 Dec:** the clip-path "dossier tab" section reveal and the evidence-thumbnail tilt/zoom (shared element) are not in the motion catalogue (MI-10 is the specimen-chip hover), so sections use FadeUp and evidence is a file list — **owner decision needed** (add catalogue entries, or keep). MI-33 gains a fifth stamp, **DECIDED** (warn colours), for a disposition split across accept / quarantine / reject; all-accept → RELEASED, all-reject → REJECTED. "Copilot gets a prepare card" waits for P77 (`qa.decide` is RESERVED in the API).
 - **Screen 21 (trace), 24 Dec:** built: HUD brackets + label, dot grid + seeded contour lines, recall path in saffron dashes drawn in sequence 120 ms apart from the focus (up, then down to sisters and descendants), impacted nodes flash once (MI-23 RingFlash), static dashed under reduced motion (OS setting now covered too), impacted-stock readout rolls (MI-02), fit view eases 400 ms, MI-31 root sketch after 6 s idle in the sandbox. Not built: the "graph enter" node fade/scale from the focus outward (40 ms per hop) and a draw-in of the non-recall edges — neither is a catalogue primitive (MI-23 here is the recall path) — **owner decision** with the screen 20 items. On phones the graph stacks top → bottom and the zoom buttons move bottom-left (the direction control spans the top).
+- **Screens 22–24 (catalog, specs, sites), 24 Dec:** the spec-range band bars "growing from the centre" and the sites' map-pin drop are not built: neither is a catalogue primitive (SpecBand needs a result value; there are no site cards on desktop, the spec asks for a table). Sites on phones are cards with a static pin. The new draft of a demo spec is not itself a demo version (API behaviour since P21): it carries the demo text as its source, and the warn banner shows only on demo versions.
 
 ## 2026-12-04 · Day 1
 Prompts done: P00
@@ -805,6 +809,13 @@ Tests: lint ✓ typecheck ✓ tests ✓ (api lineage 12 incl. 2 new, manifest; w
 Deviations: see Deviations (P70 ×5).
 Design drift: screen 21 (logged).
 Next: P71
+
+### P71 · Catalog, specs, sites
+Changes: API `material.usage` (+ matrix, manifest, test); shared parameter-code limit 32 (+ test). Web — routes `app/[locale]/app/catalog/{materials,specs,specs/[id]}/page.tsx`, `app/[locale]/app/sites/page.tsx`; `features/catalog/{CatalogPages (materials + spec list + dialogs),SpecDetailPage,SitesPage,specs}` (+ `specs.test.ts`); messages `catalog.*` additions (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (api catalog 15, shared catalog 2, web catalog 4) · live as QA Manufacturer Y: materials with lot counts (Tulsi 3, Shatavari 2…); spec list; Tulsi powder v1 → New draft version (v2) → Foreign matter max 2 → 1.5 → Save draft → Compare v1 ↔ v2 shows `FOREIGN_MATTER · max: 2` → `1.5` → Approve (checkbox) → chips "v2 · approved | v1 · retired"; sites as Collector with the phone card layout. Found and fixed in the browser: draft save refused (26-character demo code, see Deviations); code column too narrow. Screenshots `p71-*`.
+Deviations: see Deviations (P71 ×3).
+Design drift: screens 22–24 (logged).
+Next: P72
 
 ### Next session starts here
 1. `df -h /c /d` and free RAM (24 Dec end of 09b: C: 17 GB, D: 16 GB; RAM is shared with up to four Claude terminals). WSL is capped by `%USERPROFILE%\.wslconfig` (6 GB, 8 CPUs, 2 GB swap on D:). Start Docker Desktop if it's off, then `docker compose -f infra/docker-compose.yml up -d`; `pnpm --filter @herbproof/api seed` refreshes the sandbox.

@@ -42,6 +42,10 @@ export const MaterialDTO = z.object({
 });
 export const MaterialSearchInput = z.object({ q: z.string().trim().max(80).default('') });
 export const MaterialSearchOutput = z.object({ items: z.array(MaterialDTO) });
+/** Lots of each material the active org holds (screen 22's "Lots" column). */
+export const MaterialUsageOutput = z.object({
+  items: z.array(z.object({ materialId: z.uuid(), lots: z.number().int() })),
+});
 
 // ── Specs ──
 export const SpecCreateInput = z.object({
@@ -55,7 +59,8 @@ export const SpecParameterInput = z
     code: z
       .string()
       .trim()
-      .regex(/^[A-Z][A-Z0-9_]{0,23}$/, { error: 'Codes are upper case, e.g. PB or TOTAL_ASH.' }),
+      // Up to 32 characters: the demo specs carry ALCOHOL_SOLUBLE_EXTRACTIVE (26).
+      .regex(/^[A-Z][A-Z0-9_]{0,31}$/, { error: 'Codes are upper case, e.g. PB or TOTAL_ASH.' }),
     name: text(120),
     unit: text(30),
     method: text(120),
