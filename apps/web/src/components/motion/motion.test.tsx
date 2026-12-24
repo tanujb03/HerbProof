@@ -285,11 +285,11 @@ describe('MI-16 ShakeOnError', () => {
 });
 
 describe('MI-17 / MI-27 indicator', () => {
-  it('covers the item with a translated, scaled 1 px bar', () => {
+  it('covers the item with a translated, scaled 100 px bar', () => {
     const box = { x: 40, y: 0, w: 72, h: 40 };
-    expect(indicatorTransform('x', box)).toBe('translate(40px, 38px) scaleX(72)');
+    expect(indicatorTransform('x', box)).toBe('translate(40px, 38px) scaleX(0.72)');
     expect(indicatorTransform('y', { x: 10, y: 50, w: 600, h: 40 }, 8)).toBe(
-      'translate(10px, 58px) scaleY(24)',
+      'translate(10px, 58px) scaleY(0.24)',
     );
   });
 });

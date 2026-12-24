@@ -1,7 +1,9 @@
 'use client';
 
 // MI-17 Tab indicator and MI-27 palette highlight bar (DS §5.3): one bar that slides and resizes to
-// the active item with transform only (translate + scale of a 1 px bar; never a width tween, rule 3).
+// the active item with transform only (translate + scale of a 100 px bar; never a width tween, rule
+// 3). The base is 100 px, not 1 px: at 125 % display scaling a 1 px box snaps to 0.8 px before the
+// scale applies, so a 1 px bar scaled by the width rendered ~20 % short.
 // Tabs: 2 px lime under the active trigger, 240 ms --ease-in-out. Palette: 2 px lime on the left of
 // the highlighted item, 120 ms. Render it anywhere inside the (position: relative) container: it
 // measures against its own offsetParent (a parent's ref is not attached yet when a child's layout
@@ -18,11 +20,14 @@ export interface IndicatorBox {
   h: number;
 }
 
-/** The transform for a 1 px bar covering `box` (exported for tests). */
+/** Length of the unscaled bar along its axis, in CSS px. */
+export const INDICATOR_BASE = 100;
+
+/** The transform for a 100 px bar covering `box` (exported for tests). */
 export function indicatorTransform(axis: 'x' | 'y', box: IndicatorBox, inset = 0): string {
   return axis === 'x'
-    ? `translate(${box.x}px, ${box.y + box.h - 2}px) scaleX(${Math.max(0, box.w)})`
-    : `translate(${box.x}px, ${box.y + inset}px) scaleY(${Math.max(0, box.h - inset * 2)})`;
+    ? `translate(${box.x}px, ${box.y + box.h - 2}px) scaleX(${Math.max(0, box.w) / INDICATOR_BASE})`
+    : `translate(${box.x}px, ${box.y + inset}px) scaleY(${Math.max(0, box.h - inset * 2) / INDICATOR_BASE})`;
 }
 
 export function SlidingIndicator({
@@ -124,7 +129,7 @@ export function SlidingIndicator({
       data-speed={speed}
       className={cn(
         'sliding-indicator bg-lime',
-        axis === 'x' ? 'h-[2px] w-px' : 'h-px w-[2px] rounded-pill',
+        axis === 'x' ? 'h-[2px] w-[100px]' : 'h-[100px] w-[2px] rounded-pill',
         className,
       )}
       style={box ? { transform: indicatorTransform(axis, box, inset) } : { opacity: 0 }}
