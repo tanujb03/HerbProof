@@ -19,6 +19,8 @@ const args = (s: string) =>
 const tags = (s: string) => [...s.matchAll(/<\/?(\w+)>/g)].map((m) => m[0]).sort();
 
 const EN = new Map(leaves(en));
+// तपास as the noun "investigation" and its case forms; not the verb तपासा / तपासले / तपासणी.
+const TAPAS_NOUN = /(?<![\u0900-\u097F])तपास(?:ा(?:त|च[ाीे]|ला|ने|साठी|ं[चत]\S*))?(?![\u0900-\u097F])/;
 
 describe.each([
   ['hi', hi as Tree],
@@ -62,6 +64,32 @@ describe('all catalogues', () => {
       .flatMap((c) => leaves(c as Tree))
       .filter(([, v]) => /[{,]\s*#|\s#\s|\{#/.test(v) || / # /.test(v));
     expect(withHash).toEqual([]);
+  });
+
+  it('use none of the words the glossary bans (REVIEW.md, 09b and 09c review notes)', () => {
+    // A banned word starts a Devanagari word; inflected forms count too (प्रयोगशाळेत, साहित्याचा).
+    // तपास is banned as the noun "investigation" (also तपासात, तपासाचा …) but not as the verb
+    // "check" (तपासा, तपासले, तपासणी), which the glossary keeps.
+    const notAfterLetter = '(?<![\\u0900-\\u097F])';
+    const banned: [string, RegExp][] = [
+      ['प्रयोगशाळा (lab: लॅब)', new RegExp(`${notAfterLetter}प्रयोगशाळ`)],
+      ['साहित्य (material: सामग्री / कच्चा माल)', new RegExp(`${notAfterLetter}साहित्य`)],
+      ['निपटान / निपटारा (disposition)', new RegExp(`${notAfterLetter}निपट(?:ान|ार)`)],
+      ['सेवानिवृत्त / निवृत्त (retired spec: बंद)', new RegExp(`${notAfterLetter}(?:सेवा)?निवृत्त`)],
+      ['तपास (investigation: जाँच / चौकशी)', TAPAS_NOUN],
+    ];
+    const hits = [hi, mr].flatMap((c) =>
+      leaves(c as Tree).flatMap(([k, v]) =>
+        banned.filter(([, re]) => re.test(v)).map(([w]) => `${k}: ${w}`),
+      ),
+    );
+    expect(hits).toEqual([]);
+  });
+
+  it('the banned-word check catches inflections and spares the verb "check"', () => {
+    const re = TAPAS_NOUN;
+    expect(['तपास सुरू', 'तपासात आहे', 'तपासाचा अहवाल'].every((s) => re.test(s))).toBe(true);
+    expect(['तपासा', 'तपासले आहे', 'तपासणी'].some((s) => re.test(s))).toBe(false);
   });
 
   it('mergeMessages falls back to English for missing keys', () => {
