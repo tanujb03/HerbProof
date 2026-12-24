@@ -1294,6 +1294,46 @@
         "rejected": "अस्वीकृत: {reason}",
         "keys": "↑ ↓ चुनें · Enter खोलता है"
       }
+    },
+    "results": {
+      "pinned": "इस ऑर्डर पर स्पेक v{version} तय · डेमो मान, आधिकारिक सीमाएँ नहीं",
+      "versionLabel": "परिणाम संस्करण",
+      "versionLatest": "v{v} · {status}",
+      "versionOld": "v{v}",
+      "saving": "सहेज रहे हैं",
+      "saved": "सहेजा · {time}",
+      "saveFailed": "नहीं सहेजा · फिर करें",
+      "columns": {
+        "verdict": "तुरंत निर्णय"
+      },
+      "reportOnly": "केवल रिपोर्ट",
+      "resultFor": "{name} का परिणाम",
+      "methodFor": "{name} की विधि",
+      "notTestedFor": "{name} की जाँच नहीं हुई",
+      "notTestedYes": "जाँच नहीं हुई",
+      "reasonNeeded": "कारण चाहिए",
+      "coaDrop": "CoA PDF यहाँ डालें",
+      "coaReplace": "CoA PDF बदलें",
+      "coaHint": "PDF · अधिकतम 5 MB",
+      "coaPdf": "विश्लेषण प्रमाणपत्र PDF होना चाहिए।",
+      "uploading": "अपलोड हो रहा है…",
+      "missingEffect": "ये MISSING दिखेंगे और कुल निर्णय INCOMPLETE होगा। ‘जाँच नहीं हुई’ चुना गया ज़रूरी पैरामीटर भी अधूरा गिना जाता है।",
+      "allEntered": "हर ज़रूरी पैरामीटर का परिणाम या कारण दर्ज है।",
+      "needCoa": "जमा करने से पहले विश्लेषण प्रमाणपत्र अपलोड करें।",
+      "returned": "आपको लौटाया गया",
+      "acceptFirst": "परिणाम दर्ज करने से पहले यह ऑर्डर स्वीकार करें।",
+      "toQueue": "‘नए’ टैब पर जाएँ",
+      "amend": "संशोधन शुरू करें",
+      "amendTitle": "हस्ताक्षरित परिणामों में संशोधन?",
+      "amendBody": "संशोधन से नया संस्करण बनता है। नया हस्ताक्षरित होने तक पुराना मान्य रहता है।",
+      "amendReason": "संशोधन क्यों?",
+      "amendHint": "कम से कम 10 अक्षर।",
+      "amendConfirm": "संशोधन शुरू करें",
+      "amendStarted": "संशोधन शुरू: नया ड्राफ़्ट संस्करण खुला है।",
+      "toSignoff": "हस्ताक्षर के लिए देखें",
+      "confirmTitle": "अधूरे परिणामों के साथ जमा करें?",
+      "keepEditing": "संपादन जारी रखें",
+      "submitAnyway": "फिर भी जमा करें"
     }
   }
 }

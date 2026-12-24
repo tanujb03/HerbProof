@@ -289,6 +289,11 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P65 · spec picker:** approved versions of the org's specs for the same material (botanical name) and form only; the lab list is ACTIVE partner labs, plus the org itself when it is a lab.
 - **P66 · tabs and summary:** an "All" tab precedes New / In progress / Returned / Signed (the canvas shows it; the default view). Each tab count is `testOrder.summary` for the same filter as the list. "Returned" rows show the Returned result-set badge. Submitted orders appear under All (the signatory's queue is screen 18). Median turnaround reads in days ≥ 24 h, hours ≥ 1 h, minutes below (the seeded orders are signed within seconds, so the sandbox shows "1 min").
 - **P66 · Open / Continue:** Continue for accepted, in-progress and returned orders, Open otherwise; a submitted order opens sign-off for a signatory who is not also a technician. The rail's "Parameters" line counts parameters with limits as required and REPORT_ONLY ones as report-only (canvas: "8 required · 1 report-only").
+- **P67 · < LOQ payload:** "<0.2" is sent as `valueText: "< LOQ"` + `loq: "0.2"` (the evaluator's `< LOQ` form, SDD §12.6); it reads back as "<0.2". Non-numeric entries (e.g. "Absent") are text results.
+- **P67 · missing count follows R9:** the API's evaluator counts a REQUIRED parameter marked not tested as MISSING. The "Before you submit" card and the submit warning count it the same way, so the canvas clause "unless you mark it not tested with a reason" is replaced by "A required parameter marked not tested still counts as missing." (canvas-only text; the spec's line "You entered these results, so someone else must sign them." is kept verbatim).
+- **P67 · live verdict:** evaluation starts with the first entered result (an empty draft array would be dropped from the GET query and evaluate the saved set instead); read-only views evaluate the saved result set. Autosave is single-flight with the newest draft and one Idempotency-Key per attempt (rotated after a success).
+- **P67 · CoA:** PDF only, linked to the test order (a second upload supersedes the first). Submit needs a CoA, at least one result, and confirms when parameters are MISSING. A signed latest version offers "Start amendment" (reason ≥ 10). A signatory on a submitted set gets "Review for sign-off". The requester (and anyone outside the lab's technician on an open version) sees the grid read-only.
+- **P67 · phones:** under 768 px each parameter row reflows into a stacked card (same controls, CSS grid), so the grid never scrolls sideways.
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -306,6 +311,7 @@ Things to do in production during P95, gathered from earlier prompts:
 - **Screens 13–14 (transfers), 24 Dec:** the receive page has a page header ("Receive transfer", `[ MOVEMENT ]`) above the card the canvas shows alone; the route line (origin → destination, truck while in transit) is drawn by masking the dashed line with the MI-23 path draw, because `DrawPath` draws a solid stroke.
 - **Screen 15 (samples), 24 Dec:** no filter row ("Status · all / Lab / This month" on the canvas): the summary strip and the master–detail cover the screen's checklist, and `sample.list` filters by raw status only. The rail omits "By" (who took it) and "Spec" (not in `SampleDTO`) and shows Seal and Operation instead. Print-label motion is not applicable (no label printing in the app).
 - **Screen 16 (lab orders), 24 Dec:** a table with tabs, as the spec's layout says; the Motion section's kanban columns (layoutId card moves) and SLA timers (no due time on test orders) do not apply. Summary counters roll (MI-02). The rail's "Due" row is omitted (no due date in the model).
+- **Screen 17 (results entry), 24 Dec:** the order context (`TO-… · LOT · org`) moves from the kicker into the description line, because every 09b page uses the `[ IN THE LAB ]` bracket kicker (v1.4 shell pattern). The version switcher appears from v2 on (one version has nothing to switch to). The spec band shows once a numeric value is entered; MI-15 tick on conforming rows, saffron marker + MI-16 on non-conforming; the overall verdict chip flips (settle flip) when it changes.
 
 ---
 
@@ -730,6 +736,13 @@ Tests: lint ✓ typecheck ✓ tests ✓ · live as Shree Labs technician: summar
 Deviations: see Deviations (P66 ×2).
 Design drift: screen 16 (logged).
 Next: P67
+
+### P67 · Results entry
+Changes: route `app/[locale]/app/lab/orders/[code]/page.tsx`; `features/lab/{ResultsPage,results}` (+ `results.test.ts`: LOQ parser, limit labels, draft builder, R9 missing rule, round-trip); `components/domain/{SpecBand,Notice}` (+ tests); messages `lab.results.*` additions (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (web 160) · live as Shree Labs technician on TO-2026-000175: grid = the 12 pinned parameters; live verdicts (Pb 14.2 → Non-conforming with the saffron inset and marker, Cd "<0.2" → Conforming, overall Fail); autosave "SAVED · 18:04" and values back after a reload; Hg not tested with a reason; CoA PDF uploaded; submit → dialog "2 required parameters have no result…" listing Mercury (Hg), Salmonella → "Sent for signing.", grid read-only. Found and fixed in the browser: no verdicts with an empty draft (dropped array → 404), the missing count disagreeing with the evaluator, the grid scrolling sideways at 390, the band marker animating `left` (now transform). Screenshots `p67-*`.
+Deviations: see Deviations (P67 ×5).
+Design drift: screen 17 (logged).
+Next: P68
 
 ### Next session starts here
 1. `df -h /c /d` and free RAM (24 Dec end: C: 13 GB, D: 29 GB; RAM is shared with up to four Claude terminals). WSL is capped by `%USERPROFILE%\.wslconfig` (6 GB, 8 CPUs, 2 GB swap on D:). Start Docker Desktop if it's off, then `docker compose -f infra/docker-compose.yml up -d`.

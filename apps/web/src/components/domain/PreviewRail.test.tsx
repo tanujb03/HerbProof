@@ -28,3 +28,16 @@ describe('PreviewRail', () => {
     expect(screen.getByRole('button', { name: 'Open order' })).toBeInTheDocument();
   });
 });
+
+describe('Notice', () => {
+  it('is a status with its title and body', async () => {
+    const { Notice } = await import('./Notice');
+    renderIntl(
+      <Notice tone="warn" title="Returned to you">
+        TAMC method missing
+      </Notice>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Returned to you');
+    expect(screen.getByRole('status')).toHaveAttribute('data-tone', 'warn');
+  });
+});
