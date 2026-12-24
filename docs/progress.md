@@ -647,9 +647,17 @@ Deviations: see Deviations (P62 ×5).
 Design drift: MI-28 leader lines not drawn (logged).
 Next: chapter 09a close-out (code review, report), then 09b (P63–P68).
 
+### Chapter 09a code review (24 Dec)
+`/code-review high` on `0c8daee..HEAD`: 11 findings (10 important, 1 nit), all fixed in `6cae104`: `lot.records` ledger for the current holder only (R12, + matrix test); `?next=` refuses control characters and backslashes; autosave single-flight; Idempotency-Keys per form/row/payload; tab counts from what the tabs list; discard waits for an in-flight create and shows errors; onboarding keeps an org's other kinds; read-back above 999,999.999 kg shows digits; draft payload never carries values the schema refuses; invites continue past a failed row; mr/hi terms aligned with REVIEW.md (new strings listed there, `reviewed: no`). Details: `docs/reports/chapter-09a.md` §4.
+Tests after the fixes: eslint-config 12, shared 90, web 143, api 585/586. The one failure is `sandbox.test.ts › rebuild time < 5000 ms` (first reset 3.4–6.5 s on this machine on 24 Dec; nothing in the chapter touches the reset path; it passed in the full run after P61 the same day; CI budget 15 s). Playwright `auth.spec.ts` 4/4.
+
+## 2026-12-24 · End of chapter 09a session
+Prompts done: P57–P62 + code review. Commits `e53e49a`, `a23eb1b`, `4a604a6`, `a7e1745`, `7a4d8c8`, `aece11b`, `6cae104` + the report (not pushed). Report: `docs/reports/chapter-09a.md`. Disk at the end: C: 13 GB free (19 GB at the start), D: 29 GB. Dev server stopped; Docker databases still running.
+
 ### Next session starts here
-1. `df -h /c /d` (24 Dec: C: 16 GB, D: 29 GB free). Start Docker Desktop, then `docker compose -f infra/docker-compose.yml up -d`.
-2. **Finish P62** from the "IN PROGRESS" list above, then the chapter close-out (code review, report, 09b handoff).
-3. Done this chapter: P57 `e53e49a`, P58 `a23eb1b`, P59 `4a604a6`, P60 `a7e1745`, P61 `7a4d8c8` (none pushed). Screenshots in `docs/reports/assets/chapter-09a/`.
-4. Reusable pieces: `components/domain/{FormField,Stepper,AlertBanner,ReadoutStrip,QueueRow,MaterialCombobox,ContourLines}`, `components/auth/AuthParts`, `features/evidence/upload`, `lib/csv`, shared `spellKg`, API `evidence.list`, `lot.records`.
-5. Motion primitives still waiting for their screens: MI-23 (trace graph), MI-24/25 (Copilot), MI-19/21/29/31 (showcase), MI-28 (lot detail HUD lines, skipped in P62).
+1. `df -h /c /d` (end of 24 Dec: C: 13 GB, D: 29 GB free; C: fell 6 GB this chapter, likely the pagefile). If Docker Desktop is off, start it, then `docker compose -f infra/docker-compose.yml up -d`.
+2. **Push** chapter 09a (8 commits, not pushed yet) and confirm CI is green (`gh run list --limit 3`). If `sandbox.test.ts › rebuild time` fails locally again on a quiet machine, look at it before 09b (CI's limit is 15 s).
+3. Chapter **09b = P63–P68** (`docs/promptbook/09-ui-screens.md`): operations, transfers + receive, samples, lab orders queue, results entry, sign-off review. Per screen: `frontend-design` skill first; motion only from `components/motion`; Playwright plugin screenshots at 1440/390 × light/dark into `docs/reports/assets/chapter-09b/`. After P68: `/code-review`, `docs/reports/chapter-09b.md`, handoff for 09c (P69–P73).
+4. Ready for 09b: `components/domain/{FormField,MaterialCombobox,AlertBanner,ReadoutStrip,QueueRow,Stepper,DataTable(selectedIds)}`, `features/evidence/upload` (upload + supersede), `lib/csv`, API `lot.records` / `evidence.list`, shared `spellKg`. Links already pointing at 09b routes: `/app/operations/new?type=merge&lots=…`, `/app/samples?request=…`, `/app/lab/orders/<code>`, `/app/transfers/<id>`.
+5. Lessons from 09a: message keys must not contain "." (a catalogue test now enforces it); use `history.replaceState` (not `router.replace`) when a form's own URL changes after a first save; one Idempotency-Key per form/row, rotated after success; gate commits on the test exit code.
+6. Owner: review `apps/web/src/messages/REVIEW.md` → "Chapter 09a additions".
