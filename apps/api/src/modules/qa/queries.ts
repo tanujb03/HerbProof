@@ -1,10 +1,21 @@
-// QA queries (SDD §12.4): qa.list, qa.dossier.
-import { DossierDTO, QaListInput, QaListOutput, QaReviewRef } from '@herbproof/shared';
+// QA queries (SDD §12.4): qa.list, qa.dossier, qa.queue + qa.summary (screen 19).
+import { z } from 'zod';
+
+import {
+  DossierDTO,
+  QaListInput,
+  QaListOutput,
+  QaQueueInput,
+  QaQueueOutput,
+  QaReviewRef,
+  QaSummaryOutput,
+} from '@herbproof/shared';
 
 import { defineQuery } from '../../core/command/defineQuery.js';
 
 import { buildDossier } from './dossier.js';
 import { reviewInclude, toQaReviewDTO } from './dto.js';
+import { qaQueue, qaSummary } from './queue.js';
 
 export const qaList = defineQuery({
   name: 'qa.list',
@@ -47,5 +58,33 @@ export const qaDossier = defineQuery({
     mr: 'QA पुनरावलोकनाचे दस्तऐवज दाखवा: प्रमाण, हस्तांतरण, नमुना, निकाल, मूल्यमापन, मूळ, पुरावे',
   },
   handler: async (ctx, input, db) => buildDossier(db, ctx, input.reviewId),
+  copilot: { expose: true },
+});
+
+export const qaQueueQuery = defineQuery({
+  name: 'qa.queue',
+  roles: 'ANY_MEMBER',
+  input: QaQueueInput,
+  output: QaQueueOutput,
+  describe: {
+    en: 'QA queue: lots with signed results awaiting a review, then open and decided reviews, with verdicts',
+    hi: 'QA कतार: समीक्षा की प्रतीक्षा में हस्ताक्षरित परिणामों वाले लॉट, फिर खुली और निर्णीत समीक्षाएँ',
+    mr: 'QA रांग: पुनरावलोकनाच्या प्रतीक्षेतील स्वाक्षरी झालेल्या निकालांचे लॉट, नंतर खुली आणि निर्णय झालेली पुनरावलोकने',
+  },
+  handler: (ctx, input, db) => qaQueue(db, ctx, input),
+  copilot: { expose: true },
+});
+
+export const qaSummaryQuery = defineQuery({
+  name: 'qa.summary',
+  roles: 'ANY_MEMBER',
+  input: z.object({}),
+  output: QaSummaryOutput,
+  describe: {
+    en: 'QA summary: reviews awaiting, open, decided this month, failing, and the quantity waiting',
+    hi: 'QA सारांश: प्रतीक्षा में, खुली, इस महीने निर्णीत, विफल समीक्षाएँ और प्रतीक्षित मात्रा',
+    mr: 'QA सारांश: प्रतीक्षेत, खुली, या महिन्यात निर्णय झालेली, अयशस्वी पुनरावलोकने आणि प्रतीक्षित मात्रा',
+  },
+  handler: (ctx, _input, db) => qaSummary(db, ctx),
   copilot: { expose: true },
 });

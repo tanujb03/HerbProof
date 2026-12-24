@@ -97,7 +97,8 @@
     "review": {
       "OPEN": "खुला",
       "DECIDED": "निर्णीत",
-      "CANCELLED": "रद्द"
+      "CANCELLED": "रद्द",
+      "AWAITING": "समीक्षा की प्रतीक्षा"
     },
     "verdict": {
       "CONFORMING": "अनुरूप",
@@ -1392,6 +1393,84 @@
         "requested": "अनुरोध",
         "empty": "आपके हस्ताक्षर के लिए कुछ नहीं।"
       }
+    }
+  },
+  "qa": {
+    "list": {
+      "summary": {
+        "label": "QA सारांश",
+        "awaiting": "समीक्षा की प्रतीक्षा",
+        "open": "खुली",
+        "decidedMonth": "इस महीने निर्णीत",
+        "failing": "विफल",
+        "pending": "निर्णय की प्रतीक्षा"
+      },
+      "tabs": {
+        "all": "सभी",
+        "awaiting": "प्रतीक्षा में",
+        "open": "खुली",
+        "decided": "निर्णीत"
+      },
+      "columns": {
+        "action": "कार्य"
+      },
+      "noCode": "—",
+      "rail": {
+        "label": "झलक",
+        "awaiting": "समीक्षा की प्रतीक्षा",
+        "underReview": "समीक्षा में",
+        "verdict": "निर्णय",
+        "spec": "विनिर्देश",
+        "order": "टेस्ट ऑर्डर",
+        "signed": "हस्ताक्षरित",
+        "decided": "निर्णय हुआ",
+        "outcome": "परिणाम",
+        "keys": "↑ ↓ चुनें · Enter खोलता है",
+        "awaitingNote": "हस्ताक्षरित परिणाम आ गए हैं। इस लॉट पर निर्णय के लिए समीक्षा खोलें।",
+        "quarantineNote": "क्वारंटीन किया गया हिस्सा: इसे पूरा छोड़ा या अस्वीकार किया जाता है।",
+        "released": "छोड़ा गया",
+        "rejected": "अस्वीकृत"
+      },
+      "opened": "{code} खोली गई।",
+      "quarantineKind": "क्वारंटीन"
+    },
+    "dossier": {
+      "title": "समीक्षा {code}",
+      "headerLine": "{lot} · {material} · {qty} समीक्षा में · {spec} v{v}",
+      "cards": {
+        "evidenceCount": "{count, plural, one {{n} फ़ाइल} other {{n} फ़ाइलें}}",
+        "noEvidence": "कोई साक्ष्य नहीं जुड़ा।",
+        "received": "{dispatched} kg में से {received} प्राप्त · {code}",
+        "labLine": "{order} · {lab}",
+        "resultSet": "परिणाम सेट v{v}",
+        "signedBy": "{name} द्वारा हस्ताक्षरित · {date}",
+        "submittedBy": "{name} द्वारा दर्ज",
+        "noOrigin": "कोई स्रोत लॉट दर्ज नहीं।",
+        "sample": "नमूना {code} · {qty} kg"
+      },
+      "allConform": "हर पैरामीटर अनुरूप है।",
+      "failingOnly": "केवल विफल दिखाएँ",
+      "decideTitle": "{code} पर निर्णय लें?",
+      "decideBody": "{lot} समाप्त हो जाएगा। ये लॉट बनेंगे:",
+      "allocationLine": "{kind} · {qty}",
+      "reasonLabel": "कारण",
+      "confirmDecide": "निर्णय लें",
+      "decision": "निर्णय",
+      "decidedLine": "{date} को निर्णय हुआ",
+      "children": "चाइल्ड लॉट",
+      "openLot": "{code} खोलें",
+      "raiseTitle": "{code} पर जाँच शुरू करें?",
+      "raiseLabel": "क्यों",
+      "raised": "जाँच शुरू हुई। {n} संगठनों को सूचना दी गई।",
+      "reserved": "केवल मनुष्य के लिए: Copilot इसे तैयार कर सकता है, निर्णय कभी नहीं।"
+    },
+    "quarantine": {
+      "title": "क्वारंटीन लॉट",
+      "body": "छोड़ने पर पूरा लॉट फिर उपयोग में आता है; अस्वीकार करने पर समाप्त। दोनों के लिए कारण चाहिए।",
+      "releaseTitle": "{code} को क्वारंटीन से छोड़ें?",
+      "rejectTitle": "{code} अस्वीकार करें?",
+      "released": "{code} छोड़ा गया।",
+      "rejectedToast": "{code} अस्वीकार किया गया।"
     }
   }
 }

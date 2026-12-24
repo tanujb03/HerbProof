@@ -32,6 +32,8 @@ export interface Queries {
   'resultSet.evaluate': IO<typeof S.ResultSetEvaluateInput, typeof S.EvaluationDTO>;
   'qa.list': IO<typeof S.QaListInput, typeof S.QaListOutput>;
   'qa.dossier': IO<typeof S.QaReviewRef, typeof S.DossierDTO>;
+  'qa.queue': IO<typeof S.QaQueueInput, typeof S.QaQueueOutput>;
+  'qa.summary': { input: Empty; output: Out<typeof S.QaSummaryOutput> };
   'material.search': IO<typeof S.MaterialSearchInput, typeof S.MaterialSearchOutput>;
   'spec.list': IO<typeof S.SpecListInput, typeof S.SpecListOutput>;
   'spec.get': IO<typeof S.SpecGetInput, typeof S.SpecWithVersionsDTO>;

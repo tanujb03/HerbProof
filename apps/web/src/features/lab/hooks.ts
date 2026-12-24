@@ -45,7 +45,7 @@ export const labInvalidations = {
   'resultSet.saveDraft': ['resultSet.get', 'resultSet.evaluate'],
   'resultSet.submit': results,
   'resultSet.return': results,
-  'resultSet.sign': [...results, 'qa.list', 'lot.get', 'lot.records'],
+  'resultSet.sign': [...results, 'qa.list', 'qa.queue', 'qa.summary', 'lot.get', 'lot.records'],
   'resultSet.startAmendment': results,
 } as const satisfies Partial<Record<CommandName, Invalidation>>;
 

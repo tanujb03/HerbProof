@@ -5,7 +5,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   MANIFEST,
   type DossierDTO,
+  type QaQueueRow,
   type QaReviewDTO,
+  type QaSummaryOutput,
   type ResultSetDTO,
   type SampleDTO,
   type TestOrderDTO,
@@ -727,5 +729,111 @@ describe('quarantine release / reject (RESERVED, SDD §13.3 v1.4.3)', () => {
         ),
       ),
     ).toBe('E_SOD_CREATOR_DECIDES');
+  });
+});
+
+describe('qa.queue + qa.summary (screen 19)', () => {
+  type Queue = { items: QaQueueRow[]; nextCursor: string | null; total: number };
+  const queue = async (
+    a: Actor,
+    tab = 'all',
+    roles: Parameters<typeof ctxOf>[1] = ['QA_MANAGER'],
+  ) => (await runQuery('qa.queue', { tab }, ctxOf(a, roles))).data as Queue;
+  const summary = async (a: Actor) =>
+    (await runQuery('qa.summary', {}, asQa(a))).data as QaSummaryOutput;
+
+  it('lists signed results nobody reviewed yet, then the review once opened and decided', async () => {
+    const w = await received();
+    let q = await queue(w.qa);
+    expect(q.total).toBe(1);
+    expect(q.items[0]).toMatchObject({
+      state: 'AWAITING',
+      review: null,
+      lot: { id: w.lotId },
+      kind: 'DISPOSITION',
+      qtyUnderReview: { qtyKg: '179.500' },
+      verdict: 'PASS',
+      specVersion: { id: w.spec.versionId },
+      testOrder: { code: w.order.code },
+      viewerIsCreator: false,
+    });
+    expect(await summary(w.qa)).toMatchObject({
+      awaiting: 1,
+      open: 0,
+      decided: 0,
+      failing: 0,
+      pending: { qtyKg: '179.500' },
+    });
+
+    const r = await open(w);
+    q = await queue(w.qa);
+    expect(q.items.map((i) => [i.state, i.review?.code])).toEqual([['OPEN', r.code]]);
+    expect((await queue(w.qa, 'awaiting')).items).toEqual([]);
+    expect((await queue(w.qa, 'open')).total).toBe(1);
+    expect(await summary(w.qa)).toMatchObject({ awaiting: 0, open: 1 });
+
+    expect((await decide(w, r, [{ kind: 'ACCEPT', qtyKg: '179.5' }])).ok).toBe(true);
+    const decided = await queue(w.qa, 'decided');
+    expect(decided.items[0]).toMatchObject({
+      state: 'DECIDED',
+      outcome: [{ kind: 'ACCEPT', qtyKg: '179.500' }],
+    });
+    expect(await summary(w.qa)).toMatchObject({
+      awaiting: 0,
+      open: 0,
+      decided: 1,
+      decidedThisMonth: 1,
+    });
+  });
+
+  it('counts failing results; tab counts equal what each tab lists; pages by offset', async () => {
+    const proc = await newOrg('Processor');
+    const lab = await newOrg('Lab', ['LAB']);
+    await partner(proc, lab);
+    const qa = await colleague(proc, ['QA_MANAGER']);
+    const spec = await specVersion(proc, mat);
+    for (const pb of ['14.2', '1.1', '2.0']) {
+      const l = await lot(proc, mat, 50_000n);
+      await signedResults(proc, lab, l.id, spec.versionId, pb);
+    }
+    const s = await summary(qa);
+    expect(s).toMatchObject({ awaiting: 3, failing: 1 });
+    const first = (await runQuery('qa.queue', { limit: 2 }, asQa(qa))).data as Queue;
+    expect([first.items.length, first.total, first.nextCursor]).toEqual([2, 3, '2']);
+    const rest = (await runQuery('qa.queue', { limit: 2, cursor: '2' }, asQa(qa))).data as Queue;
+    expect([rest.items.length, rest.nextCursor]).toEqual([1, null]);
+    expect(new Set([...first.items, ...rest.items].map((i) => i.key)).size).toBe(3);
+    expect((await queue(qa, 'awaiting')).total).toBe(s.awaiting);
+  });
+
+  it('R12: another organisation sees none of it', async () => {
+    const w = await received();
+    await open(w);
+    const other = await newOrg('Other');
+    expect((await queue(other)).total).toBe(0);
+    expect((await queue(w.collector)).items.filter((i) => i.lot.id === w.lotId)).toEqual([]);
+  });
+
+  it('R13: the lot creator sees viewerIsCreator in the queue and the dossier; the hash is the same for everyone', async () => {
+    const proc = await newOrg('Processor');
+    const lab = await newOrg('Lab', ['LAB']);
+    await partner(proc, lab);
+    const qa = await colleague(proc, ['QA_MANAGER']);
+    const spec = await specVersion(proc, mat);
+    const l = await lot(proc, mat, 40_000n); // declared and submitted by proc's founder
+    await signedResults(proc, lab, l.id, spec.versionId);
+    const asCreator = await queue(proc);
+    expect(asCreator.items[0]?.viewerIsCreator).toBe(true);
+    expect((await queue(qa)).items[0]?.viewerIsCreator).toBe(false);
+
+    const r = (
+      await runCommand('qa.openReview', { lotId: l.id, specVersionId: spec.versionId }, asQa(qa))
+    ).data as QaReviewDTO;
+    const byCreator = (await runQuery('qa.dossier', { reviewId: r.id }, asQa(proc)))
+      .data as DossierDTO;
+    const byQa = (await runQuery('qa.dossier', { reviewId: r.id }, asQa(qa))).data as DossierDTO;
+    expect([byCreator.viewerIsCreator, byQa.viewerIsCreator]).toEqual([true, false]);
+    expect(byCreator.kind).toBe('DISPOSITION');
+    expect(byCreator.hash).toBe(byQa.hash);
   });
 });

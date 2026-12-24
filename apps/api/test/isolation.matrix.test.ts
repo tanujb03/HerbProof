@@ -440,6 +440,8 @@ const MATRIX: Record<string, Entry> = {
     dossierHash: '0'.repeat(64),
   })),
   'qa.list': own('lists the active org’s reviews'),
+  'qa.queue': own('lists the active org’s awaiting lots and reviews'),
+  'qa.summary': own('counts the active org’s reviews'),
   'qa.dossier': deny((f) => ({ reviewId: f.reviewId })),
   // Lineage, investigations, recall (P46). The investigator may read the flagged lot's lineage.
   'lineage.trace': deny((f) => ({ code: f.lot1.code }), true),

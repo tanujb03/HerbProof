@@ -7,6 +7,8 @@ import type { CommandName, Queries } from '@/lib/api/registry';
 
 const decided = [
   'qa.list',
+  'qa.queue',
+  'qa.summary',
   'qa.dossier',
   'lot.get',
   'lot.records',
@@ -18,7 +20,7 @@ const decided = [
 ] as const;
 
 export const qaInvalidations = {
-  'qa.openReview': ['qa.list', 'lot.get', 'lot.records', 'mywork.queue'],
+  'qa.openReview': ['qa.list', 'qa.queue', 'qa.summary', 'lot.get', 'lot.records', 'mywork.queue'],
   'qa.decide': decided,
   'qa.releaseQuarantine': decided,
   'qa.rejectQuarantine': decided,

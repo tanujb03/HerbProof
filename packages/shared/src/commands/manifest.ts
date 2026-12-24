@@ -946,6 +946,28 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "qa.queue",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "QA queue: lots with signed results awaiting a review, then open and decided reviews, with verdicts",
+        "hi": "QA कतार: समीक्षा की प्रतीक्षा में हस्ताक्षरित परिणामों वाले लॉट, फिर खुली और निर्णीत समीक्षाएँ",
+        "mr": "QA रांग: पुनरावलोकनाच्या प्रतीक्षेतील स्वाक्षरी झालेल्या निकालांचे लॉट, नंतर खुली आणि निर्णय झालेली पुनरावलोकने"
+      }
+    },
+    {
+      "name": "qa.summary",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "QA summary: reviews awaiting, open, decided this month, failing, and the quantity waiting",
+        "hi": "QA सारांश: प्रतीक्षा में, खुली, इस महीने निर्णीत, विफल समीक्षाएँ और प्रतीक्षित मात्रा",
+        "mr": "QA सारांश: प्रतीक्षेत, खुली, या महिन्यात निर्णय झालेली, अयशस्वी पुनरावलोकने आणि प्रतीक्षित मात्रा"
+      }
+    },
+    {
       "name": "resultSet.evaluate",
       "tier": "READ",
       "scope": "ORG",

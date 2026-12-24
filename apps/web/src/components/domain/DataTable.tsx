@@ -49,6 +49,8 @@ export interface DataTableProps<T> {
   hasMore?: boolean;
   onLoadMore?: () => void;
   loadingMore?: boolean;
+  /** Rows in the whole list when the server knows it ("Showing 12 of 38"). */
+  total?: number;
   className?: string;
 }
 
@@ -67,6 +69,7 @@ export function DataTable<T>({
   hasMore = false,
   onLoadMore,
   loadingMore = false,
+  total,
   className,
 }: DataTableProps<T>) {
   const t = useTranslations('dataTable');
@@ -204,9 +207,11 @@ export function DataTable<T>({
             </Button>
           )}
           <p className="tnum font-mono text-[11px] text-fg-muted">
-            {hasMore
-              ? t('showingMore', { count: rows.length })
-              : t('showing', { count: rows.length, total: rows.length })}
+            {total !== undefined
+              ? t('showing', { count: rows.length, total })
+              : hasMore
+                ? t('showingMore', { count: rows.length })
+                : t('showing', { count: rows.length, total: rows.length })}
           </p>
         </>
       )}

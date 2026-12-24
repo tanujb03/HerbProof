@@ -7,7 +7,7 @@ import { AppError } from '../../core/errors/AppError.js';
 import { testOrderInclude, toTestOrderDTO } from '../lab/dto.js';
 import { evaluate } from '../lab/evaluator.js';
 import { resultSetInclude, toResultSetDTO } from '../lab/resultSets.js';
-import { testedChain, upstreamEdges } from '../lineage/service.js';
+import { creatorsOf, testedChain, upstreamEdges } from '../lineage/service.js';
 import { toPercent, upstreamShares } from '../lineage/shares.js';
 import { lotInclude, toLotView } from '../lots/dto.js';
 import { toTransferDTO, transferInclude } from '../transfers/dto.js';
@@ -171,5 +171,12 @@ export async function buildDossier(db: Db | Tx, ctx: Ctx, reviewId: string): Pro
     specVersion: reviewDto.specVersion,
   };
   const hash = sha256Hex(canonicalJson({ reviewed, ...content }));
-  return { review: reviewDto, ...content, hash };
+  // About the viewer and the review's kind: outside the hash (the hash is the same for everyone).
+  const kind =
+    review.allocations.length === 0 &&
+    (review.status !== 'OPEN' || (lot.status === 'QUARANTINED' && lot.recalledAt === null))
+      ? ('QUARANTINE' as const)
+      : ('DISPOSITION' as const);
+  const viewerIsCreator = (await creatorsOf(db, lot.id)).has(ctx.user.id);
+  return { review: reviewDto, ...content, hash, kind, viewerIsCreator };
 }

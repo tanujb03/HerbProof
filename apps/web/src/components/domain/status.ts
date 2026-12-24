@@ -71,7 +71,7 @@ const MAP: Record<StatusKind, Record<string, Entry>> = {
     SIGNED: ['ok'],
     SUPERSEDED: ['neutral'],
   },
-  review: { OPEN: ['warn'], DECIDED: ['ok'], CANCELLED: ['neutral'] },
+  review: { AWAITING: ['warn'], OPEN: ['warn'], DECIDED: ['ok'], CANCELLED: ['neutral'] },
   verdict: {
     CONFORMING: ['ok'],
     NON_CONFORMING: ['bad'],

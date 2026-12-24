@@ -16,7 +16,8 @@ import { soundThud } from './sound';
 
 import type { ComponentProps } from 'react';
 
-export type Verdict = 'SIGNED' | 'RELEASED' | 'REJECTED' | 'RECALLED';
+/** DECIDED: a QA disposition split across accept / quarantine / reject (none of the four alone). */
+export type Verdict = 'SIGNED' | 'RELEASED' | 'REJECTED' | 'RECALLED' | 'DECIDED';
 
 /** Signature line (300 ms) + stamp (300 ms): when the stamp lands, in ms after it mounts. */
 export const STAMP_LAND_MS = 600;
@@ -26,6 +27,7 @@ const TONE: Record<Verdict, string> = {
   RELEASED: 'text-ok-fg border-ok-fg bg-ok-bg',
   REJECTED: 'text-bad-fg border-bad-fg bg-bad-bg',
   RECALLED: 'text-bad-fg border-bad-fg bg-bad-bg',
+  DECIDED: 'text-warn-fg border-warn-fg bg-warn-bg',
 };
 
 export function VerdictStamp({

@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { DispositionKind, PlantPart, QaReviewStatus } from '../enums.js';
 
-import { EvaluationDTO, ResultDTO } from './lab.js';
+import { EvaluationDTO, Overall, ResultDTO } from './lab.js';
 import { LotView, QtyKg } from './lots.js';
 import { PublicSiteDTO } from './sites.js';
 import { TransferDTO } from './transfers.js';
@@ -152,5 +152,67 @@ export const DossierDTO = z.object({
   ),
   /** sha256 of the canonical JSON of everything above except the review's decision fields. */
   hash: z.string(),
+  /** Not hashed: a disposition of an ACTIVE lot, or the release/reject of a quarantined one. */
+  kind: z.enum(['DISPOSITION', 'QUARANTINE']),
+  /** Not hashed. R13: the viewer created, submitted or produced this lot: they can't decide it. */
+  viewerIsCreator: z.boolean(),
 });
 export type DossierDTO = z.infer<typeof DossierDTO>;
+
+/**
+ * The QA queue (screen 19): lots with signed results that nobody has reviewed yet ("awaiting"),
+ * then reviews (open first, then decided), each with its overall verdict on the pinned spec. Paged
+ * by offset (the cursor is the next offset as a string).
+ */
+export const QaQueueTab = z.enum(['all', 'awaiting', 'open', 'decided']);
+export const QaQueueInput = z.object({
+  tab: QaQueueTab.default('all'),
+  cursor: z.string().regex(/^\d+$/).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(12),
+});
+
+export const QaQueueRow = z.object({
+  /** Stable row key: the review id, or `lot:<lotId>:<specVersionId>` for an awaiting row. */
+  key: z.string(),
+  state: z.enum(['AWAITING', 'OPEN', 'DECIDED', 'CANCELLED']),
+  review: z.object({ id: z.uuid(), code: z.string(), rowVersion: z.number().int() }).nullable(),
+  lot: z.object({
+    id: z.uuid(),
+    code: z.string().nullable(),
+    commonName: z.string().nullable(),
+    botanicalName: z.string(),
+    plantPart: z.enum(PlantPart),
+    status: z.string(),
+  }),
+  /** Kind of review: a disposition of an ACTIVE lot, or the release/reject of a quarantined one. */
+  kind: z.enum(['DISPOSITION', 'QUARANTINE']),
+  qtyUnderReview: z.object(Qty),
+  verdict: Overall.nullable(),
+  specVersion: z.object({ id: z.uuid(), version: z.number().int(), specName: z.string() }),
+  testOrder: z.object({ code: z.string(), labName: z.string() }).nullable(),
+  signedAt: z.string().nullable(),
+  decidedAt: z.string().nullable(),
+  outcome: z.array(z.object({ kind: Kind, ...Qty })),
+  /** R13: the viewer declared, submitted or produced this lot (or an input of it): can't decide. */
+  viewerIsCreator: z.boolean(),
+});
+export type QaQueueRow = z.infer<typeof QaQueueRow>;
+
+export const QaQueueOutput = z.object({
+  items: z.array(QaQueueRow),
+  nextCursor: z.string().nullable(),
+  total: z.number().int(),
+});
+
+export const QaSummaryOutput = z.object({
+  awaiting: z.number().int(),
+  open: z.number().int(),
+  /** Decided or cancelled reviews (the Decided tab). */
+  decided: z.number().int(),
+  decidedThisMonth: z.number().int(),
+  /** Awaiting + open rows whose results FAIL the pinned spec. */
+  failing: z.number().int(),
+  /** Quantity waiting for a decision (awaiting + open), integer grams and kg. */
+  pending: z.object(Qty),
+});
+export type QaSummaryOutput = z.infer<typeof QaSummaryOutput>;

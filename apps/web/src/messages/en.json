@@ -97,7 +97,8 @@
     "review": {
       "OPEN": "Open",
       "DECIDED": "Decided",
-      "CANCELLED": "Cancelled"
+      "CANCELLED": "Cancelled",
+      "AWAITING": "Awaiting review"
     },
     "verdict": {
       "CONFORMING": "Conforming",
@@ -1168,12 +1169,46 @@
         "lot": "Lot",
         "underReview": "Under review",
         "verdict": "Verdict",
-        "status": "Status"
+        "status": "Status",
+        "action": "Actions"
       },
       "openDossier": "Open dossier",
       "openReview": "Open review",
       "r13": "Whoever created or submitted a lot can’t decide its disposition. Another QA manager decides.",
-      "empty": "No reviews waiting."
+      "empty": "No reviews waiting.",
+      "summary": {
+        "label": "QA summary",
+        "awaiting": "Awaiting review",
+        "open": "Open",
+        "decidedMonth": "Decided this month",
+        "failing": "Failing",
+        "pending": "Waiting for a decision"
+      },
+      "tabs": {
+        "all": "All",
+        "awaiting": "Awaiting",
+        "open": "Open",
+        "decided": "Decided"
+      },
+      "noCode": "—",
+      "rail": {
+        "label": "Preview",
+        "awaiting": "Awaiting review",
+        "underReview": "Under review",
+        "verdict": "Verdict",
+        "spec": "Spec",
+        "order": "Test order",
+        "signed": "Signed",
+        "decided": "Decided",
+        "outcome": "Outcome",
+        "keys": "↑ ↓ select · Enter opens",
+        "awaitingNote": "Signed results are in. Open a review to decide this lot.",
+        "quarantineNote": "A quarantined portion: it is released or rejected as a whole.",
+        "released": "Released",
+        "rejected": "Rejected"
+      },
+      "opened": "{code} opened.",
+      "quarantineKind": "Quarantine"
     },
     "dossier": {
       "traceLineage": "Trace lineage",
@@ -1181,7 +1216,16 @@
       "cards": {
         "evidence": "Evidence",
         "lab": "Lab",
-        "origin": "Origin"
+        "origin": "Origin",
+        "evidenceCount": "{count, plural, one {{n} file} other {{n} files}}",
+        "noEvidence": "No evidence attached.",
+        "received": "Received {received} of {dispatched} kg · {code}",
+        "labLine": "{order} · {lab}",
+        "resultSet": "Result set v{v}",
+        "signedBy": "Signed by {name} · {date}",
+        "submittedBy": "Entered by {name}",
+        "noOrigin": "No source lots recorded.",
+        "sample": "Sample {code} · {qty} kg"
       },
       "verdict": "Verdict",
       "fullEvaluation": "Full evaluation →",
@@ -1189,12 +1233,35 @@
       "allocation": "Disposition",
       "effect": "Creates three child lots (accepted, quarantined, rejected); this lot becomes DEPLETED. Human-only action.",
       "dossierHash": "Dossier {hash}",
-      "decided": "Decision recorded."
+      "decided": "Decision recorded.",
+      "title": "Review {code}",
+      "headerLine": "{lot} · {material} · {qty} under review · {spec} v{v}",
+      "allConform": "Every parameter conforms.",
+      "failingOnly": "Show failing only",
+      "decideTitle": "Decide {code}?",
+      "decideBody": "{lot} becomes DEPLETED. These lots are created:",
+      "allocationLine": "{kind} · {qty}",
+      "reasonLabel": "Reason",
+      "confirmDecide": "Decide",
+      "decision": "Decision",
+      "decidedLine": "Decided {date}",
+      "children": "Child lots",
+      "openLot": "Open {code}",
+      "raiseTitle": "Raise an investigation on {code}?",
+      "raiseLabel": "Why",
+      "raised": "Investigation raised. {n} organisations notified.",
+      "reserved": "Human-only action: the Copilot can prepare it, never decide."
     },
     "quarantine": {
       "release": "Release from quarantine",
       "reject": "Reject quarantined lot",
-      "needsNew": "Release needs new evidence or newly signed results since the quarantine decision."
+      "needsNew": "Release needs new evidence or newly signed results since the quarantine decision.",
+      "title": "Quarantined lot",
+      "body": "Release puts the whole lot back into use; rejection ends it. Both need a reason.",
+      "releaseTitle": "Release {code} from quarantine?",
+      "rejectTitle": "Reject {code}?",
+      "released": "{code} released.",
+      "rejectedToast": "{code} rejected."
     }
   },
   "trace": {
