@@ -237,6 +237,7 @@ Use the ids in specs and prompts. "App" = `/app/**`; "Show" = showcase routes.
 | MI-30 | **Click sound** | Showcase + sandbox (sound on), app optional (off by default) | One soft click sample; playbackRate 1.0 for open, 0.85 for close, ±3% random. | — | Bruno |
 | MI-31 | **Dwell easter egg** | Landing scene 05; the Trace page in the sandbox (6 s idle on the root lot: a tiny root sketch grows from the node) | appears after 6 s of no input; any input hides it. | off | Oryzo |
 | MI-32 | **Theme switch** | Theme toggle | A circular clip-path reveal of the new theme from the toggle's position (View Transitions API, 500 ms `--ease-in-out`); fallback cross-fade. | instant | — |
+| MI-33 | **Verdict stamp** | After a RESERVED decision succeeds: sign-off (18), QA decision (20), recall (21) | Plays only after the server confirms, never on load. The signature line draws (MI-23, 300 ms), then the stamp (mono uppercase, 2 px border, status colours: SIGNED / RELEASED / REJECTED / RECALLED) lands: scale 1.3 → 1, rotate −4° → −2°, opacity 0 → 1, 300 ms `--ease-out`. Soft thud if sound is on. The stamp stays in the header of the decided record. | stamp appears, no movement | — |
 
 ### 5.4 Sound map (opt-in; Tone.js on showcase, a single tiny WebAudio click in /app)
 Ambient pad (landing); glass tick (scene change); resin crack (dissolve); click (MI-30); balanced tick (MI-12); chime (MI-21); Copilot "listening" up-chirp and "done" down-chirp (−30 dB). Never sound on errors.

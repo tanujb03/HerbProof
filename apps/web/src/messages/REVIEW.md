@@ -1774,376 +1774,380 @@ Written by Claude for the operations, transfers, samples, lab orders, results en
 
 ### Hindi (`hi.json`, 185 new or changed)
 
-- `common.copyCode` — एरर कोड कॉपी करें // reviewed: no
-- `status.sample.NOT_SENT` — नहीं भेजा // reviewed: no
-- `status.sample.AT_LAB` — लैब में // reviewed: no
-- `status.sample.RETURNED` — लौटाया गया // reviewed: no
-- `status.sample.SIGNED` — हस्ताक्षरित // reviewed: no
-- `status.sample.CLOSED` — बंद // reviewed: no
-- `ops.shared.search` — कोड या नाम से खोजें // reviewed: no
-- `ops.shared.removeLot` — {code} हटाएँ // reviewed: no
-- `ops.shared.balanceEmpty` — मास बैलेंस देखने के लिए इनपुट लॉट चुनें। // reviewed: no
-- `ops.merge.kicker` — मिलाना // reviewed: no
-- `ops.merge.title` — एक ही सामग्री के लॉट मिलाएँ // reviewed: no
-- `ops.merge.outputNew` — आउटपुट · नया लॉट · {qty} · केवल पूरे इनपुट // reviewed: no
-- `ops.split.parent` — बाँटने वाला लॉट // reviewed: no
-- `ops.split.addOutput` — आउटपुट जोड़ें // reviewed: no
-- `ops.split.remainder` — बचा हुआ {code} में रहेगा // reviewed: no
-- `ops.split.kicker` — बाँटना // reviewed: no
-- `ops.split.title` — {code} बाँटें · {qty} // reviewed: no
-- `ops.split.removeOutput` — आउटपुट {n} हटाएँ // reviewed: no
-- `ops.process.losses` — श्रेणी के अनुसार हानियाँ // reviewed: no
-- `ops.process.addLoss` — हानि जोड़ें // reviewed: no
-- `ops.process.kicker` — प्रोसेस // reviewed: no
-- `ops.process.title` — {code} प्रोसेस करें · {qty} // reviewed: no
-- `ops.process.inputs` — इनपुट // reviewed: no
-- `ops.process.addInput` — लॉट जोड़ें // reviewed: no
-- `ops.process.takeFrom` — {code} से ली गई मात्रा // reviewed: no
-- `ops.process.outputFormPlaceholder` — रूप चुनें // reviewed: no
-- `ops.process.outputQty` — आउटपुट मात्रा // reviewed: no
-- `ops.process.lossCategoryLabel` — हानि {n} की श्रेणी // reviewed: no
-- `ops.process.lossQtyLabel` — हानि {n} की मात्रा // reviewed: no
-- `ops.process.removeLoss` — हानि {n} हटाएँ // reviewed: no
-- `ops.page.title` — मिलाएँ, बाँटें, प्रोसेस करें // reviewed: no
-- `ops.page.description` — हर कार्य ग्राम तक संतुलित होना चाहिए, तभी सहेजा जा सकता है। // reviewed: no
-- `ops.page.typeLabel` — कार्य का प्रकार // reviewed: no
-- `ops.page.noRole` — आपकी भूमिका ये कार्य नहीं कर सकती। एडमिन से प्रोसेसर या QA मैनेजर भूमिका माँगें। // reviewed: no
-- `transfers.list.description` — आपके संगठन और साझेदारों के बीच आते-जाते लॉट। // reviewed: no
-- `transfers.list.to` — → {org} // reviewed: no
-- `transfers.list.from` — ← {org} // reviewed: no
-- `transfers.dispatch.partnerPlaceholder` — साझेदार चुनें // reviewed: no
-- `transfers.dispatch.carrier` — वाहक या वाहन संदर्भ // reviewed: no
-- `transfers.dispatch.condition` — भेजते समय स्थिति // reviewed: no
-- `transfers.dispatch.optional` — वैकल्पिक // reviewed: no
-- `transfers.dispatch.next` — जाँचें // reviewed: no
-- `transfers.receive.pageTitle` — स्थानांतरण प्राप्त करें // reviewed: no
-- `transfers.receive.shortageComputed` — कमी (गणना से) // reviewed: no
-- `transfers.receive.evidence` — डिलीवरी की फ़ोटो या दस्तावेज़ जोड़ें // reviewed: no
-- `transfers.receive.uploading` — अपलोड हो रहा है… // reviewed: no
-- `transfers.receive.ruleLong` — नियम: प्राप्त + क्षतिग्रस्त ≤ भेजा गया। केवल पूरे लॉट का स्थानांतरण; प्राप्ति पर धारक बदलता है। // reviewed: no
-- `transfers.detail.title` — स्थानांतरण // reviewed: no
-- `transfers.detail.description` — {code} · {from} → {to} // reviewed: no
-- `transfers.detail.dispatchedAt` — भेजा गया // reviewed: no
-- `transfers.detail.receivedAt` — प्राप्त हुआ // reviewed: no
-- `transfers.detail.carrier` — वाहक // reviewed: no
-- `transfers.detail.keep` — रहने दें // reviewed: no
-- `lab.samples.description` — जाँच के लिए लॉट से लिया गया माल। नमूने का वज़न लॉट के बैलेंस से घटता है। // reviewed: no
-- `lab.samples.columns.order` — टेस्ट ऑर्डर · लैब // reviewed: no
-- `lab.samples.columns.action` — कार्य // reviewed: no
-- `lab.samples.takeHint` — नमूने का वज़न लॉट से निकाला जाता है। // reviewed: no
-- `lab.samples.lot` — किस लॉट से // reviewed: no
-- `lab.samples.seal` — सील आईडी // reviewed: no
-- `lab.samples.optional` — वैकल्पिक // reviewed: no
-- `lab.samples.tooMuch` — नमूना लॉट में मौजूद मात्रा से ज़्यादा नहीं हो सकता। // reviewed: no
-- `lab.samples.taken` — {code} लिया गया। // reviewed: no
-- `lab.samples.takeAndRequest` — नमूना लें और टेस्ट माँगें // reviewed: no
-- `lab.samples.takeOnly` — नमूना लें // reviewed: no
-- `lab.samples.sent` — {code} लैब को भेजा गया। // reviewed: no
-- `lab.samples.requestTest` — टेस्ट माँगें // reviewed: no
-- `lab.samples.summary.label` — नमूनों का सारांश // reviewed: no
-- `lab.samples.summary.notSent` — नहीं भेजे // reviewed: no
-- `lab.samples.summary.atLab` — लैब में // reviewed: no
-- `lab.samples.summary.signed` — हस्ताक्षरित // reviewed: no
-- `lab.samples.summary.returned` — लौटाए गए // reviewed: no
-- `lab.samples.summary.month` — इस महीने लिए गए // reviewed: no
-- `lab.samples.rail.label` — झलक // reviewed: no
-- `lab.samples.rail.from` — {code} से // reviewed: no
-- `lab.samples.rail.mass` — वज़न // reviewed: no
-- `lab.samples.rail.taken` — लिया गया // reviewed: no
-- `lab.samples.rail.seal` — सील // reviewed: no
-- `lab.samples.rail.lab` — लैब // reviewed: no
-- `lab.samples.rail.order` — ऑर्डर // reviewed: no
-- `lab.samples.rail.operation` — कार्य // reviewed: no
-- `lab.samples.rail.notSentNote` — अभी नहीं भेजा। टेस्ट माँगें, या ऑर्डर के साथ भेजें। // reviewed: no
-- `lab.samples.rail.openOrder` — ऑर्डर खोलें // reviewed: no
-- `lab.samples.rail.openLot` — लॉट खोलें // reviewed: no
-- `lab.samples.rail.keys` — ↑ ↓ चुनें · Enter खोलता है // reviewed: no
-- `lab.request.for` — {code} के लिए // reviewed: no
-- `lab.request.labPlaceholder` — लैब चुनें // reviewed: no
-- `lab.request.noLab` — अभी कोई साझेदार लैब नहीं। एडमिन सेटिंग्स में जोड़ सकता है। // reviewed: no
-- `lab.request.specPlaceholder` — स्पेक संस्करण चुनें // reviewed: no
-- `lab.request.noSpec` — इस सामग्री और रूप के लिए कोई स्वीकृत स्पेक नहीं। QA मैनेजर स्पेक स्वीकृत करता है। // reviewed: no
-- `lab.request.demo` — डेमो // reviewed: no
-- `lab.request.later` — बाद में // reviewed: no
-- `lab.orders.description` — साझेदार संगठनों से आए टेस्ट अनुरोध। // reviewed: no
-- `lab.orders.tabs.all` — सभी // reviewed: no
-- `lab.orders.columns.panel` — पैनल · तय स्पेक // reviewed: no
-- `lab.orders.columns.actions` — कार्य // reviewed: no
-- `lab.orders.accepted` — {code} स्वीकार किया गया। अब यह प्रगति में है। // reviewed: no
-- `lab.orders.rejected` — {code} अस्वीकार किया गया। // reviewed: no
-- `lab.orders.rejectDialog.body` — अनुरोधकर्ता आपका कारण देखेगा। इसके बाद {code} स्वीकार नहीं हो सकता। // reviewed: no
-- `lab.orders.summary.label` — लैब ऑर्डर सारांश // reviewed: no
-- `lab.orders.summary.signedWeek` — इस सप्ताह हस्ताक्षरित // reviewed: no
-- `lab.orders.summary.turnaround` — औसत समय // reviewed: no
-- `lab.orders.summary.days` — दिन // reviewed: no
-- `lab.orders.summary.hours` — घं // reviewed: no
-- `lab.orders.summary.minutes` — मि // reviewed: no
-- `lab.orders.rail.label` — झलक // reviewed: no
-- `lab.orders.rail.from` — {org} से // reviewed: no
-- `lab.orders.rail.requested` — अनुरोध // reviewed: no
-- `lab.orders.rail.sample` — नमूना // reviewed: no
-- `lab.orders.rail.spec` — स्पेक // reviewed: no
-- `lab.orders.rail.demo` — डेमो // reviewed: no
-- `lab.orders.rail.parametersLabel` — पैरामीटर // reviewed: no
-- `lab.orders.rail.parameters` — {required} ज़रूरी · {reportOnly} केवल रिपोर्ट // reviewed: no
-- `lab.orders.rail.lot` — लॉट // reviewed: no
-- `lab.orders.rail.results` — परिणाम // reviewed: no
-- `lab.orders.rail.decideNote` — स्वीकार करने पर ऑर्डर प्रगति में जाता है। अस्वीकार करने के लिए कारण चाहिए (10+ अक्षर)। // reviewed: no
-- `lab.orders.rail.rejected` — अस्वीकृत: {reason} // reviewed: no
-- `lab.orders.rail.keys` — ↑ ↓ चुनें · Enter खोलता है // reviewed: no
-- `lab.results.pinned` — इस ऑर्डर पर स्पेक v{version} तय · डेमो मान, आधिकारिक सीमाएँ नहीं // reviewed: no
-- `lab.results.versionLabel` — परिणाम संस्करण // reviewed: no
-- `lab.results.versionLatest` — v{v} · {status} // reviewed: no
-- `lab.results.versionOld` — v{v} // reviewed: no
-- `lab.results.saving` — सहेज रहे हैं // reviewed: no
-- `lab.results.saved` — सहेजा · {time} // reviewed: no
-- `lab.results.saveFailed` — नहीं सहेजा · फिर करें // reviewed: no
-- `lab.results.columns.verdict` — तुरंत निर्णय // reviewed: no
-- `lab.results.reportOnly` — केवल रिपोर्ट // reviewed: no
-- `lab.results.resultFor` — {name} का परिणाम // reviewed: no
-- `lab.results.methodFor` — {name} की विधि // reviewed: no
-- `lab.results.notTestedFor` — {name} की जाँच नहीं हुई // reviewed: no
-- `lab.results.notTestedYes` — जाँच नहीं हुई // reviewed: no
-- `lab.results.reasonNeeded` — कारण चाहिए // reviewed: no
-- `lab.results.coaDrop` — CoA PDF यहाँ डालें // reviewed: no
-- `lab.results.coaReplace` — CoA PDF बदलें // reviewed: no
-- `lab.results.coaHint` — PDF · अधिकतम 5 MB // reviewed: no
-- `lab.results.coaPdf` — विश्लेषण प्रमाणपत्र PDF होना चाहिए। // reviewed: no
-- `lab.results.uploading` — अपलोड हो रहा है… // reviewed: no
-- `lab.results.missingEffect` — ये MISSING दिखेंगे और कुल निर्णय INCOMPLETE होगा। ‘जाँच नहीं हुई’ चुना गया ज़रूरी पैरामीटर भी अधूरा गिना जाता है। // reviewed: no
-- `lab.results.allEntered` — हर ज़रूरी पैरामीटर का परिणाम या कारण दर्ज है। // reviewed: no
-- `lab.results.needCoa` — जमा करने से पहले विश्लेषण प्रमाणपत्र अपलोड करें। // reviewed: no
-- `lab.results.returned` — आपको लौटाया गया // reviewed: no
-- `lab.results.acceptFirst` — परिणाम दर्ज करने से पहले यह ऑर्डर स्वीकार करें। // reviewed: no
-- `lab.results.toQueue` — ‘नए’ टैब पर जाएँ // reviewed: no
-- `lab.results.amend` — संशोधन शुरू करें // reviewed: no
-- `lab.results.amendTitle` — हस्ताक्षरित परिणामों में संशोधन? // reviewed: no
-- `lab.results.amendBody` — संशोधन से नया संस्करण बनता है। नया हस्ताक्षरित होने तक पुराना मान्य रहता है। // reviewed: no
-- `lab.results.amendReason` — संशोधन क्यों? // reviewed: no
-- `lab.results.amendHint` — कम से कम 10 अक्षर। // reviewed: no
-- `lab.results.amendConfirm` — संशोधन शुरू करें // reviewed: no
-- `lab.results.amendStarted` — संशोधन शुरू: नया ड्राफ़्ट संस्करण खुला है। // reviewed: no
-- `lab.results.toSignoff` — हस्ताक्षर के लिए देखें // reviewed: no
-- `lab.results.confirmTitle` — अधूरे परिणामों के साथ जमा करें? // reviewed: no
-- `lab.results.keepEditing` — संपादन जारी रखें // reviewed: no
-- `lab.results.submitAnyway` — फिर भी जमा करें // reviewed: no
-- `lab.results.amendStartedLab` — संशोधन शुरू: तकनीशियन के लिए नया ड्राफ़्ट संस्करण खुला है। // reviewed: no
-- `lab.signoff.twoKeys` — दो चाबियाँ। // reviewed: no
-- `lab.signoff.twoKeysBody` — ये परिणाम आपने दर्ज नहीं किए, इसलिए आप हस्ताक्षर कर सकते हैं। हस्ताक्षर केवल मनुष्य करता है: Copilot यह स्क्रीन खोल सकता है, पर कभी ‘हस्ताक्षर’ नहीं दबा सकता। // reviewed: no
-- `lab.signoff.twoKeysSubmitter` — ये परिणाम आपने जमा किए, इसलिए कोई दूसरा हस्ताक्षरकर्ता हस्ताक्षर करेगा। हस्ताक्षर केवल मनुष्य करता है: Copilot यह स्क्रीन खोल सकता है, पर कभी ‘हस्ताक्षर’ नहीं दबा सकता। // reviewed: no
-- `lab.signoff.reviewTitle` — परिणाम संस्करण v{v} की समीक्षा // reviewed: no
-- `lab.signoff.headerLine` — हस्ताक्षर · {code} · {lot} — {name} ने जमा किया · {date} // reviewed: no
-- `lab.signoff.someone` — एक लैब तकनीशियन // reviewed: no
-- `lab.signoff.notPending` — यह परिणाम संस्करण {status} है; हस्ताक्षर के लिए कुछ नहीं। // reviewed: no
-- `lab.signoff.openResults` — परिणाम खोलें // reviewed: no
-- `lab.signoff.signature` — हस्ताक्षर // reviewed: no
-- `lab.signoff.signedLine` — {name} द्वारा हस्ताक्षरित · {date} // reviewed: no
-- `lab.signoff.evaluation` — तय स्पेक से मूल्यांकन // reviewed: no
-- `lab.signoff.diffTitle` — संशोधन · v{b} बनाम v{a} // reviewed: no
-- `lab.signoff.diffNone` — संशोधन दृश्य // reviewed: no
-- `lab.signoff.diffFirst` — यह पहला संस्करण है: तुलना के लिए कुछ नहीं। // reviewed: no
-- `lab.signoff.diffParameter` — पैरामीटर // reviewed: no
-- `lab.signoff.diffNote` — संशोधन से नया संस्करण बनता है। नया हस्ताक्षरित होने पर ही v{a} SUPERSEDED होता है। // reviewed: no
-- `lab.signoff.amendmentReason` — संशोधन का कारण // reviewed: no
-- `lab.signoff.dialog.title` — परिणाम संस्करण पर हस्ताक्षर // reviewed: no
-- `lab.signoff.dialog.body` — {code} के परिणाम संस्करण v{v} पर हस्ताक्षर करें? इसके बाद बदलाव नहीं होगा; सुधार के लिए संशोधन चाहिए। // reviewed: no
-- `lab.signoff.dialog.cancel` — रद्द करें // reviewed: no
-- `lab.signoff.returnDialog.body` — तकनीशियन आपका कारण देखेगा और परिणाम फिर से बदले जा सकेंगे। // reviewed: no
-- `lab.signoff.returned` — तकनीशियन को लौटाया गया। // reviewed: no
-- `lab.signoff.queue.title` — हस्ताक्षर // reviewed: no
-- `lab.signoff.queue.description` — दूसरे हस्ताक्षर की प्रतीक्षा में परिणाम। // reviewed: no
-- `lab.signoff.queue.order` — ऑर्डर // reviewed: no
-- `lab.signoff.queue.lot` — लॉट // reviewed: no
-- `lab.signoff.queue.panel` — पैनल · तय स्पेक // reviewed: no
-- `lab.signoff.queue.version` — संस्करण // reviewed: no
-- `lab.signoff.queue.from` — से // reviewed: no
-- `lab.signoff.queue.requested` — अनुरोध // reviewed: no
-- `lab.signoff.queue.empty` — आपके हस्ताक्षर के लिए कुछ नहीं। // reviewed: no
+- `common.copyCode` — एरर कोड कॉपी करें // reviewed: yes (Claude, 24 Dec)
+- `status.sample.NOT_SENT` — नहीं भेजा // reviewed: yes (Claude, 24 Dec)
+- `status.sample.AT_LAB` — लैब में // reviewed: yes (Claude, 24 Dec)
+- `status.sample.RETURNED` — लौटाया गया // reviewed: yes (Claude, 24 Dec)
+- `status.sample.SIGNED` — हस्ताक्षरित // reviewed: yes (Claude, 24 Dec)
+- `status.sample.CLOSED` — बंद // reviewed: yes (Claude, 24 Dec)
+- `ops.shared.search` — कोड या नाम से खोजें // reviewed: yes (Claude, 24 Dec)
+- `ops.shared.removeLot` — {code} हटाएँ // reviewed: yes (Claude, 24 Dec)
+- `ops.shared.balanceEmpty` — मास बैलेंस देखने के लिए इनपुट लॉट चुनें। // reviewed: yes (Claude, 24 Dec)
+- `ops.merge.kicker` — मिलाना // reviewed: yes (Claude, 24 Dec)
+- `ops.merge.title` — एक ही सामग्री के लॉट मिलाएँ // reviewed: yes (Claude, 24 Dec)
+- `ops.merge.outputNew` — आउटपुट · नया लॉट · {qty} · केवल पूरे इनपुट // reviewed: yes (Claude, 24 Dec)
+- `ops.split.parent` — बाँटने वाला लॉट // reviewed: yes (Claude, 24 Dec)
+- `ops.split.addOutput` — आउटपुट जोड़ें // reviewed: yes (Claude, 24 Dec)
+- `ops.split.remainder` — बचा हुआ {code} में रहेगा // reviewed: yes (Claude, 24 Dec)
+- `ops.split.kicker` — बाँटना // reviewed: yes (Claude, 24 Dec)
+- `ops.split.title` — {code} बाँटें · {qty} // reviewed: yes (Claude, 24 Dec)
+- `ops.split.removeOutput` — आउटपुट {n} हटाएँ // reviewed: yes (Claude, 24 Dec)
+- `ops.process.losses` — श्रेणी के अनुसार हानियाँ // reviewed: yes (Claude, 24 Dec)
+- `ops.process.addLoss` — हानि जोड़ें // reviewed: yes (Claude, 24 Dec)
+- `ops.process.kicker` — प्रोसेस // reviewed: yes (Claude, 24 Dec)
+- `ops.process.title` — {code} प्रोसेस करें · {qty} // reviewed: yes (Claude, 24 Dec)
+- `ops.process.inputs` — इनपुट // reviewed: yes (Claude, 24 Dec)
+- `ops.process.addInput` — लॉट जोड़ें // reviewed: yes (Claude, 24 Dec)
+- `ops.process.takeFrom` — {code} से ली गई मात्रा // reviewed: yes (Claude, 24 Dec)
+- `ops.process.outputFormPlaceholder` — रूप चुनें // reviewed: yes (Claude, 24 Dec)
+- `ops.process.outputQty` — आउटपुट मात्रा // reviewed: yes (Claude, 24 Dec)
+- `ops.process.lossCategoryLabel` — हानि {n} की श्रेणी // reviewed: yes (Claude, 24 Dec)
+- `ops.process.lossQtyLabel` — हानि {n} की मात्रा // reviewed: yes (Claude, 24 Dec)
+- `ops.process.removeLoss` — हानि {n} हटाएँ // reviewed: yes (Claude, 24 Dec)
+- `ops.page.title` — मिलाएँ, बाँटें, प्रोसेस करें // reviewed: yes (Claude, 24 Dec)
+- `ops.page.description` — हर कार्य ग्राम तक संतुलित होना चाहिए, तभी सहेजा जा सकता है। // reviewed: yes (Claude, 24 Dec)
+- `ops.page.typeLabel` — कार्य का प्रकार // reviewed: yes (Claude, 24 Dec)
+- `ops.page.noRole` — आपकी भूमिका ये कार्य नहीं कर सकती। एडमिन से प्रोसेसर या QA मैनेजर भूमिका माँगें। // reviewed: yes (Claude, 24 Dec)
+- `transfers.list.description` — आपके संगठन और साझेदारों के बीच आते-जाते लॉट। // reviewed: yes (Claude, 24 Dec)
+- `transfers.list.to` — → {org} // reviewed: yes (Claude, 24 Dec)
+- `transfers.list.from` — ← {org} // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.partnerPlaceholder` — साझेदार चुनें // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.carrier` — वाहक या वाहन संदर्भ // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.condition` — भेजते समय स्थिति // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.optional` — वैकल्पिक // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.next` — जाँचें // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.pageTitle` — स्थानांतरण प्राप्त करें // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.shortageComputed` — कमी (गणना से) // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.evidence` — डिलीवरी की फ़ोटो या दस्तावेज़ जोड़ें // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.uploading` — अपलोड हो रहा है… // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.ruleLong` — नियम: प्राप्त + क्षतिग्रस्त ≤ भेजा गया। केवल पूरे लॉट का स्थानांतरण; प्राप्ति पर धारक बदलता है। // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.title` — स्थानांतरण // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.description` — {code} · {from} → {to} // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.dispatchedAt` — भेजा गया // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.receivedAt` — प्राप्त हुआ // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.carrier` — वाहक // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.keep` — रहने दें // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.description` — जाँच के लिए लॉट से लिया गया माल। नमूने का वज़न लॉट के बैलेंस से घटता है। // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.columns.order` — टेस्ट ऑर्डर · लैब // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.columns.action` — कार्य // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.takeHint` — नमूने का वज़न लॉट से निकाला जाता है। // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.lot` — किस लॉट से // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.seal` — सील आईडी // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.optional` — वैकल्पिक // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.tooMuch` — नमूना लॉट में मौजूद मात्रा से ज़्यादा नहीं हो सकता। // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.taken` — {code} लिया गया। // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.takeAndRequest` — नमूना लें और टेस्ट माँगें // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.takeOnly` — नमूना लें // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.sent` — {code} लैब को भेजा गया। // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.requestTest` — टेस्ट माँगें // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.label` — नमूनों का सारांश // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.notSent` — नहीं भेजे // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.atLab` — लैब में // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.signed` — हस्ताक्षरित // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.returned` — लौटाए गए // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.month` — इस महीने लिए गए // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.label` — झलक // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.from` — {code} से // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.mass` — वज़न // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.taken` — लिया गया // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.seal` — सील // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.lab` — लैब // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.order` — ऑर्डर // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.operation` — कार्य // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.notSentNote` — अभी नहीं भेजा। टेस्ट माँगें, या ऑर्डर के साथ भेजें। // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.openOrder` — ऑर्डर खोलें // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.openLot` — लॉट खोलें // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.keys` — ↑ ↓ चुनें · Enter खोलता है // reviewed: yes (Claude, 24 Dec)
+- `lab.request.for` — {code} के लिए // reviewed: yes (Claude, 24 Dec)
+- `lab.request.labPlaceholder` — लैब चुनें // reviewed: yes (Claude, 24 Dec)
+- `lab.request.noLab` — अभी कोई साझेदार लैब नहीं। एडमिन सेटिंग्स में जोड़ सकता है। // reviewed: yes (Claude, 24 Dec)
+- `lab.request.specPlaceholder` — स्पेक संस्करण चुनें // reviewed: yes (Claude, 24 Dec)
+- `lab.request.noSpec` — इस सामग्री और रूप के लिए कोई स्वीकृत स्पेक नहीं। QA मैनेजर स्पेक स्वीकृत करता है। // reviewed: yes (Claude, 24 Dec)
+- `lab.request.demo` — डेमो // reviewed: yes (Claude, 24 Dec)
+- `lab.request.later` — बाद में // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.description` — साझेदार संगठनों से आए टेस्ट अनुरोध। // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.tabs.all` — सभी // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.columns.panel` — पैनल · तय स्पेक // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.columns.actions` — कार्य // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.accepted` — {code} स्वीकार किया गया। अब यह प्रगति में है। // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rejected` — {code} अस्वीकार किया गया। // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rejectDialog.body` — अनुरोधकर्ता आपका कारण देखेगा। इसके बाद {code} स्वीकार नहीं हो सकता। // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.label` — लैब ऑर्डर सारांश // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.signedWeek` — इस सप्ताह हस्ताक्षरित // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.turnaround` — औसत समय // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.days` — दिन // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.hours` — घं // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.minutes` — मि // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.label` — झलक // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.from` — {org} से // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.requested` — अनुरोध // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.sample` — नमूना // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.spec` — स्पेक // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.demo` — डेमो // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.parametersLabel` — पैरामीटर // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.parameters` — {required} ज़रूरी · {reportOnly} केवल रिपोर्ट // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.lot` — लॉट // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.results` — परिणाम // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.decideNote` — स्वीकार करने पर ऑर्डर प्रगति में जाता है। अस्वीकार करने के लिए कारण चाहिए (10+ अक्षर)। // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.rejected` — अस्वीकृत: {reason} // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.keys` — ↑ ↓ चुनें · Enter खोलता है // reviewed: yes (Claude, 24 Dec)
+- `lab.results.pinned` — इस ऑर्डर पर स्पेक v{version} तय · डेमो मान, आधिकारिक सीमाएँ नहीं // reviewed: yes (Claude, 24 Dec)
+- `lab.results.versionLabel` — परिणाम संस्करण // reviewed: yes (Claude, 24 Dec)
+- `lab.results.versionLatest` — v{v} · {status} // reviewed: yes (Claude, 24 Dec)
+- `lab.results.versionOld` — v{v} // reviewed: yes (Claude, 24 Dec)
+- `lab.results.saving` — सहेज रहे हैं // reviewed: yes (Claude, 24 Dec)
+- `lab.results.saved` — सहेजा · {time} // reviewed: yes (Claude, 24 Dec)
+- `lab.results.saveFailed` — नहीं सहेजा · फिर करें // reviewed: yes (Claude, 24 Dec)
+- `lab.results.columns.verdict` — तुरंत निर्णय // reviewed: yes (Claude, 24 Dec)
+- `lab.results.reportOnly` — केवल रिपोर्ट // reviewed: yes (Claude, 24 Dec)
+- `lab.results.resultFor` — {name} का परिणाम // reviewed: yes (Claude, 24 Dec)
+- `lab.results.methodFor` — {name} की विधि // reviewed: yes (Claude, 24 Dec)
+- `lab.results.notTestedFor` — {name} की जाँच नहीं हुई // reviewed: yes (Claude, 24 Dec)
+- `lab.results.notTestedYes` — जाँच नहीं हुई // reviewed: yes (Claude, 24 Dec)
+- `lab.results.reasonNeeded` — कारण चाहिए // reviewed: yes (Claude, 24 Dec)
+- `lab.results.coaDrop` — CoA PDF यहाँ डालें // reviewed: yes (Claude, 24 Dec)
+- `lab.results.coaReplace` — CoA PDF बदलें // reviewed: yes (Claude, 24 Dec)
+- `lab.results.coaHint` — PDF · अधिकतम 5 MB // reviewed: yes (Claude, 24 Dec)
+- `lab.results.coaPdf` — विश्लेषण प्रमाणपत्र PDF होना चाहिए। // reviewed: yes (Claude, 24 Dec)
+- `lab.results.uploading` — अपलोड हो रहा है… // reviewed: yes (Claude, 24 Dec)
+- `lab.results.missingEffect` — ये MISSING दिखेंगे और कुल निर्णय INCOMPLETE होगा। ‘जाँच नहीं हुई’ चुना गया ज़रूरी पैरामीटर भी अधूरा गिना जाता है। // reviewed: yes (Claude, 24 Dec)
+- `lab.results.allEntered` — हर ज़रूरी पैरामीटर का परिणाम या कारण दर्ज है। // reviewed: yes (Claude, 24 Dec)
+- `lab.results.needCoa` — जमा करने से पहले विश्लेषण प्रमाणपत्र अपलोड करें। // reviewed: yes (Claude, 24 Dec)
+- `lab.results.returned` — आपको लौटाया गया // reviewed: yes (Claude, 24 Dec)
+- `lab.results.acceptFirst` — परिणाम दर्ज करने से पहले यह ऑर्डर स्वीकार करें। // reviewed: yes (Claude, 24 Dec)
+- `lab.results.toQueue` — ‘नए’ टैब पर जाएँ // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amend` — संशोधन शुरू करें // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendTitle` — हस्ताक्षरित परिणामों में संशोधन? // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendBody` — संशोधन से नया संस्करण बनता है। नया हस्ताक्षरित होने तक पुराना मान्य रहता है। // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendReason` — संशोधन क्यों? // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendHint` — कम से कम 10 अक्षर। // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendConfirm` — संशोधन शुरू करें // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendStarted` — संशोधन शुरू: नया ड्राफ़्ट संस्करण खुला है। // reviewed: yes (Claude, 24 Dec)
+- `lab.results.toSignoff` — हस्ताक्षर के लिए देखें // reviewed: yes (Claude, 24 Dec)
+- `lab.results.confirmTitle` — अधूरे परिणामों के साथ जमा करें? // reviewed: yes (Claude, 24 Dec)
+- `lab.results.keepEditing` — संपादन जारी रखें // reviewed: yes (Claude, 24 Dec)
+- `lab.results.submitAnyway` — फिर भी जमा करें // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendStartedLab` — संशोधन शुरू: तकनीशियन के लिए नया ड्राफ़्ट संस्करण खुला है। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.twoKeys` — दो चाबियाँ। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.twoKeysBody` — ये परिणाम आपने दर्ज नहीं किए, इसलिए आप हस्ताक्षर कर सकते हैं। हस्ताक्षर केवल मनुष्य करता है: Copilot यह स्क्रीन खोल सकता है, पर कभी ‘हस्ताक्षर’ नहीं दबा सकता। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.twoKeysSubmitter` — ये परिणाम आपने जमा किए, इसलिए कोई दूसरा हस्ताक्षरकर्ता हस्ताक्षर करेगा। हस्ताक्षर केवल मनुष्य करता है: Copilot यह स्क्रीन खोल सकता है, पर कभी ‘हस्ताक्षर’ नहीं दबा सकता। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.reviewTitle` — परिणाम संस्करण v{v} की समीक्षा // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.headerLine` — हस्ताक्षर · {code} · {lot} — {name} ने जमा किया · {date} // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.someone` — एक लैब तकनीशियन // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.notPending` — यह परिणाम संस्करण {status} है; हस्ताक्षर के लिए कुछ नहीं। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.openResults` — परिणाम खोलें // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.signature` — हस्ताक्षर // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.signedLine` — {name} द्वारा हस्ताक्षरित · {date} // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.evaluation` — तय स्पेक से मूल्यांकन // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffTitle` — संशोधन · v{b} बनाम v{a} // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffNone` — संशोधन दृश्य // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffFirst` — यह पहला संस्करण है: तुलना के लिए कुछ नहीं। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffParameter` — पैरामीटर // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffNote` — संशोधन से नया संस्करण बनता है। नया हस्ताक्षरित होने पर ही v{a} SUPERSEDED होता है। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.amendmentReason` — संशोधन का कारण // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.dialog.title` — परिणाम संस्करण पर हस्ताक्षर // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.dialog.body` — {code} के परिणाम संस्करण v{v} पर हस्ताक्षर करें? इसके बाद बदलाव नहीं होगा; सुधार के लिए संशोधन चाहिए। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.dialog.cancel` — रद्द करें // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.returnDialog.body` — तकनीशियन आपका कारण देखेगा और परिणाम फिर से बदले जा सकेंगे। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.returned` — तकनीशियन को लौटाया गया। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.title` — हस्ताक्षर // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.description` — दूसरे हस्ताक्षर की प्रतीक्षा में परिणाम। // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.order` — ऑर्डर // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.lot` — लॉट // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.panel` — पैनल · तय स्पेक // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.version` — संस्करण // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.from` — से // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.requested` — अनुरोध // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.empty` — आपके हस्ताक्षर के लिए कुछ नहीं। // reviewed: yes (Claude, 24 Dec)
 
 ### Marathi (`mr.json`, 185 new or changed)
 
-- `common.copyCode` — एरर कोड कॉपी करा // reviewed: no
-- `status.sample.NOT_SENT` — पाठवला नाही // reviewed: no
-- `status.sample.AT_LAB` — प्रयोगशाळेत // reviewed: no
-- `status.sample.RETURNED` — परत पाठवला // reviewed: no
-- `status.sample.SIGNED` — स्वाक्षरी झाली // reviewed: no
-- `status.sample.CLOSED` — बंद // reviewed: no
-- `ops.shared.search` — कोड किंवा नावाने शोधा // reviewed: no
-- `ops.shared.removeLot` — {code} काढा // reviewed: no
-- `ops.shared.balanceEmpty` — मास बॅलन्स पाहण्यासाठी इनपुट लॉट निवडा. // reviewed: no
-- `ops.merge.kicker` — एकत्रीकरण // reviewed: no
-- `ops.merge.title` — एकाच कच्च्या मालाचे लॉट एकत्र करा // reviewed: no
-- `ops.merge.outputNew` — आउटपुट · नवीन लॉट · {qty} · फक्त संपूर्ण इनपुट // reviewed: no
-- `ops.split.parent` — विभागायचा लॉट // reviewed: no
-- `ops.split.addOutput` — आउटपुट जोडा // reviewed: no
-- `ops.split.remainder` — उरलेले {code} मध्ये राहील // reviewed: no
-- `ops.split.kicker` — विभागणी // reviewed: no
-- `ops.split.title` — {code} विभागा · {qty} // reviewed: no
-- `ops.split.removeOutput` — आउटपुट {n} काढा // reviewed: no
-- `ops.process.losses` — प्रकारानुसार घट // reviewed: no
-- `ops.process.addLoss` — घट जोडा // reviewed: no
-- `ops.process.kicker` — प्रक्रिया // reviewed: no
-- `ops.process.title` — {code} वर प्रक्रिया · {qty} // reviewed: no
-- `ops.process.inputs` — इनपुट // reviewed: no
-- `ops.process.addInput` — लॉट जोडा // reviewed: no
-- `ops.process.takeFrom` — {code} मधून घेतलेले प्रमाण // reviewed: no
-- `ops.process.outputFormPlaceholder` — स्वरूप निवडा // reviewed: no
-- `ops.process.outputQty` — आउटपुट प्रमाण // reviewed: no
-- `ops.process.lossCategoryLabel` — घट {n} चा प्रकार // reviewed: no
-- `ops.process.lossQtyLabel` — घट {n} चे प्रमाण // reviewed: no
-- `ops.process.removeLoss` — घट {n} काढा // reviewed: no
-- `ops.page.title` — एकत्र करा, विभागा, प्रक्रिया करा // reviewed: no
-- `ops.page.description` — प्रत्येक क्रिया ग्रॅमपर्यंत संतुलित असल्याशिवाय जतन होत नाही. // reviewed: no
-- `ops.page.typeLabel` — क्रियेचा प्रकार // reviewed: no
-- `ops.page.noRole` — तुमच्या भूमिकेला या क्रिया करता येत नाहीत. ॲडमिनकडे प्रोसेसर किंवा QA व्यवस्थापक भूमिका मागा. // reviewed: no
-- `transfers.list.description` — तुमची संस्था आणि भागीदारांमध्ये ये-जा करणारे लॉट. // reviewed: no
-- `transfers.list.to` — → {org} // reviewed: no
-- `transfers.list.from` — ← {org} // reviewed: no
-- `transfers.dispatch.partnerPlaceholder` — भागीदार निवडा // reviewed: no
-- `transfers.dispatch.carrier` — वाहक किंवा वाहन संदर्भ // reviewed: no
-- `transfers.dispatch.condition` — पाठवताना स्थिती // reviewed: no
-- `transfers.dispatch.optional` — ऐच्छिक // reviewed: no
-- `transfers.dispatch.next` — तपासा // reviewed: no
-- `transfers.receive.pageTitle` — हस्तांतरण स्वीकारा // reviewed: no
-- `transfers.receive.shortageComputed` — तूट (गणित) // reviewed: no
-- `transfers.receive.evidence` — डिलिव्हरीचे फोटो किंवा कागदपत्रे जोडा // reviewed: no
-- `transfers.receive.uploading` — अपलोड होत आहे… // reviewed: no
-- `transfers.receive.ruleLong` — नियम: स्वीकारलेले + खराब ≤ पाठवलेले. फक्त संपूर्ण लॉटचे हस्तांतरण; स्वीकारल्यावर धारक बदलतो. // reviewed: no
-- `transfers.detail.title` — हस्तांतरण // reviewed: no
-- `transfers.detail.description` — {code} · {from} → {to} // reviewed: no
-- `transfers.detail.dispatchedAt` — पाठवले // reviewed: no
-- `transfers.detail.receivedAt` — स्वीकारले // reviewed: no
-- `transfers.detail.carrier` — वाहक // reviewed: no
-- `transfers.detail.keep` — राहू द्या // reviewed: no
-- `lab.samples.description` — चाचणीसाठी लॉटमधून घेतलेला माल. नमुन्याचे वजन लॉटच्या शिलकीतून वजा होते. // reviewed: no
-- `lab.samples.columns.order` — चाचणी ऑर्डर · प्रयोगशाळा // reviewed: no
-- `lab.samples.columns.action` — कृती // reviewed: no
-- `lab.samples.takeHint` — नमुन्याचे वजन लॉटमधून काढले जाते. // reviewed: no
-- `lab.samples.lot` — कोणत्या लॉटमधून // reviewed: no
-- `lab.samples.seal` — सील आयडी // reviewed: no
-- `lab.samples.optional` — ऐच्छिक // reviewed: no
-- `lab.samples.tooMuch` — नमुना लॉटमधील प्रमाणापेक्षा जास्त असू शकत नाही. // reviewed: no
-- `lab.samples.taken` — {code} घेतला. // reviewed: no
-- `lab.samples.takeAndRequest` — नमुना घ्या आणि चाचणी मागवा // reviewed: no
-- `lab.samples.takeOnly` — नमुना घ्या // reviewed: no
-- `lab.samples.sent` — {code} प्रयोगशाळेला पाठवला. // reviewed: no
-- `lab.samples.requestTest` — चाचणी मागवा // reviewed: no
-- `lab.samples.summary.label` — नमुन्यांचा सारांश // reviewed: no
-- `lab.samples.summary.notSent` — न पाठवलेले // reviewed: no
-- `lab.samples.summary.atLab` — प्रयोगशाळेत // reviewed: no
-- `lab.samples.summary.signed` — स्वाक्षरी झालेले // reviewed: no
-- `lab.samples.summary.returned` — परत आलेले // reviewed: no
-- `lab.samples.summary.month` — या महिन्यात घेतलेले // reviewed: no
-- `lab.samples.rail.label` — पूर्वावलोकन // reviewed: no
-- `lab.samples.rail.from` — {code} मधून // reviewed: no
-- `lab.samples.rail.mass` — वजन // reviewed: no
-- `lab.samples.rail.taken` — घेतले // reviewed: no
-- `lab.samples.rail.seal` — सील // reviewed: no
-- `lab.samples.rail.lab` — प्रयोगशाळा // reviewed: no
-- `lab.samples.rail.order` — ऑर्डर // reviewed: no
-- `lab.samples.rail.operation` — क्रिया // reviewed: no
-- `lab.samples.rail.notSentNote` — अजून पाठवला नाही. चाचणी मागवा किंवा ऑर्डरसोबत पाठवा. // reviewed: no
-- `lab.samples.rail.openOrder` — ऑर्डर उघडा // reviewed: no
-- `lab.samples.rail.openLot` — लॉट उघडा // reviewed: no
-- `lab.samples.rail.keys` — ↑ ↓ निवडा · Enter उघडते // reviewed: no
-- `lab.request.for` — {code} साठी // reviewed: no
-- `lab.request.labPlaceholder` — प्रयोगशाळा निवडा // reviewed: no
-- `lab.request.noLab` — अजून भागीदार प्रयोगशाळा नाही. ॲडमिन सेटिंग्जमध्ये जोडू शकतो. // reviewed: no
-- `lab.request.specPlaceholder` — स्पेक आवृत्ती निवडा // reviewed: no
-- `lab.request.noSpec` — या माल व स्वरूपासाठी मंजूर स्पेक नाही. QA व्यवस्थापक स्पेक मंजूर करतो. // reviewed: no
-- `lab.request.demo` — डेमो // reviewed: no
-- `lab.request.later` — नंतर // reviewed: no
-- `lab.orders.description` — भागीदार संस्थांकडून आलेल्या चाचणी विनंत्या. // reviewed: no
-- `lab.orders.tabs.all` — सर्व // reviewed: no
-- `lab.orders.columns.panel` — पॅनेल · निश्चित स्पेक // reviewed: no
-- `lab.orders.columns.actions` — कृती // reviewed: no
-- `lab.orders.accepted` — {code} स्वीकारला. आता तो प्रगतीत आहे. // reviewed: no
-- `lab.orders.rejected` — {code} नाकारला. // reviewed: no
-- `lab.orders.rejectDialog.body` — विनंतीकर्त्याला तुमचे कारण दिसेल. त्यानंतर {code} स्वीकारता येणार नाही. // reviewed: no
-- `lab.orders.summary.label` — लॅब ऑर्डर सारांश // reviewed: no
-- `lab.orders.summary.signedWeek` — या आठवड्यात स्वाक्षरी // reviewed: no
-- `lab.orders.summary.turnaround` — मध्य कालावधी // reviewed: no
-- `lab.orders.summary.days` — दिवस // reviewed: no
-- `lab.orders.summary.hours` — तास // reviewed: no
-- `lab.orders.summary.minutes` — मि // reviewed: no
-- `lab.orders.rail.label` — पूर्वावलोकन // reviewed: no
-- `lab.orders.rail.from` — {org} कडून // reviewed: no
-- `lab.orders.rail.requested` — विनंती // reviewed: no
-- `lab.orders.rail.sample` — नमुना // reviewed: no
-- `lab.orders.rail.spec` — स्पेक // reviewed: no
-- `lab.orders.rail.demo` — डेमो // reviewed: no
-- `lab.orders.rail.parametersLabel` — पॅरामीटर // reviewed: no
-- `lab.orders.rail.parameters` — {required} आवश्यक · {reportOnly} फक्त अहवाल // reviewed: no
-- `lab.orders.rail.lot` — लॉट // reviewed: no
-- `lab.orders.rail.results` — निकाल // reviewed: no
-- `lab.orders.rail.decideNote` — स्वीकारल्यावर ऑर्डर प्रगतीत जाते. नाकारण्यासाठी कारण हवे (10+ अक्षरे). // reviewed: no
-- `lab.orders.rail.rejected` — नाकारले: {reason} // reviewed: no
-- `lab.orders.rail.keys` — ↑ ↓ निवडा · Enter उघडते // reviewed: no
-- `lab.results.pinned` — या ऑर्डरवर स्पेक v{version} निश्चित · डेमो मूल्ये, अधिकृत मर्यादा नाहीत // reviewed: no
-- `lab.results.versionLabel` — निकाल आवृत्ती // reviewed: no
-- `lab.results.versionLatest` — v{v} · {status} // reviewed: no
-- `lab.results.versionOld` — v{v} // reviewed: no
-- `lab.results.saving` — जतन होत आहे // reviewed: no
-- `lab.results.saved` — जतन · {time} // reviewed: no
-- `lab.results.saveFailed` — जतन झाले नाही · पुन्हा // reviewed: no
-- `lab.results.columns.verdict` — थेट निर्णय // reviewed: no
-- `lab.results.reportOnly` — फक्त अहवाल // reviewed: no
-- `lab.results.resultFor` — {name} चा निकाल // reviewed: no
-- `lab.results.methodFor` — {name} ची पद्धत // reviewed: no
-- `lab.results.notTestedFor` — {name} ची चाचणी झाली नाही // reviewed: no
-- `lab.results.notTestedYes` — चाचणी नाही // reviewed: no
-- `lab.results.reasonNeeded` — कारण हवे // reviewed: no
-- `lab.results.coaDrop` — CoA PDF इथे टाका // reviewed: no
-- `lab.results.coaReplace` — CoA PDF बदला // reviewed: no
-- `lab.results.coaHint` — PDF · कमाल 5 MB // reviewed: no
-- `lab.results.coaPdf` — विश्लेषण प्रमाणपत्र PDF असायला हवे. // reviewed: no
-- `lab.results.uploading` — अपलोड होत आहे… // reviewed: no
-- `lab.results.missingEffect` — ते MISSING दिसतील आणि एकूण निर्णय INCOMPLETE असेल. ‘चाचणी नाही’ निवडलेला आवश्यक पॅरामीटरही अपूर्ण धरला जातो. // reviewed: no
-- `lab.results.allEntered` — प्रत्येक आवश्यक पॅरामीटरचा निकाल किंवा कारण नोंदले आहे. // reviewed: no
-- `lab.results.needCoa` — सादर करण्यापूर्वी विश्लेषण प्रमाणपत्र अपलोड करा. // reviewed: no
-- `lab.results.returned` — तुम्हाला परत पाठवले // reviewed: no
-- `lab.results.acceptFirst` — निकाल नोंदवण्यापूर्वी ही ऑर्डर स्वीकारा. // reviewed: no
-- `lab.results.toQueue` — ‘नवीन’ टॅबवर जा // reviewed: no
-- `lab.results.amend` — दुरुस्ती सुरू करा // reviewed: no
-- `lab.results.amendTitle` — स्वाक्षरी झालेल्या निकालांत दुरुस्ती? // reviewed: no
-- `lab.results.amendBody` — दुरुस्तीने नवी आवृत्ती तयार होते. नवीवर स्वाक्षरी होईपर्यंत जुनी वैध राहते. // reviewed: no
-- `lab.results.amendReason` — दुरुस्ती का? // reviewed: no
-- `lab.results.amendHint` — किमान 10 अक्षरे. // reviewed: no
-- `lab.results.amendConfirm` — दुरुस्ती सुरू करा // reviewed: no
-- `lab.results.amendStarted` — दुरुस्ती सुरू: नवी मसुदा आवृत्ती उघडली. // reviewed: no
-- `lab.results.toSignoff` — स्वाक्षरीसाठी तपासा // reviewed: no
-- `lab.results.confirmTitle` — अपूर्ण निकालांसह सादर करायचे? // reviewed: no
-- `lab.results.keepEditing` — संपादन सुरू ठेवा // reviewed: no
-- `lab.results.submitAnyway` — तरीही सादर करा // reviewed: no
-- `lab.results.amendStartedLab` — दुरुस्ती सुरू: तंत्रज्ञासाठी नवी मसुदा आवृत्ती उघडली. // reviewed: no
-- `lab.signoff.twoKeys` — दोन चाव्या. // reviewed: no
-- `lab.signoff.twoKeysBody` — हे निकाल तुम्ही नोंदवले नाहीत, म्हणून तुम्ही स्वाक्षरी करू शकता. स्वाक्षरी फक्त माणूसच करतो: Copilot ही स्क्रीन उघडू शकतो, पण ‘स्वाक्षरी’ कधीच दाबू शकत नाही. // reviewed: no
-- `lab.signoff.twoKeysSubmitter` — हे निकाल तुम्ही सादर केले, म्हणून दुसऱ्या स्वाक्षरीकर्त्याने स्वाक्षरी करायला हवी. स्वाक्षरी फक्त माणूसच करतो: Copilot ही स्क्रीन उघडू शकतो, पण ‘स्वाक्षरी’ कधीच दाबू शकत नाही. // reviewed: no
-- `lab.signoff.reviewTitle` — निकाल आवृत्ती v{v} तपासा // reviewed: no
-- `lab.signoff.headerLine` — स्वाक्षरी · {code} · {lot} — {name} यांनी सादर केले · {date} // reviewed: no
-- `lab.signoff.someone` — एक प्रयोगशाळा तंत्रज्ञ // reviewed: no
-- `lab.signoff.notPending` — ही निकाल आवृत्ती {status} आहे; स्वाक्षरीसाठी काही नाही. // reviewed: no
-- `lab.signoff.openResults` — निकाल उघडा // reviewed: no
-- `lab.signoff.signature` — स्वाक्षरी // reviewed: no
-- `lab.signoff.signedLine` — {name} यांची स्वाक्षरी · {date} // reviewed: no
-- `lab.signoff.evaluation` — निश्चित स्पेकनुसार मूल्यांकन // reviewed: no
-- `lab.signoff.diffTitle` — दुरुस्ती · v{b} विरुद्ध v{a} // reviewed: no
-- `lab.signoff.diffNone` — दुरुस्ती दृश्य // reviewed: no
-- `lab.signoff.diffFirst` — ही पहिली आवृत्ती आहे: तुलना करण्यासारखे काही नाही. // reviewed: no
-- `lab.signoff.diffParameter` — पॅरामीटर // reviewed: no
-- `lab.signoff.diffNote` — दुरुस्तीने नवी आवृत्ती तयार होते. नवीवर स्वाक्षरी झाल्यावरच v{a} SUPERSEDED होते. // reviewed: no
-- `lab.signoff.amendmentReason` — दुरुस्तीचे कारण // reviewed: no
-- `lab.signoff.dialog.title` — निकाल आवृत्तीवर स्वाक्षरी // reviewed: no
-- `lab.signoff.dialog.body` — {code} च्या निकाल आवृत्ती v{v} वर स्वाक्षरी करायची? नंतर बदल करता येणार नाही; सुधारणेसाठी दुरुस्ती लागेल. // reviewed: no
-- `lab.signoff.dialog.cancel` — रद्द करा // reviewed: no
-- `lab.signoff.returnDialog.body` — तंत्रज्ञाला तुमचे कारण दिसेल आणि निकाल पुन्हा बदलता येतील. // reviewed: no
-- `lab.signoff.returned` — तंत्रज्ञाकडे परत पाठवले. // reviewed: no
-- `lab.signoff.queue.title` — स्वाक्षरी // reviewed: no
-- `lab.signoff.queue.description` — दुसऱ्या स्वाक्षरीची वाट पाहणारे निकाल. // reviewed: no
-- `lab.signoff.queue.order` — ऑर्डर // reviewed: no
-- `lab.signoff.queue.lot` — लॉट // reviewed: no
-- `lab.signoff.queue.panel` — पॅनेल · निश्चित स्पेक // reviewed: no
-- `lab.signoff.queue.version` — आवृत्ती // reviewed: no
-- `lab.signoff.queue.from` — कडून // reviewed: no
-- `lab.signoff.queue.requested` — विनंती // reviewed: no
-- `lab.signoff.queue.empty` — तुमच्या स्वाक्षरीसाठी काही नाही. // reviewed: no
+- `common.copyCode` — एरर कोड कॉपी करा // reviewed: yes (Claude, 24 Dec)
+- `status.sample.NOT_SENT` — पाठवला नाही // reviewed: yes (Claude, 24 Dec)
+- `status.sample.AT_LAB` — प्रयोगशाळेत // reviewed: yes (Claude, 24 Dec)
+- `status.sample.RETURNED` — परत पाठवला // reviewed: yes (Claude, 24 Dec)
+- `status.sample.SIGNED` — स्वाक्षरी झाली // reviewed: yes (Claude, 24 Dec)
+- `status.sample.CLOSED` — बंद // reviewed: yes (Claude, 24 Dec)
+- `ops.shared.search` — कोड किंवा नावाने शोधा // reviewed: yes (Claude, 24 Dec)
+- `ops.shared.removeLot` — {code} काढा // reviewed: yes (Claude, 24 Dec)
+- `ops.shared.balanceEmpty` — मास बॅलन्स पाहण्यासाठी इनपुट लॉट निवडा. // reviewed: yes (Claude, 24 Dec)
+- `ops.merge.kicker` — एकत्रीकरण // reviewed: yes (Claude, 24 Dec)
+- `ops.merge.title` — एकाच कच्च्या मालाचे लॉट एकत्र करा // reviewed: yes (Claude, 24 Dec)
+- `ops.merge.outputNew` — आउटपुट · नवीन लॉट · {qty} · फक्त संपूर्ण इनपुट // reviewed: yes (Claude, 24 Dec)
+- `ops.split.parent` — विभागायचा लॉट // reviewed: yes (Claude, 24 Dec)
+- `ops.split.addOutput` — आउटपुट जोडा // reviewed: yes (Claude, 24 Dec)
+- `ops.split.remainder` — उरलेले {code} मध्ये राहील // reviewed: yes (Claude, 24 Dec)
+- `ops.split.kicker` — विभागणी // reviewed: yes (Claude, 24 Dec)
+- `ops.split.title` — {code} विभागा · {qty} // reviewed: yes (Claude, 24 Dec)
+- `ops.split.removeOutput` — आउटपुट {n} काढा // reviewed: yes (Claude, 24 Dec)
+- `ops.process.losses` — प्रकारानुसार घट // reviewed: yes (Claude, 24 Dec)
+- `ops.process.addLoss` — घट जोडा // reviewed: yes (Claude, 24 Dec)
+- `ops.process.kicker` — प्रक्रिया // reviewed: yes (Claude, 24 Dec)
+- `ops.process.title` — {code} वर प्रक्रिया · {qty} // reviewed: yes (Claude, 24 Dec)
+- `ops.process.inputs` — इनपुट // reviewed: yes (Claude, 24 Dec)
+- `ops.process.addInput` — लॉट जोडा // reviewed: yes (Claude, 24 Dec)
+- `ops.process.takeFrom` — {code} मधून घेतलेले प्रमाण // reviewed: yes (Claude, 24 Dec)
+- `ops.process.outputFormPlaceholder` — स्वरूप निवडा // reviewed: yes (Claude, 24 Dec)
+- `ops.process.outputQty` — आउटपुट प्रमाण // reviewed: yes (Claude, 24 Dec)
+- `ops.process.lossCategoryLabel` — घट {n} चा प्रकार // reviewed: yes (Claude, 24 Dec)
+- `ops.process.lossQtyLabel` — घट {n} चे प्रमाण // reviewed: yes (Claude, 24 Dec)
+- `ops.process.removeLoss` — घट {n} काढा // reviewed: yes (Claude, 24 Dec)
+- `ops.page.title` — एकत्र करा, विभागा, प्रक्रिया करा // reviewed: yes (Claude, 24 Dec)
+- `ops.page.description` — प्रत्येक क्रिया ग्रॅमपर्यंत संतुलित असल्याशिवाय जतन होत नाही. // reviewed: yes (Claude, 24 Dec)
+- `ops.page.typeLabel` — क्रियेचा प्रकार // reviewed: yes (Claude, 24 Dec)
+- `ops.page.noRole` — तुमच्या भूमिकेला या क्रिया करता येत नाहीत. ॲडमिनकडे प्रोसेसर किंवा QA व्यवस्थापक भूमिका मागा. // reviewed: yes (Claude, 24 Dec)
+- `transfers.list.description` — तुमची संस्था आणि भागीदारांमध्ये ये-जा करणारे लॉट. // reviewed: yes (Claude, 24 Dec)
+- `transfers.list.to` — → {org} // reviewed: yes (Claude, 24 Dec)
+- `transfers.list.from` — ← {org} // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.partnerPlaceholder` — भागीदार निवडा // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.carrier` — वाहक किंवा वाहन संदर्भ // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.condition` — पाठवताना स्थिती // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.optional` — ऐच्छिक // reviewed: yes (Claude, 24 Dec)
+- `transfers.dispatch.next` — तपासा // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.pageTitle` — हस्तांतरण स्वीकारा // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.shortageComputed` — तूट (गणित) // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.evidence` — डिलिव्हरीचे फोटो किंवा कागदपत्रे जोडा // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.uploading` — अपलोड होत आहे… // reviewed: yes (Claude, 24 Dec)
+- `transfers.receive.ruleLong` — नियम: स्वीकारलेले + खराब ≤ पाठवलेले. फक्त संपूर्ण लॉटचे हस्तांतरण; स्वीकारल्यावर धारक बदलतो. // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.title` — हस्तांतरण // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.description` — {code} · {from} → {to} // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.dispatchedAt` — पाठवले // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.receivedAt` — स्वीकारले // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.carrier` — वाहक // reviewed: yes (Claude, 24 Dec)
+- `transfers.detail.keep` — राहू द्या // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.description` — चाचणीसाठी लॉटमधून घेतलेला माल. नमुन्याचे वजन लॉटच्या शिलकीतून वजा होते. // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.columns.order` — चाचणी ऑर्डर · प्रयोगशाळा // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.columns.action` — कृती // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.takeHint` — नमुन्याचे वजन लॉटमधून काढले जाते. // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.lot` — कोणत्या लॉटमधून // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.seal` — सील आयडी // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.optional` — ऐच्छिक // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.tooMuch` — नमुना लॉटमधील प्रमाणापेक्षा जास्त असू शकत नाही. // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.taken` — {code} घेतला. // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.takeAndRequest` — नमुना घ्या आणि चाचणी मागवा // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.takeOnly` — नमुना घ्या // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.sent` — {code} प्रयोगशाळेला पाठवला. // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.requestTest` — चाचणी मागवा // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.label` — नमुन्यांचा सारांश // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.notSent` — न पाठवलेले // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.atLab` — प्रयोगशाळेत // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.signed` — स्वाक्षरी झालेले // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.returned` — परत आलेले // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.summary.month` — या महिन्यात घेतलेले // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.label` — पूर्वावलोकन // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.from` — {code} मधून // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.mass` — वजन // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.taken` — घेतले // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.seal` — सील // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.lab` — प्रयोगशाळा // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.order` — ऑर्डर // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.operation` — क्रिया // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.notSentNote` — अजून पाठवला नाही. चाचणी मागवा किंवा ऑर्डरसोबत पाठवा. // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.openOrder` — ऑर्डर उघडा // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.openLot` — लॉट उघडा // reviewed: yes (Claude, 24 Dec)
+- `lab.samples.rail.keys` — ↑ ↓ निवडा · Enter उघडते // reviewed: yes (Claude, 24 Dec)
+- `lab.request.for` — {code} साठी // reviewed: yes (Claude, 24 Dec)
+- `lab.request.labPlaceholder` — प्रयोगशाळा निवडा // reviewed: yes (Claude, 24 Dec)
+- `lab.request.noLab` — अजून भागीदार प्रयोगशाळा नाही. ॲडमिन सेटिंग्जमध्ये जोडू शकतो. // reviewed: yes (Claude, 24 Dec)
+- `lab.request.specPlaceholder` — स्पेक आवृत्ती निवडा // reviewed: yes (Claude, 24 Dec)
+- `lab.request.noSpec` — या माल व स्वरूपासाठी मंजूर स्पेक नाही. QA व्यवस्थापक स्पेक मंजूर करतो. // reviewed: yes (Claude, 24 Dec)
+- `lab.request.demo` — डेमो // reviewed: yes (Claude, 24 Dec)
+- `lab.request.later` — नंतर // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.description` — भागीदार संस्थांकडून आलेल्या चाचणी विनंत्या. // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.tabs.all` — सर्व // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.columns.panel` — पॅनेल · निश्चित स्पेक // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.columns.actions` — कृती // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.accepted` — {code} स्वीकारला. आता तो प्रगतीत आहे. // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rejected` — {code} नाकारला. // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rejectDialog.body` — विनंतीकर्त्याला तुमचे कारण दिसेल. त्यानंतर {code} स्वीकारता येणार नाही. // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.label` — लॅब ऑर्डर सारांश // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.signedWeek` — या आठवड्यात स्वाक्षरी // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.turnaround` — मध्य कालावधी // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.days` — दिवस // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.hours` — तास // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.summary.minutes` — मि // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.label` — पूर्वावलोकन // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.from` — {org} कडून // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.requested` — विनंती // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.sample` — नमुना // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.spec` — स्पेक // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.demo` — डेमो // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.parametersLabel` — पॅरामीटर // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.parameters` — {required} आवश्यक · {reportOnly} फक्त अहवाल // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.lot` — लॉट // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.results` — निकाल // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.decideNote` — स्वीकारल्यावर ऑर्डर प्रगतीत जाते. नाकारण्यासाठी कारण हवे (10+ अक्षरे). // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.rejected` — नाकारले: {reason} // reviewed: yes (Claude, 24 Dec)
+- `lab.orders.rail.keys` — ↑ ↓ निवडा · Enter उघडते // reviewed: yes (Claude, 24 Dec)
+- `lab.results.pinned` — या ऑर्डरवर स्पेक v{version} निश्चित · डेमो मूल्ये, अधिकृत मर्यादा नाहीत // reviewed: yes (Claude, 24 Dec)
+- `lab.results.versionLabel` — निकाल आवृत्ती // reviewed: yes (Claude, 24 Dec)
+- `lab.results.versionLatest` — v{v} · {status} // reviewed: yes (Claude, 24 Dec)
+- `lab.results.versionOld` — v{v} // reviewed: yes (Claude, 24 Dec)
+- `lab.results.saving` — जतन होत आहे // reviewed: yes (Claude, 24 Dec)
+- `lab.results.saved` — जतन · {time} // reviewed: yes (Claude, 24 Dec)
+- `lab.results.saveFailed` — जतन झाले नाही · पुन्हा // reviewed: yes (Claude, 24 Dec)
+- `lab.results.columns.verdict` — थेट निर्णय // reviewed: yes (Claude, 24 Dec)
+- `lab.results.reportOnly` — फक्त अहवाल // reviewed: yes (Claude, 24 Dec)
+- `lab.results.resultFor` — {name} चा निकाल // reviewed: yes (Claude, 24 Dec)
+- `lab.results.methodFor` — {name} ची पद्धत // reviewed: yes (Claude, 24 Dec)
+- `lab.results.notTestedFor` — {name} ची चाचणी झाली नाही // reviewed: yes (Claude, 24 Dec)
+- `lab.results.notTestedYes` — चाचणी नाही // reviewed: yes (Claude, 24 Dec)
+- `lab.results.reasonNeeded` — कारण हवे // reviewed: yes (Claude, 24 Dec)
+- `lab.results.coaDrop` — CoA PDF इथे टाका // reviewed: yes (Claude, 24 Dec)
+- `lab.results.coaReplace` — CoA PDF बदला // reviewed: yes (Claude, 24 Dec)
+- `lab.results.coaHint` — PDF · कमाल 5 MB // reviewed: yes (Claude, 24 Dec)
+- `lab.results.coaPdf` — विश्लेषण प्रमाणपत्र PDF असायला हवे. // reviewed: yes (Claude, 24 Dec)
+- `lab.results.uploading` — अपलोड होत आहे… // reviewed: yes (Claude, 24 Dec)
+- `lab.results.missingEffect` — ते MISSING दिसतील आणि एकूण निर्णय INCOMPLETE असेल. ‘चाचणी नाही’ निवडलेला आवश्यक पॅरामीटरही अपूर्ण धरला जातो. // reviewed: yes (Claude, 24 Dec)
+- `lab.results.allEntered` — प्रत्येक आवश्यक पॅरामीटरचा निकाल किंवा कारण नोंदले आहे. // reviewed: yes (Claude, 24 Dec)
+- `lab.results.needCoa` — सादर करण्यापूर्वी विश्लेषण प्रमाणपत्र अपलोड करा. // reviewed: yes (Claude, 24 Dec)
+- `lab.results.returned` — तुम्हाला परत पाठवले // reviewed: yes (Claude, 24 Dec)
+- `lab.results.acceptFirst` — निकाल नोंदवण्यापूर्वी ही ऑर्डर स्वीकारा. // reviewed: yes (Claude, 24 Dec)
+- `lab.results.toQueue` — ‘नवीन’ टॅबवर जा // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amend` — दुरुस्ती सुरू करा // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendTitle` — स्वाक्षरी झालेल्या निकालांत दुरुस्ती? // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendBody` — दुरुस्तीने नवी आवृत्ती तयार होते. नवीवर स्वाक्षरी होईपर्यंत जुनी वैध राहते. // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendReason` — दुरुस्ती का? // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendHint` — किमान 10 अक्षरे. // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendConfirm` — दुरुस्ती सुरू करा // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendStarted` — दुरुस्ती सुरू: नवी मसुदा आवृत्ती उघडली. // reviewed: yes (Claude, 24 Dec)
+- `lab.results.toSignoff` — स्वाक्षरीसाठी तपासा // reviewed: yes (Claude, 24 Dec)
+- `lab.results.confirmTitle` — अपूर्ण निकालांसह सादर करायचे? // reviewed: yes (Claude, 24 Dec)
+- `lab.results.keepEditing` — संपादन सुरू ठेवा // reviewed: yes (Claude, 24 Dec)
+- `lab.results.submitAnyway` — तरीही सादर करा // reviewed: yes (Claude, 24 Dec)
+- `lab.results.amendStartedLab` — दुरुस्ती सुरू: तंत्रज्ञासाठी नवी मसुदा आवृत्ती उघडली. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.twoKeys` — दोन चाव्या. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.twoKeysBody` — हे निकाल तुम्ही नोंदवले नाहीत, म्हणून तुम्ही स्वाक्षरी करू शकता. स्वाक्षरी फक्त माणूसच करतो: Copilot ही स्क्रीन उघडू शकतो, पण ‘स्वाक्षरी’ कधीच दाबू शकत नाही. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.twoKeysSubmitter` — हे निकाल तुम्ही सादर केले, म्हणून दुसऱ्या स्वाक्षरीकर्त्याने स्वाक्षरी करायला हवी. स्वाक्षरी फक्त माणूसच करतो: Copilot ही स्क्रीन उघडू शकतो, पण ‘स्वाक्षरी’ कधीच दाबू शकत नाही. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.reviewTitle` — निकाल आवृत्ती v{v} तपासा // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.headerLine` — स्वाक्षरी · {code} · {lot} — {name} यांनी सादर केले · {date} // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.someone` — एक प्रयोगशाळा तंत्रज्ञ // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.notPending` — ही निकाल आवृत्ती {status} आहे; स्वाक्षरीसाठी काही नाही. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.openResults` — निकाल उघडा // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.signature` — स्वाक्षरी // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.signedLine` — {name} यांची स्वाक्षरी · {date} // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.evaluation` — निश्चित स्पेकनुसार मूल्यांकन // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffTitle` — दुरुस्ती · v{b} विरुद्ध v{a} // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffNone` — दुरुस्ती दृश्य // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffFirst` — ही पहिली आवृत्ती आहे: तुलना करण्यासारखे काही नाही. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffParameter` — पॅरामीटर // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.diffNote` — दुरुस्तीने नवी आवृत्ती तयार होते. नवीवर स्वाक्षरी झाल्यावरच v{a} SUPERSEDED होते. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.amendmentReason` — दुरुस्तीचे कारण // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.dialog.title` — निकाल आवृत्तीवर स्वाक्षरी // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.dialog.body` — {code} च्या निकाल आवृत्ती v{v} वर स्वाक्षरी करायची? नंतर बदल करता येणार नाही; सुधारणेसाठी दुरुस्ती लागेल. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.dialog.cancel` — रद्द करा // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.returnDialog.body` — तंत्रज्ञाला तुमचे कारण दिसेल आणि निकाल पुन्हा बदलता येतील. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.returned` — तंत्रज्ञाकडे परत पाठवले. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.title` — स्वाक्षरी // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.description` — दुसऱ्या स्वाक्षरीची वाट पाहणारे निकाल. // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.order` — ऑर्डर // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.lot` — लॉट // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.panel` — पॅनेल · निश्चित स्पेक // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.version` — आवृत्ती // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.from` — कडून // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.requested` — विनंती // reviewed: yes (Claude, 24 Dec)
+- `lab.signoff.queue.empty` — तुमच्या स्वाक्षरीसाठी काही नाही. // reviewed: yes (Claude, 24 Dec)
+
+### Review note 09b (Claude, 24 Dec 2026)
+
+All 09b strings read; 20 Hindi and 31 Marathi fixed in the JSON files (the list above shows the original text). Glossary, reuse exactly: spec = विनिर्देश; operation = प्रक्रिया; result set = परिणाम सेट / निकाल संच; lab = लैब / लॅब (never प्रयोगशाळा); parameter = पैरामीटर / मापदंड; mass balance = वज़न का हिसाब / वजनाचा हिशोब; processor role = प्रोसेसिंग यूनिट / प्रक्रिया युनिट; QA manager = QA प्रबंधक / QA व्यवस्थापक; admin = एडमिन / अॅडमिन; invitation = आमंत्रण. Verdict words inside sentences are always the localised status labels, never English capitals.

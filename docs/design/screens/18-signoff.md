@@ -21,5 +21,6 @@ Left: SpecEvalTable with overall verdict chip. Right: Amendment diff (v(n-1) vs 
 ## Motion (v1.4)
 Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every item has the catalogue's reduced-motion fallback.
 
-- Signature: the signature line draws (stroke-dashoffset, 600 ms) after confirm; the verdict stamp lands (scale 1.3 → 1, rotate −4° → −2°, 300 ms) with a soft thud (sound on).
-- The RESERVED action button needs a 1.2 s press-and-hold: a lime ring fills around it; release early = ring drains back (300 ms).
+- After signing: MI-33 verdict stamp (signature line, then SIGNED).
+- No press-and-hold (decided 24 Dec): the dialog with its required checkbox is the gate. Holding would repeat it and is harder for keyboard and motor-impaired users.
+- Phones: evaluation rows stack (parameter + result vs limit + verdict chip on one card), so every verdict is visible without sideways scrolling.
