@@ -317,3 +317,85 @@ export const LotHistoryOutput = z.object({
 });
 
 export type LotDTO = z.infer<typeof LotDTO>;
+
+// ── lot.records (screen 09 tabs + readout strip + lot MassBalanceBar; P62) ──
+export const LotRecordsInput = z.object({ lotId: z.uuid() });
+const G = z.string(); // integer grams as a string
+export const LotRecordsOutput = z.object({
+  /** The open investigation on this lot (latest flag), for the alert banner. */
+  investigation: z
+    .object({
+      raisedByOrg: z.string(),
+      raisedByYou: z.boolean(),
+      since: z.string(),
+      reason: z.string(),
+      rootLotCode: z.string().nullable(),
+      /** Lots flagged in the same investigation (same root, same raiser) and their holder orgs. */
+      lotCount: z.number().int(),
+      orgCount: z.number().int(),
+    })
+    .nullable(),
+  /** The lot's own ledger since it arrived here: holder or origin org only, else null. */
+  ledger: z
+    .object({
+      inG: G,
+      inKind: z.enum(['RECEIVED', 'DECLARED']),
+      onHandG: G,
+      damagedG: G,
+      sampledG: G,
+      /** Quantities taken from the lot: children by operation/disposition, samples. */
+      lines: z.array(
+        z.object({
+          kind: z.enum(['output', 'sample']),
+          category: z.string(),
+          g: G,
+        }),
+      ),
+    })
+    .nullable(),
+  /** Transfers of this lot where the viewer's org is the sender or the receiver. */
+  transfers: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      fromOrg: z.string(),
+      toOrg: z.string(),
+      dispatchedG: G,
+      receivedG: G.nullable(),
+      damagedG: G.nullable(),
+      status: z.string(),
+      dispatchedAt: z.string(),
+      receivedAt: z.string().nullable(),
+    }),
+  ),
+  /** Test orders the viewer's org placed on samples of this lot. */
+  testOrders: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      status: z.string(),
+      labOrg: z.string(),
+      specName: z.string(),
+      specVersion: z.number().int(),
+      latestResultSet: z
+        .object({ id: z.uuid(), status: z.string(), version: z.number().int() })
+        .nullable(),
+    }),
+  ),
+  /** The viewer's org's QA reviews of this lot. */
+  qaReviews: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      status: z.string(),
+      qtyUnderReviewG: G,
+      decidedAt: z.string().nullable(),
+      decisionReason: z.string().nullable(),
+      deciderName: z.string().nullable(),
+      allocations: z.array(
+        z.object({ kind: z.string(), g: G, childLotCode: z.string().nullable() }),
+      ),
+    }),
+  ),
+});
+export type LotRecords = z.infer<typeof LotRecordsOutput>;

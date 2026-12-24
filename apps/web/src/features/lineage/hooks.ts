@@ -9,6 +9,7 @@ const flags = [
   'lineage.trace',
   'lineage.recallImpact',
   'lot.get',
+  'lot.records',
   'lot.list',
   'mywork.queue',
   'notification.list',

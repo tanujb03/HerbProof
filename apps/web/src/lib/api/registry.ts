@@ -14,6 +14,7 @@ export interface Queries {
   me: { input: Empty; output: Out<typeof S.MeOutput> };
   'mywork.queue': { input: Empty; output: Out<typeof S.MyWorkDTO> };
   'lot.list': IO<typeof S.LotListInput, typeof S.LotListOutput>;
+  'lot.records': IO<typeof S.LotRecordsInput, typeof S.LotRecordsOutput>;
   'lot.get': IO<typeof S.LotGetInput, typeof S.LotDetailDTO>;
   'lot.history': IO<typeof S.LotHistoryInput, typeof S.LotHistoryOutput>;
   'lineage.trace': IO<typeof S.LineageTraceInput, typeof S.LineageTraceDTO>;

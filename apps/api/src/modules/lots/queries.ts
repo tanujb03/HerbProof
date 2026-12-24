@@ -6,6 +6,8 @@ import {
   LotHistoryOutput,
   LotListInput,
   LotListOutput,
+  LotRecordsInput,
+  LotRecordsOutput,
 } from '@herbproof/shared';
 
 import { canSeeLot } from '../../core/authz/policies.js';
@@ -15,6 +17,7 @@ import { AppError } from '../../core/errors/AppError.js';
 import { lotInclude, toLotView } from './dto.js';
 
 import type { Prisma } from '../../generated/prisma/client.js';
+import type { z } from 'zod';
 
 // ── Cursor: opaque base64url of { updatedAt, id }; ordering (updated_at desc, id desc) is stable. ──
 function encodeCursor(updatedAt: Date, id: string): string {
@@ -199,6 +202,169 @@ export const lotHistory = defineQuery({
         };
       }),
       nextCursor: events.length > input.limit ? (page.at(-1)?.id.toString() ?? null) : null,
+    };
+  },
+  copilot: { expose: true },
+});
+
+export const lotRecords = defineQuery({
+  name: 'lot.records',
+  roles: 'ANY_MEMBER',
+  input: LotRecordsInput,
+  output: LotRecordsOutput,
+  describe: {
+    en: 'Show a lot’s ledger, custody, lab orders and QA reviews (your organisation’s part)',
+    hi: 'लॉट का खाता, अभिरक्षा, लैब ऑर्डर और QA समीक्षाएँ दिखाएँ (आपके संगठन का हिस्सा)',
+    mr: 'लॉटचा हिशोब, ताबा, लॅब ऑर्डर आणि QA पुनरावलोकने दाखवा (तुमच्या संस्थेचा भाग)',
+  },
+  handler: async (ctx, input, db) => {
+    const lot = await findVisibleLot(db, ctx, { id: input.lotId });
+    const org = ctx.orgId;
+    const party = lot.holderOrgId === org || lot.originOrgId === org;
+
+    // Custody: only transfers this org sent or received (R12).
+    const transfers = await db.transfer.findMany({
+      where: { lotId: lot.id, OR: [{ fromOrgId: org }, { toOrgId: org }] },
+      orderBy: { dispatchedAt: 'asc' },
+      include: { fromOrg: { select: { name: true } }, toOrg: { select: { name: true } } },
+    });
+
+    let ledger: z.infer<typeof LotRecordsOutput>['ledger'] = null;
+    if (party) {
+      // IN = the latest receipt into this org, else the declared quantity.
+      const receipt = [...transfers]
+        .reverse()
+        .find((t) => t.toOrgId === lot.holderOrgId && t.receivedG !== null);
+      const since = receipt?.receivedAt ?? null;
+      const inputs = await db.operationInput.findMany({
+        where: {
+          lotId: lot.id,
+          operation: {
+            type: { not: 'RECEIVE' },
+            ...(since && { performedAt: { gte: since } }),
+          },
+        },
+        include: {
+          operation: {
+            select: {
+              type: true,
+              outputs: { select: { lot: { select: { status: true } }, qtyG: true } },
+            },
+          },
+        },
+      });
+      const lines: { kind: 'output' | 'sample'; category: string; g: string }[] = [];
+      let sampled = 0n;
+      for (const i of inputs) {
+        if (i.operation.type === 'SAMPLE') {
+          sampled += i.qtyG;
+          lines.push({ kind: 'sample', category: 'SAMPLE', g: i.qtyG.toString() });
+        } else if (i.operation.type === 'DISPOSE') {
+          // QA dispositions: one child per kind; the child's status names it.
+          for (const o of i.operation.outputs)
+            lines.push({
+              kind: 'output',
+              category: `DISPOSE_${o.lot.status}`,
+              g: o.qtyG.toString(),
+            });
+        } else {
+          lines.push({ kind: 'output', category: i.operation.type, g: i.qtyG.toString() });
+        }
+      }
+      ledger = {
+        inG: (receipt?.receivedG ?? lot.initialQtyG).toString(),
+        inKind: receipt ? 'RECEIVED' : 'DECLARED',
+        onHandG: lot.qtyG.toString(),
+        damagedG: (receipt?.damagedG ?? 0n).toString(),
+        sampledG: sampled.toString(),
+        lines,
+      };
+    }
+
+    const orders = await db.testOrder.findMany({
+      where: { requestingOrgId: org, sample: { lotId: lot.id } },
+      orderBy: { id: 'desc' },
+      include: {
+        labOrg: { select: { name: true } },
+        specVersion: { select: { version: true, spec: { select: { name: true } } } },
+        resultSets: {
+          orderBy: { version: 'desc' },
+          take: 1,
+          select: { id: true, status: true, version: true },
+        },
+      },
+    });
+
+    const reviews = await db.qaReview.findMany({
+      where: { orgId: org, lotId: lot.id },
+      orderBy: { id: 'desc' },
+      include: {
+        decider: { select: { name: true } },
+        allocations: { include: { childLot: { select: { code: true } } } },
+      },
+    });
+
+    const flag = await db.investigationFlag.findFirst({
+      where: { lotId: lot.id, status: 'OPEN' },
+      orderBy: { createdAt: 'desc' },
+      include: { raisedByOrg: { select: { name: true } }, rootLot: { select: { code: true } } },
+    });
+    const related = flag
+      ? await db.investigationFlag.findMany({
+          where: { rootLotId: flag.rootLotId, raisedByOrgId: flag.raisedByOrgId, status: 'OPEN' },
+          select: { lot: { select: { holderOrgId: true } } },
+        })
+      : [];
+    const investigation = flag
+      ? {
+          raisedByOrg: flag.raisedByOrg.name,
+          raisedByYou: flag.raisedByOrgId === org,
+          since: flag.createdAt.toISOString(),
+          reason: flag.reason,
+          rootLotCode: flag.rootLot.code,
+          lotCount: related.length,
+          orgCount: new Set(related.map((r) => r.lot.holderOrgId)).size,
+        }
+      : null;
+
+    return {
+      investigation,
+      ledger,
+      transfers: transfers.map((t) => ({
+        id: t.id,
+        code: t.code,
+        fromOrg: t.fromOrg.name,
+        toOrg: t.toOrg.name,
+        dispatchedG: t.dispatchedG.toString(),
+        receivedG: t.receivedG?.toString() ?? null,
+        damagedG: t.damagedG?.toString() ?? null,
+        status: t.status,
+        dispatchedAt: t.dispatchedAt.toISOString(),
+        receivedAt: t.receivedAt?.toISOString() ?? null,
+      })),
+      testOrders: orders.map((o) => ({
+        id: o.id,
+        code: o.code,
+        status: o.status,
+        labOrg: o.labOrg.name,
+        specName: o.specVersion.spec.name,
+        specVersion: o.specVersion.version,
+        latestResultSet: o.resultSets[0] ?? null,
+      })),
+      qaReviews: reviews.map((r) => ({
+        id: r.id,
+        code: r.code,
+        status: r.status,
+        qtyUnderReviewG: r.qtyUnderReviewG.toString(),
+        decidedAt: r.decidedAt?.toISOString() ?? null,
+        decisionReason: r.decisionReason,
+        deciderName: r.decider?.name ?? null,
+        allocations: r.allocations.map((a) => ({
+          kind: a.kind,
+          g: a.qtyG.toString(),
+          childLotCode: a.childLot.code,
+        })),
+      })),
     };
   },
   copilot: { expose: true },

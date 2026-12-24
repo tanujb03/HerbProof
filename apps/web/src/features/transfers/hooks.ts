@@ -10,6 +10,7 @@ const custody = [
   'transfer.get',
   'lot.list',
   'lot.get',
+  'lot.records',
   'lot.history',
   'lineage.trace',
   'mywork.queue',

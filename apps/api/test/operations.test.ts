@@ -128,6 +128,17 @@ describe('merge', () => {
       inputCounts: Record<string, number>;
     };
     expect(list.inputCounts[child.id]).toBe(2);
+    // lot.records: the consumed input's own ledger balances (declared 60 kg → merged 60 kg, 0 on hand).
+    const rec = (await runQuery('lot.records', { lotId: x.id }, ctxOf(a))).data as {
+      ledger: {
+        inG: string;
+        inKind: string;
+        onHandG: string;
+        lines: { kind: string; category: string; g: string }[];
+      };
+    };
+    expect(rec.ledger).toMatchObject({ inG: '60000', inKind: 'DECLARED', onHandG: '0' });
+    expect(rec.ledger.lines).toEqual([{ kind: 'output', category: 'MERGE', g: '60000' }]);
     for (const id of [x.id, y.id]) {
       expect(await prisma.lot.findUniqueOrThrow({ where: { id } })).toMatchObject({
         qtyG: 0n,

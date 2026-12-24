@@ -7,10 +7,10 @@ import type { CommandName, Queries } from '@/lib/api/registry';
 
 export const lotInvalidations = {
   'lot.createDraft': ['lot.list', 'mywork.queue'],
-  'lot.updateDraft': ['lot.get', 'lot.list'],
-  'lot.discardDraft': ['lot.list', 'lot.get', 'mywork.queue'],
-  'lot.submit': ['lot.list', 'lot.get', 'lot.history', 'mywork.queue'],
-  'lot.amend': ['lot.get', 'lot.history', 'lot.list'],
+  'lot.updateDraft': ['lot.get', 'lot.records', 'lot.list'],
+  'lot.discardDraft': ['lot.list', 'lot.get', 'lot.records', 'mywork.queue'],
+  'lot.submit': ['lot.list', 'lot.get', 'lot.records', 'lot.history', 'mywork.queue'],
+  'lot.amend': ['lot.get', 'lot.records', 'lot.history', 'lot.list'],
 } as const satisfies Partial<Record<CommandName, Invalidation>>;
 
 export const useLotList = (input: Queries['lot.list']['input']) => useApiQuery('lot.list', input);

@@ -48,6 +48,15 @@ describe.each([
 });
 
 describe('all catalogues', () => {
+  it('use no "." inside a key (next-intl reads it as nesting and refuses the catalogue)', () => {
+    const dotted = (t: Tree, p = ''): string[] =>
+      Object.entries(t).flatMap(([k, v]) => [
+        ...(k.includes('.') ? [p + k] : []),
+        ...(typeof v === 'string' ? [] : dotted(v, `${p}${k}/`)),
+      ]);
+    expect([en, hi, mr].flatMap((c) => dotted(c as Tree))).toEqual([]);
+  });
+
   it('never use ICU "#" (it would print Devanagari digits in Marathi); counts arrive as {n}', () => {
     const withHash = [en, hi, mr]
       .flatMap((c) => leaves(c as Tree))

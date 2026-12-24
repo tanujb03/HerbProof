@@ -9,6 +9,7 @@ const decided = [
   'qa.list',
   'qa.dossier',
   'lot.get',
+  'lot.records',
   'lot.list',
   'lot.history',
   'lineage.trace',
@@ -16,7 +17,7 @@ const decided = [
 ] as const;
 
 export const qaInvalidations = {
-  'qa.openReview': ['qa.list', 'lot.get', 'mywork.queue'],
+  'qa.openReview': ['qa.list', 'lot.get', 'lot.records', 'mywork.queue'],
   'qa.decide': decided,
   'qa.releaseQuarantine': decided,
   'qa.rejectQuarantine': decided,

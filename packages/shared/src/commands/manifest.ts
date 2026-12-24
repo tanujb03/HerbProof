@@ -836,6 +836,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "lot.records",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Show a lot’s ledger, custody, lab orders and QA reviews (your organisation’s part)",
+        "hi": "लॉट का खाता, अभिरक्षा, लैब ऑर्डर और QA समीक्षाएँ दिखाएँ (आपके संगठन का हिस्सा)",
+        "mr": "लॉटचा हिशोब, ताबा, लॅब ऑर्डर आणि QA पुनरावलोकने दाखवा (तुमच्या संस्थेचा भाग)"
+      }
+    },
+    {
       "name": "material.search",
       "tier": "READ",
       "scope": "ORG",

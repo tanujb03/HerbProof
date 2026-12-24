@@ -5,7 +5,13 @@ import { useApiQuery, useCommand, type Invalidation } from '@/lib/api/hooks';
 
 import type { CommandName, Queries } from '@/lib/api/registry';
 
-const orders = ['testOrder.list', 'testOrder.get', 'mywork.queue', 'lot.get'] as const;
+const orders = [
+  'testOrder.list',
+  'testOrder.get',
+  'mywork.queue',
+  'lot.get',
+  'lot.records',
+] as const;
 const results = [
   'resultSet.get',
   'resultSet.evaluate',
@@ -15,8 +21,15 @@ const results = [
 ] as const;
 
 export const labInvalidations = {
-  'sample.create': ['sample.list', 'lot.get', 'lot.list', 'lot.history', 'mywork.queue'],
-  'sample.send': ['sample.list', 'lot.get', 'mywork.queue'],
+  'sample.create': [
+    'sample.list',
+    'lot.get',
+    'lot.records',
+    'lot.list',
+    'lot.history',
+    'mywork.queue',
+  ],
+  'sample.send': ['sample.list', 'lot.get', 'lot.records', 'mywork.queue'],
   'testOrder.request': orders,
   'testOrder.retest': orders,
   'testOrder.accept': orders,
@@ -24,7 +37,7 @@ export const labInvalidations = {
   'resultSet.saveDraft': ['resultSet.get', 'resultSet.evaluate'],
   'resultSet.submit': results,
   'resultSet.return': results,
-  'resultSet.sign': [...results, 'qa.list', 'lot.get'],
+  'resultSet.sign': [...results, 'qa.list', 'lot.get', 'lot.records'],
   'resultSet.startAmendment': results,
 } as const satisfies Partial<Record<CommandName, Invalidation>>;
 

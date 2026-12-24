@@ -5,7 +5,14 @@ import { useCommand, type Invalidation } from '@/lib/api/hooks';
 
 import type { CommandName } from '@/lib/api/registry';
 
-const ledger = ['lot.list', 'lot.get', 'lot.history', 'lineage.trace', 'mywork.queue'] as const;
+const ledger = [
+  'lot.list',
+  'lot.get',
+  'lot.records',
+  'lot.history',
+  'lineage.trace',
+  'mywork.queue',
+] as const;
 
 export const operationInvalidations = {
   'operation.merge': ledger,

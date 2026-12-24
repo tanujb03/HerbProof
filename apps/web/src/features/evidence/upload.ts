@@ -23,11 +23,14 @@ export function checkFile(file: Pick<File, 'size' | 'type'>): FileProblem | null
 
 export async function uploadEvidence(
   file: File,
-  link: { linkedType: EvidenceDTO['linkedType']; linkedId: string },
+  link: { linkedType: EvidenceDTO['linkedType']; linkedId: string } | { supersedesId: string },
 ): Promise<EvidenceDTO> {
   const body = new FormData();
-  body.append('linkedType', link.linkedType);
-  body.append('linkedId', link.linkedId);
+  if ('supersedesId' in link) body.append('supersedesId', link.supersedesId);
+  else {
+    body.append('linkedType', link.linkedType);
+    body.append('linkedId', link.linkedId);
+  }
   body.append('file', file, file.name);
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -56,6 +59,10 @@ export async function uploadEvidence(
       e?.field,
     );
   }
-  if (json.receipt) commandBus.emit({ name: 'evidence.upload', receipt: json.receipt });
+  if (json.receipt)
+    commandBus.emit({
+      name: 'supersedesId' in link ? 'evidence.supersede' : 'evidence.upload',
+      receipt: json.receipt,
+    });
   return json.data;
 }
