@@ -94,7 +94,15 @@ export function passwordScore(password: string): 0 | 1 | 2 | 3 | 4 {
 
 /** `?next=` after sign-in: only same-site paths (never `//host` or a scheme). */
 export function safeNextPath(next: string | null | undefined, fallback = '/app'): string {
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\'))
+  // Browsers drop tab/newline and treat "\\" as "/" in URLs, so `/\t/evil.com` would become
+  // `//evil.com`: refuse control characters and backslashes outright.
+  if (
+    !next ||
+    !next.startsWith('/') ||
+    next.startsWith('//') ||
+    // eslint-disable-next-line no-control-regex -- control characters are exactly what this rejects
+    /[\u0000-\u001F\u007F\\]/.test(next)
+  )
     return fallback;
   return next;
 }

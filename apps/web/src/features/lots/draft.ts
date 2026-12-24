@@ -1,5 +1,5 @@
 // Lot draft form values ⇄ API payloads (screen 08). Pure, so the autosave rules are unit-tested.
-import { kgToGrams, type Form } from '@herbproof/shared';
+import { isFutureDateInIndia, kgToGrams, type Form } from '@herbproof/shared';
 
 export interface DraftValues {
   materialId: string | null;
@@ -14,6 +14,9 @@ export interface DraftValues {
 }
 
 export const NOTES_MAX = 1000;
+/** The schema's limits (LotCreateDraftInput), so the client never sends a value it would refuse. */
+export const PACKAGE_COUNT_MAX = 100_000;
+const COLLECTOR_NAME_MAX = 80;
 
 export const emptyDraft = (today: string): DraftValues => ({
   materialId: null,
@@ -41,14 +44,19 @@ export const collectorList = (s: string) =>
     .split(',')
     .map((x) => x.trim())
     .filter(Boolean)
+    .map((x) => x.slice(0, COLLECTOR_NAME_MAX))
     .slice(0, 20);
+
+/** A date the server accepts: ISO and not in the future (India time). Else it stays unsent. */
+export const validDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isFutureDateInIndia(d);
 
 /** createDraft needs material + form + a quantity above zero; before that nothing is saved. */
 export function canCreate(v: DraftValues): boolean {
   return v.materialId !== null && v.form !== '' && gramsOf(v.qtyKg) !== null;
 }
 
-const intOrNull = (s: string) => (/^\d{1,6}$/.test(s.trim()) ? Number(s.trim()) : null);
+const intOrNull = (s: string) =>
+  /^\d{1,6}$/.test(s.trim()) && Number(s.trim()) <= PACKAGE_COUNT_MAX ? Number(s.trim()) : null;
 
 export function toCreateInput(v: DraftValues) {
   const count = intOrNull(v.packageCount);
@@ -59,7 +67,7 @@ export function toCreateInput(v: DraftValues) {
     ...(count !== null && { packageCount: count }),
     ...(v.packageType && { packageType: v.packageType }),
     ...(v.siteId && { siteId: v.siteId }),
-    ...(v.harvestDate && { harvestDate: v.harvestDate }),
+    ...(validDate(v.harvestDate) && { harvestDate: v.harvestDate }),
     collectorNames: collectorList(v.collectors),
     ...(v.notes.trim() && { notes: v.notes.trim().slice(0, NOTES_MAX) }),
   };
@@ -76,7 +84,10 @@ export function toUpdateInput(v: DraftValues, lotId: string, rowVersion: number)
     packageCount: intOrNull(v.packageCount),
     packageType: v.packageType || null,
     siteId: v.siteId,
-    harvestDate: v.harvestDate || null,
+    // A cleared date is sent as null; an invalid one (future, half-typed) is left unchanged.
+    ...(v.harvestDate === ''
+      ? { harvestDate: null }
+      : validDate(v.harvestDate) && { harvestDate: v.harvestDate }),
     collectorNames: collectorList(v.collectors),
     notes: v.notes.trim() ? v.notes.trim().slice(0, NOTES_MAX) : null,
   };

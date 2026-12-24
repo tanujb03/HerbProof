@@ -6,6 +6,7 @@
 // more. `flush()` saves now and resolves with the saved lot (submit, save-and-close).
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { v7 as uuidv7 } from 'uuid';
 
 import { apiCommand, type ApiError } from '@/lib/api/client';
 import { commandBus } from '@/lib/commandBus';
@@ -43,27 +44,38 @@ export function useDraftAutosave(
     latest.current = values;
   }, [values]);
 
+  // One Idempotency-Key per payload: a retry of the same save reuses it, a new payload gets a new one.
+  const attempt = useRef<{ sig: string; key: string } | null>(null);
+  const keyFor = (sig: string) => {
+    if (attempt.current?.sig !== sig) attempt.current = { sig, key: uuidv7() };
+    return attempt.current.key;
+  };
+
   const saveNow = useCallback(async (): Promise<SavedLot | null> => {
-    if (inFlight.current) await inFlight.current;
+    // Several callers can wait on one save (debounce + Submit): re-check after every wait, so only
+    // one request is ever in flight and a second create can't happen.
+    while (inFlight.current) await inFlight.current;
     const v = latest.current;
     const snapshot = JSON.stringify(v);
     if (snapshot === lastSaved.current && lot.current) return lot.current;
     if (!lot.current && !canCreate(v)) return null;
-    const run = (async () => {
+    const current = lot.current;
+    const key = keyFor(`${current?.id ?? 'new'}|${String(current?.rowVersion ?? 0)}|${snapshot}`);
+    // Assigned right below; the finally block runs after it is set.
+    let run: Promise<SavedLot | null> | null = null;
+    run = (async () => {
       setState('saving');
       setError(null);
       try {
-        const current = lot.current;
         const { data, receipt } = current
           ? await apiCommand('lot.updateDraft', toUpdateInput(v, current.id, current.rowVersion), {
-              idempotencyKey: crypto.randomUUID(),
+              idempotencyKey: key,
             })
-          : await apiCommand('lot.createDraft', toCreateInput(v), {
-              idempotencyKey: crypto.randomUUID(),
-            });
+          : await apiCommand('lot.createDraft', toCreateInput(v), { idempotencyKey: key });
         commandBus.emit({ name: current ? 'lot.updateDraft' : 'lot.createDraft', receipt });
         const saved: SavedLot = { id: data.id, rowVersion: data.rowVersion, dto: data };
         lot.current = saved;
+        attempt.current = null;
         setSavedLot(saved);
         lastSaved.current = snapshot;
         setSavedAt(data.updatedAt);
@@ -76,12 +88,19 @@ export function useDraftAutosave(
         setState('error');
         return null;
       } finally {
-        inFlight.current = null;
+        if (inFlight.current === run) inFlight.current = null;
       }
     })();
     inFlight.current = run;
     return run;
+    // keyFor only touches a ref.
   }, [qc, onCreated]);
+
+  /** Resolves once no save is running (discard waits for a create that is still in flight). */
+  const settle = useCallback(async (): Promise<SavedLot | null> => {
+    while (inFlight.current) await inFlight.current;
+    return lot.current;
+  }, []);
 
   // Debounced autosave on every change.
   useEffect(() => {
@@ -94,5 +113,5 @@ export function useDraftAutosave(
     };
   }, [values, saveNow]);
 
-  return { state, savedAt, error, lot: savedLot, flush: saveNow };
+  return { state, savedAt, error, lot: savedLot, flush: saveNow, settle };
 }

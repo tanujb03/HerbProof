@@ -24,6 +24,8 @@ export function checkFile(file: Pick<File, 'size' | 'type'>): FileProblem | null
 export async function uploadEvidence(
   file: File,
   link: { linkedType: EvidenceDTO['linkedType']; linkedId: string } | { supersedesId: string },
+  /** Reuse the same key to retry the same file; each new file choice is a new upload. */
+  idempotencyKey: string = crypto.randomUUID(),
 ): Promise<EvidenceDTO> {
   const body = new FormData();
   if ('supersedesId' in link) body.append('supersedesId', link.supersedesId);
@@ -34,7 +36,7 @@ export async function uploadEvidence(
   body.append('file', file, file.name);
   const headers: Record<string, string> = {
     Accept: 'application/json',
-    'Idempotency-Key': crypto.randomUUID(),
+    'Idempotency-Key': idempotencyKey,
   };
   const org = getOrgId();
   if (org) headers['X-Org-Id'] = org;

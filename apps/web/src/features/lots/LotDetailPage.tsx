@@ -68,7 +68,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useSites } from '@/features/catalog/hooks';
 import { uploadEvidence, ACCEPT } from '@/features/evidence/upload';
 import { ApiError, apiCommand } from '@/lib/api/client';
-import { useApiQuery } from '@/lib/api/hooks';
+import { useApiQuery, useIdempotencyKey } from '@/lib/api/hooks';
 import { getOrgId } from '@/lib/api/orgStore';
 import { commandBus } from '@/lib/commandBus';
 import { formatDate, formatStamp } from '@/lib/format/date';
@@ -196,7 +196,14 @@ function Detail({ lot }: { lot: Lot }) {
     .join(' · ');
 
   const ledger = rec?.ledger ?? null;
-  const counts = lot.counts;
+  // Counts match what each tab lists (the viewer's org's part), not lot.get's all-org totals.
+  const evidenceCount = useApiQuery('evidence.list', { linkedType: 'LOT', linkedId: lot.id });
+  const counts = {
+    custody: rec?.transfers.length ?? 0,
+    lab: rec?.testOrders.length ?? 0,
+    qa: rec?.qaReviews.length ?? 0,
+    evidence: evidenceCount.data?.items.filter((e) => !e.superseded).length ?? 0,
+  };
   const withCount = (label: string, n: number) => t('tabs.withCount', { label, n: String(n) });
 
   const canRequestTest = isHolder && (roles.includes('PROCESSOR') || roles.includes('QA_MANAGER'));
@@ -870,6 +877,7 @@ function PublishDialog({
   const t = useTranslations('lots.detail.publish');
   const tCommon = useTranslations('common');
   const tErr = useTranslations('errors');
+  const [key] = useIdempotencyKey();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -881,7 +889,7 @@ function PublishDialog({
       const { data, receipt } = await apiCommand(
         'passport.publish',
         { lotId },
-        { idempotencyKey: crypto.randomUUID() },
+        { idempotencyKey: key },
       );
       commandBus.emit({ name: 'passport.publish', receipt });
       await qc.invalidateQueries({ queryKey: ['lot.history'] });
@@ -954,6 +962,7 @@ function AmendDialog({
   const tCreate = useTranslations('lots.create');
   const tCommon = useTranslations('common');
   const tErr = useTranslations('errors');
+  const [key, rotateKey] = useIdempotencyKey();
   const qc = useQueryClient();
   const sites = useSites();
   const [reason, setReason] = useState('');
@@ -986,12 +995,13 @@ function AmendDialog({
       const { receipt } = await apiCommand(
         'lot.amend',
         { lotId: lot.id, reason: reason.trim(), ...changes },
-        { idempotencyKey: crypto.randomUUID() },
+        { idempotencyKey: key },
       );
       commandBus.emit({ name: 'lot.amend', receipt });
       await Promise.all(
         ['lot.get', 'lot.history', 'lot.list'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
       );
+      rotateKey();
       notify.success(t('saved'));
       onOpenChange(false);
       setReason('');

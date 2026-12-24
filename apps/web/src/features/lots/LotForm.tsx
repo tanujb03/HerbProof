@@ -40,7 +40,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useSites } from '@/features/catalog/hooks';
 import { ACCEPT, checkFile, uploadEvidence } from '@/features/evidence/upload';
 import { ApiError, apiCommand } from '@/lib/api/client';
-import { useApiQuery } from '@/lib/api/hooks';
+import { useApiQuery, useIdempotencyKey } from '@/lib/api/hooks';
 import { commandBus } from '@/lib/commandBus';
 import { formatClock, formatDate } from '@/lib/format/date';
 import { formatKg } from '@/lib/format/qty';
@@ -50,13 +50,21 @@ import { cn } from '@/lib/utils';
 import {
   Form,
   SiteType,
+  SPELL_MAX_GRAMS,
   spellKg,
   STATES_AND_UTS,
   todayInIndia,
   type MaterialDTO,
 } from '@herbproof/shared';
 
-import { gramsOf, NOTES_MAX, requirements, type DraftValues, type Requirement } from './draft';
+import {
+  gramsOf,
+  NOTES_MAX,
+  PACKAGE_COUNT_MAX,
+  requirements,
+  type DraftValues,
+  type Requirement,
+} from './draft';
 import { useDraftAutosave, type SavedLot } from './useDraftAutosave';
 
 const PACKAGE_TYPES = ['BAG', 'SACK', 'DRUM', 'BOX'] as const;
@@ -112,6 +120,10 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
   const [siteOpen, setSiteOpen] = useState(false);
   const [busy, setBusy] = useState<null | 'submit' | 'discard' | 'close'>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [discardError, setDiscardError] = useState<string | null>(null);
+  // One key per form mount for each write, reused on retry (apps/web CLAUDE.md "Data").
+  const [submitKey] = useIdempotencyKey();
+  const [discardKey] = useIdempotencyKey();
   const sites = useSites();
   const [recent] = useState(readRecent);
 
@@ -183,7 +195,7 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
           siteId: v.siteId,
           harvestDate: v.harvestDate,
         },
-        { idempotencyKey: crypto.randomUUID() },
+        { idempotencyKey: submitKey },
       );
       commandBus.emit({ name: 'lot.submit', receipt });
       await Promise.all(
@@ -205,17 +217,26 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
 
   async function discard() {
     setBusy('discard');
+    setDiscardError(null);
     try {
-      if (lotId) {
+      // A first save may still be creating the draft: wait for it, then discard what it made.
+      const saved = await autosave.settle();
+      if (saved) {
         const { receipt } = await apiCommand(
           'lot.discardDraft',
-          { lotId },
-          { idempotencyKey: crypto.randomUUID() },
+          { lotId: saved.id },
+          { idempotencyKey: discardKey },
         );
         commandBus.emit({ name: 'lot.discardDraft', receipt });
         await qc.invalidateQueries({ queryKey: ['lot.list'] });
       }
       router.push('/app/lots');
+    } catch (e) {
+      setDiscardError(
+        e instanceof ApiError && tErr.has(e.code as 'E_VALIDATION')
+          ? tErr(e.code as 'E_VALIDATION')
+          : tErr('E_INTERNAL'),
+      );
     } finally {
       setBusy(null);
     }
@@ -401,7 +422,16 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
                       inputMode="numeric"
                       value={v.packageCount}
                       onChange={(e) => {
-                        set('packageCount', e.target.value.replace(/\D/g, '').slice(0, 6));
+                        {
+                          // Digits only, capped at the schema's maximum.
+                          const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                          set(
+                            'packageCount',
+                            digits && Number(digits) > PACKAGE_COUNT_MAX
+                              ? String(PACKAGE_COUNT_MAX)
+                              : digits,
+                          );
+                        }
                       }}
                       className="tnum font-mono"
                     />
@@ -684,7 +714,9 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
             <dt className="text-fg-muted">{t('readback.quantity')}</dt>
             <dd className="font-medium text-fg">
               {grams !== null
-                ? t('readback.qty', { qty: formatKg(grams), words: spellKg(grams, locale) })
+                ? grams <= SPELL_MAX_GRAMS
+                  ? t('readback.qty', { qty: formatKg(grams), words: spellKg(grams, locale) })
+                  : formatKg(grams)
                 : '—'}
             </dd>
             <dt className="text-fg-muted">{t('readback.site')}</dt>
@@ -722,6 +754,11 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
             <DialogTitle>{t('discardConfirm.title')}</DialogTitle>
             <DialogDescription>{t('discardConfirm.body')}</DialogDescription>
           </DialogHeader>
+          {discardError && (
+            <p role="alert" className="text-text-sm text-bad-fg">
+              {discardError}
+            </p>
+          )}
           <DialogFooter>
             <Button
               variant="secondary"
@@ -897,6 +934,7 @@ function AddSiteDialog({
   const tSite = useTranslations('siteType');
   const tAuthErr = useTranslations('auth.errors');
   const tErr = useTranslations('errors');
+  const [siteKey, rotateSiteKey] = useIdempotencyKey();
   const qc = useQueryClient();
   const [name, setName] = useState('');
   const [type, setType] = useState<SiteType | ''>(defaultType ?? '');
@@ -917,10 +955,11 @@ function AddSiteDialog({
       const { data, receipt } = await apiCommand(
         'site.create',
         { name: name.trim(), type, district: district.trim(), state: st },
-        { idempotencyKey: crypto.randomUUID() },
+        { idempotencyKey: siteKey },
       );
       commandBus.emit({ name: 'site.create', receipt });
       await qc.invalidateQueries({ queryKey: ['site.list'] });
+      rotateSiteKey();
       onCreated(data.id);
       onOpenChange(false);
       setName('');

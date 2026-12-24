@@ -220,7 +220,8 @@ export const lotRecords = defineQuery({
   handler: async (ctx, input, db) => {
     const lot = await findVisibleLot(db, ctx, { id: input.lotId });
     const org = ctx.orgId;
-    const party = lot.holderOrgId === org || lot.originOrgId === org;
+    // The ledger is the holder's own book: only the current holder sees it (R12).
+    const isHolder = lot.holderOrgId === org;
 
     // Custody: only transfers this org sent or received (R12).
     const transfers = await db.transfer.findMany({
@@ -230,7 +231,7 @@ export const lotRecords = defineQuery({
     });
 
     let ledger: z.infer<typeof LotRecordsOutput>['ledger'] = null;
-    if (party) {
+    if (isHolder) {
       // IN = the latest receipt into this org, else the declared quantity.
       const receipt = [...transfers]
         .reverse()
@@ -240,6 +241,7 @@ export const lotRecords = defineQuery({
         where: {
           lotId: lot.id,
           operation: {
+            orgId: org,
             type: { not: 'RECEIVE' },
             ...(since && { performedAt: { gte: since } }),
           },

@@ -77,4 +77,19 @@ describe('lot draft payloads', () => {
     expect(requirements(v)).toEqual({ material: true, quantity: true, site: true, date: true });
     expect(requirements({ ...v, siteId: null }).site).toBe(false);
   });
+
+  it('never sends values the schema refuses', () => {
+    const base = { ...emptyDraft('2026-12-23'), materialId: M, form: 'CUT' as const, qtyKg: '5' };
+    const tooMany = toCreateInput({ ...base, packageCount: '250000' });
+    expect(tooMany).not.toHaveProperty('packageCount');
+    const longName = 'x'.repeat(120);
+    expect(toCreateInput({ ...base, collectors: longName }).collectorNames[0]).toHaveLength(80);
+    expect(toCreateInput({ ...base, harvestDate: '2999-01-01' })).not.toHaveProperty('harvestDate');
+    expect(toUpdateInput({ ...base, harvestDate: '2999-01-01' }, 'L', 2)).not.toHaveProperty(
+      'harvestDate',
+    );
+    expect(toUpdateInput({ ...base, harvestDate: '' }, 'L', 2)).toMatchObject({
+      harvestDate: null,
+    });
+  });
 });

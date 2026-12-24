@@ -1325,3 +1325,441 @@ Namespaces not listed here fall back to English at runtime.
 ## Review note (Claude, 20 Dec 2026)
 
 All 588 Hindi and 588 Marathi strings reviewed. Fixed: wrong grammar (Hindi mass-balance error, Marathi lot-list duplicate word), plural forms for exactly 1 (My Work summary, investigation banner), "synthetic data" → डेमो डेटा everywhere, mass balance → वज़न का हिसाब / वजनाचा हिशोब, upstream/downstream → source-wards/onwards, processor → processing unit, Marathi "material" साहित्य → कच्चा माल, Marathi "suggestions" no longer clashes with notifications (सूचना), Marathi receive no longer clashes with accept, "RESERVED" → human-only wording, the Copilot resume word is localised (the voice parser must accept जारी रखें / सुरू ठेवा as well as continue). Strings in this file still show their original text.
+
+## Chapter 09a additions (P57–P62, 24 Dec 2026)
+
+Written by Claude for the auth, invite, onboarding, My Work and lot screens. Terms follow the review above (कच्चा माल; प्रक्रिया युनिट / प्रोसेसिंग यूनिट).
+
+### Hindi (`hi.json`, 214 new or changed)
+
+- `status.invite.PENDING` — लंबित // reviewed: no
+- `status.invite.ACCEPTED` — उपयोग हो चुका // reviewed: no
+- `status.invite.EXPIRED` — समाप्त // reviewed: no
+- `lots.list.filters.allMaterials` — सभी सामग्री // reviewed: no
+- `lots.list.filters.allSites` — सभी स्थल // reviewed: no
+- `lots.list.filters.statusDefault` — समाप्त नहीं हुए // reviewed: no
+- `lots.list.filters.statusSome` — {count, plural, one {{n} स्थिति} other {{n} स्थितियाँ}} // reviewed: no
+- `lots.list.filters.materialSearch` — सामग्री खोजें // reviewed: no
+- `lots.list.filters.noMaterial` — कोई सामग्री नहीं मिली। // reviewed: no
+- `lots.list.bulk.clear` — चयन हटाएँ // reviewed: no
+- `lots.list.count` — {count, plural, one {{n} लॉट} other {{n} लॉट}} // reviewed: no
+- `lots.list.countMore` — {n}+ लॉट // reviewed: no
+- `lots.list.sortBy` — {column} से क्रमबद्ध करें // reviewed: no
+- `lots.list.csvName` — herbproof-lots // reviewed: no
+- `lots.list.exported` — {count, plural, one {{n} पंक्ति निर्यात हुई।} other {{n} पंक्तियाँ निर्यात हुईं।}} // reviewed: no
+- `lots.create.autosave.idle` — सामग्री, रूप और मात्रा के बाद सहेजा जाएगा // reviewed: no
+- `lots.create.partFromMaterial` — सामग्री से तय // reviewed: no
+- `lots.create.cultivationHint` — स्थल छाँटता है; चुने गए स्थल का प्रकार सहेजा जाता है। // reviewed: no
+- `lots.create.sitePlaceholder` — स्थल चुनें // reviewed: no
+- `lots.create.packageTypePlaceholder` — चुनें // reviewed: no
+- `lots.create.formPlaceholder` — रूप चुनें // reviewed: no
+- `lots.create.collectorsPlaceholder` — नाम, अल्पविराम से अलग // reviewed: no
+- `lots.create.evidenceAfterSave` — पहली बार सहेजने के बाद फ़ाइलें जोड़ी जा सकती हैं। // reviewed: no
+- `lots.create.fileTooLarge` — {name} 5 MB से बड़ी है। // reviewed: no
+- `lots.create.fileType` — {name} JPEG, PNG, WebP या PDF नहीं है। // reviewed: no
+- `lots.create.uploading` — {name} अपलोड हो रही है… // reviewed: no
+- `lots.create.readback.material` — सामग्री // reviewed: no
+- `lots.create.readback.part` — पौधे का भाग // reviewed: no
+- `lots.create.readback.form` — रूप // reviewed: no
+- `lots.create.readback.quantity` — मात्रा // reviewed: no
+- `lots.create.readback.site` — स्थल // reviewed: no
+- `lots.create.readback.date` — संग्रह की तारीख // reviewed: no
+- `lots.create.readback.qty` — {qty} ({words}) // reviewed: no
+- `lots.create.errors.material` — सामग्री चुनें। // reviewed: no
+- `lots.create.errors.form` — रूप चुनें। // reviewed: no
+- `lots.create.errors.quantity` — शून्य से अधिक मात्रा लिखें। // reviewed: no
+- `lots.create.errors.site` — स्थल चुनें। // reviewed: no
+- `lots.create.errors.date` — संग्रह की तारीख चुनें। // reviewed: no
+- `lots.create.addSiteDialog.title` — स्थल जोड़ें // reviewed: no
+- `lots.create.addSiteDialog.save` — स्थल जोड़ें // reviewed: no
+- `lots.create.notDraft` — यह लॉट अब ड्राफ़्ट नहीं है। // reviewed: no
+- `lots.detail.held` — {holder} के पास // reviewed: no
+- `lots.detail.declaredBy` — {org} द्वारा {date} को घोषित // reviewed: no
+- `lots.detail.derived` — {count, plural, one {{n} इनपुट से बना} other {{n} इनपुट से बना}} // reviewed: no
+- `lots.detail.at` — {place} में // reviewed: no
+- `lots.detail.events.lot_createDraft` — ड्राफ़्ट बना // reviewed: no
+- `lots.detail.events.lot_updateDraft` — ड्राफ़्ट बदला // reviewed: no
+- `lots.detail.events.lot_discardDraft` — ड्राफ़्ट हटाया // reviewed: no
+- `lots.detail.events.lot_submit` — लॉट जमा हुआ // reviewed: no
+- `lots.detail.events.lot_amend` — घोषणा संशोधित // reviewed: no
+- `lots.detail.events.lot_recall` — वापस मंगाया // reviewed: no
+- `lots.detail.events.operation_merge` — मिलाया गया // reviewed: no
+- `lots.detail.events.operation_split` — बाँटा गया // reviewed: no
+- `lots.detail.events.operation_process` — प्रोसेस हुआ // reviewed: no
+- `lots.detail.events.transfer_dispatch` — भेजा गया // reviewed: no
+- `lots.detail.events.transfer_receive` — प्राप्त हुआ // reviewed: no
+- `lots.detail.events.transfer_cancel` — भेजना रद्द // reviewed: no
+- `lots.detail.events.sample_create` — नमूना लिया // reviewed: no
+- `lots.detail.events.sample_send` — नमूना भेजा // reviewed: no
+- `lots.detail.events.qa_openReview` — QA समीक्षा खुली // reviewed: no
+- `lots.detail.events.qa_decide` — QA निर्णय // reviewed: no
+- `lots.detail.events.qa_releaseQuarantine` — क्वारंटीन से मुक्त // reviewed: no
+- `lots.detail.events.qa_rejectQuarantine` — क्वारंटीन के बाद अस्वीकृत // reviewed: no
+- `lots.detail.events.investigation_raise` — जाँच शुरू // reviewed: no
+- `lots.detail.events.investigation_clear` — जाँच बंद // reviewed: no
+- `lots.detail.events.passport_publish` — पासपोर्ट प्रकाशित // reviewed: no
+- `lots.detail.events.passport_revoke` — पासपोर्ट वापस लिया // reviewed: no
+- `lots.detail.events.evidence_upload` — फ़ाइल जोड़ी // reviewed: no
+- `lots.detail.events.evidence_supersede` — फ़ाइल बदली // reviewed: no
+- `lots.detail.lineageEmpty` — अभी कोई पैरेंट या चाइल्ड लॉट नहीं। // reviewed: no
+- `lots.detail.custodyEmpty` — यह लॉट संगठनों के बीच नहीं गया है। // reviewed: no
+- `lots.detail.custodyOrigin` — {org} द्वारा घोषित // reviewed: no
+- `lots.detail.noLedger` — मात्रा का खाता उसी संगठन को दिखता है जिसके पास लॉट है। // reviewed: no
+- `lots.detail.openOrder` — ऑर्डर खोलें // reviewed: no
+- `lots.detail.noResult` — अभी कोई परिणाम नहीं // reviewed: no
+- `lots.detail.decidedBy` — {name} · {date} // reviewed: no
+- `lots.detail.evidenceFiles` — {count, plural, one {{n} फ़ाइल} other {{n} फ़ाइलें}} // reviewed: no
+- `lots.detail.download` — {name} डाउनलोड करें // reviewed: no
+- `lots.detail.replaced` — बदली गई // reviewed: no
+- `lots.detail.amend.title` — घोषणा में संशोधन // reviewed: no
+- `lots.detail.amend.body` — लॉट की घोषणा बदलें। मात्रा केवल संचालन से बदलती है। // reviewed: no
+- `lots.detail.amend.reason` — बदलाव का कारण // reviewed: no
+- `lots.detail.amend.reasonHint` — कम से कम 3 अक्षर। इतिहास में दिखेगा। // reviewed: no
+- `lots.detail.amend.save` — संशोधन सहेजें // reviewed: no
+- `lots.detail.amend.saved` — घोषणा संशोधित हुई। // reviewed: no
+- `lots.detail.publish.title` — सार्वजनिक पासपोर्ट प्रकाशित करें? // reviewed: no
+- `lots.detail.publish.body` — लिंक वाला कोई भी इस लॉट का सार्वजनिक रिकॉर्ड देख सकता है: सामग्री, मूल ज़िला, प्रक्रिया और लैब-हस्ताक्षरित परिणाम। कोई निजी जानकारी नहीं। // reviewed: no
+- `lots.detail.publish.confirm` — प्रकाशित करें // reviewed: no
+- `lots.detail.publish.published` — पासपोर्ट प्रकाशित हुआ। // reviewed: no
+- `lots.detail.publish.view` — पासपोर्ट देखें // reviewed: no
+- `lots.detail.recallHint` — वापसी ट्रेस से शुरू होती है, जहाँ पहले असर दिखता है। // reviewed: no
+- `auth.site` — साइट // reviewed: no
+- `auth.backToSite` — साइट पर वापस // reviewed: no
+- `auth.caption` — हर ग्राम का हिसाब। // reviewed: no
+- `auth.specimenAlt` — अश्वगंधा की जड़ वाला रेज़िन ब्लॉक, लेबल LOT-2026-000123 · VERIFIED // reviewed: no
+- `auth.fields.email` — ईमेल // reviewed: no
+- `auth.fields.password` — पासवर्ड // reviewed: no
+- `auth.fields.name` — पूरा नाम // reviewed: no
+- `auth.fields.orgName` — संगठन का नाम // reviewed: no
+- `auth.fields.orgType` — संगठन का प्रकार // reviewed: no
+- `auth.fields.newPassword` — नया पासवर्ड // reviewed: no
+- `auth.fields.confirm` — पुष्टि करें // reviewed: no
+- `auth.orgTypes.COLLECTOR_GROUP` — संग्राहक समूह // reviewed: no
+- `auth.orgTypes.AGGREGATOR` — एग्रीगेटर // reviewed: no
+- `auth.orgTypes.PROCESSOR` — प्रोसेसिंग यूनिट // reviewed: no
+- `auth.orgTypes.LAB` — लैब // reviewed: no
+- `auth.orgTypes.MANUFACTURER` — निर्माता // reviewed: no
+- `auth.orgTypePlaceholder` — प्रकार चुनें // reviewed: no
+- `auth.showPassword` — पासवर्ड दिखाएँ // reviewed: no
+- `auth.hidePassword` — पासवर्ड छिपाएँ // reviewed: no
+- `auth.meter.label` — पासवर्ड की मज़बूती // reviewed: no
+- `auth.meter.helper` — 12+ अक्षर। अक्षर, अंक और चिह्न मिलाएँ। // reviewed: no
+- `auth.meter.levels.0` — खाली // reviewed: no
+- `auth.meter.levels.1` — कमज़ोर // reviewed: no
+- `auth.meter.levels.2` — ठीक // reviewed: no
+- `auth.meter.levels.3` — अच्छा // reviewed: no
+- `auth.meter.levels.4` — मज़बूत // reviewed: no
+- `auth.login.title` — साइन इन करें // reviewed: no
+- `auth.login.sub` — लैब में फिर से स्वागत है। // reviewed: no
+- `auth.login.forgot` — पासवर्ड भूल गए? // reviewed: no
+- `auth.login.submit` — साइन इन करें // reviewed: no
+- `auth.login.or` — या // reviewed: no
+- `auth.login.sandbox` — इसके बजाय सैंडबॉक्स आज़माएँ // reviewed: no
+- `auth.login.newHere` — नए हैं? // reviewed: no
+- `auth.login.create` — वर्कस्पेस बनाएँ // reviewed: no
+- `auth.signup.title` — वर्कस्पेस बनाएँ // reviewed: no
+- `auth.signup.sub` — आपके संगठन को अपने निजी रिकॉर्ड मिलते हैं। // reviewed: no
+- `auth.signup.submit` — वर्कस्पेस बनाएँ // reviewed: no
+- `auth.signup.haveAccount` — पहले से खाता है? // reviewed: no
+- `auth.signup.signIn` — साइन इन करें // reviewed: no
+- `auth.forgot.title` — पासवर्ड रीसेट करें // reviewed: no
+- `auth.forgot.sub` — हम आपको एक लिंक ईमेल करेंगे। // reviewed: no
+- `auth.forgot.submit` — लिंक भेजें // reviewed: no
+- `auth.forgot.sent` — अगर इस ईमेल का खाता है, तो लिंक भेजा जा रहा है। // reviewed: no
+- `auth.forgot.back` — साइन इन पर वापस // reviewed: no
+- `auth.reset.title` — नया पासवर्ड चुनें // reviewed: no
+- `auth.reset.submit` — पासवर्ड सेट करें // reviewed: no
+- `auth.reset.done` — पासवर्ड बदल गया। नए पासवर्ड से साइन इन करें। // reviewed: no
+- `auth.reset.invalid` — यह रीसेट लिंक समाप्त हो गया है या मान्य नहीं है। // reviewed: no
+- `auth.reset.requestNew` — नया लिंक माँगें // reviewed: no
+- `auth.errors.email` — मान्य ईमेल पता लिखें। // reviewed: no
+- `auth.errors.passwordShort` — कम से कम 12 अक्षर रखें। // reviewed: no
+- `auth.errors.required` — यह फ़ील्ड ज़रूरी है। // reviewed: no
+- `auth.errors.tooLong` — यह बहुत लंबा है। // reviewed: no
+- `auth.errors.passwordMismatch` — पासवर्ड मेल नहीं खाते। // reviewed: no
+- `auth.errors.wrongCredentials` — ईमेल या पासवर्ड गलत है। // reviewed: no
+- `auth.errors.rateLimited` — बहुत ज़्यादा कोशिशें। 5 मिनट बाद फिर कोशिश करें। // reviewed: no
+- `auth.errors.exists` — इस ईमेल का खाता पहले से है। साइन इन करें। // reviewed: no
+- `auth.errors.generic` — कुछ गड़बड़ हुई। फिर कोशिश करें। // reviewed: no
+- `auth.errors.unreachable` — सर्वर ने जवाब नहीं दिया। थोड़ी देर में फिर कोशिश करें। // reviewed: no
+- `auth.errors.gstin` — 15 अक्षरों का GSTIN लिखें, जैसे 27AAPFU0939F1ZV। // reviewed: no
+- `auth.waking` — सर्वर जाग रहा है… (फ़्री टियर, एक मिनट तक) // reviewed: no
+- `auth.theme` — थीम // reviewed: no
+- `invite.kicker` — निमंत्रण // reviewed: no
+- `invite.title` — <b>{org}</b> से जुड़ें // reviewed: no
+- `invite.role` — भूमिका // reviewed: no
+- `invite.invitedBy` — आमंत्रित करने वाले // reviewed: no
+- `invite.expires` — समाप्ति // reviewed: no
+- `invite.acceptContinue` — स्वीकार करें और आगे बढ़ें // reviewed: no
+- `invite.accept` — निमंत्रण स्वीकार करें // reviewed: no
+- `invite.haveAccount` — मेरा पहले से खाता है // reviewed: no
+- `invite.newAccount` — मैं नया हूँ // reviewed: no
+- `invite.wrongAccount` — आप {current} के रूप में साइन इन हैं। यह निमंत्रण {email} के लिए है। // reviewed: no
+- `invite.signOutContinue` — साइन आउट करके आगे बढ़ें // reviewed: no
+- `invite.expired` — {name} से नया निमंत्रण भेजने को कहें। // reviewed: no
+- `invite.used` — यह निमंत्रण पहले ही उपयोग हो चुका है। // reviewed: no
+- `invite.goSignIn` — साइन इन पर जाएँ // reviewed: no
+- `invite.invalid` — यह निमंत्रण लिंक मान्य नहीं है। // reviewed: no
+- `invite.joined` — आप {org} से जुड़ गए। // reviewed: no
+- `onboarding.skip` — अभी छोड़ें // reviewed: no
+- `onboarding.stepper` — सेटअप की प्रगति // reviewed: no
+- `onboarding.stepOf` — चरण {n} / 4 // reviewed: no
+- `onboarding.steps.org` — आपका संगठन // reviewed: no
+- `onboarding.steps.site` — पहला स्थल // reviewed: no
+- `onboarding.steps.team` — अपनी टीम को आमंत्रित करें // reviewed: no
+- `onboarding.steps.catalog` — शुरुआती सूची // reviewed: no
+- `onboarding.org.name` — संगठन का नाम // reviewed: no
+- `onboarding.org.type` — संगठन का प्रकार // reviewed: no
+- `onboarding.org.state` — राज्य // reviewed: no
+- `onboarding.org.statePlaceholder` — राज्य चुनें // reviewed: no
+- `onboarding.org.gstin` — GSTIN // reviewed: no
+- `onboarding.org.gstinHint` — वैकल्पिक। 15 अक्षर। // reviewed: no
+- `onboarding.site.name` — स्थल का नाम // reviewed: no
+- `onboarding.site.type` — प्रकार // reviewed: no
+- `onboarding.site.district` — ज़िला // reviewed: no
+- `onboarding.site.state` — राज्य // reviewed: no
+- `onboarding.site.note` — आप बाद में और जोड़ सकते हैं। // reviewed: no
+- `onboarding.team.email` — ईमेल // reviewed: no
+- `onboarding.team.role` — भूमिका // reviewed: no
+- `onboarding.team.rolePlaceholder` — भूमिका चुनें // reviewed: no
+- `onboarding.team.add` — एक और जोड़ें // reviewed: no
+- `onboarding.team.remove` — पंक्ति {n} हटाएँ // reviewed: no
+- `onboarding.team.max` — एक बार में 10 तक निमंत्रण। // reviewed: no
+- `onboarding.team.send` — निमंत्रण भेजें // reviewed: no
+- `onboarding.team.skip` — छोड़ें // reviewed: no
+- `onboarding.team.sent` — {count, plural, one {{n} निमंत्रण बना।} other {{n} निमंत्रण बने।}} // reviewed: no
+- `onboarding.team.linksNote` — फ़्री टियर पर ईमेल नहीं जाता: हर लिंक खुद साझा करें। // reviewed: no
+- `onboarding.team.copy` — लिंक कॉपी करें // reviewed: no
+- `onboarding.team.copied` — लिंक कॉपी हो गया। // reviewed: no
+- `onboarding.catalog.materials` — डिफ़ॉल्ट सामग्री // reviewed: no
+- `onboarding.catalog.template` — विनिर्देश टेम्पलेट // reviewed: no
+- `onboarding.catalog.templateNote` — ड्राफ़्ट के रूप में जुड़ता है। उपयोग से पहले QA मैनेजर इसे स्वीकृत करते हैं। डेमो मान, आधिकारिक सीमाएँ नहीं। // reviewed: no
+- `onboarding.catalog.finish` — पूरा करें // reviewed: no
+- `onboarding.materials.ashwagandha` — अश्वगंधा जड़ // reviewed: no
+- `onboarding.materials.shatavari` — शतावरी जड़ // reviewed: no
+- `onboarding.materials.giloy` — गुडूची तना // reviewed: no
+- `onboarding.materials.amla` — आँवला फल // reviewed: no
+- `onboarding.materials.brahmi` — ब्राह्मी // reviewed: no
+- `onboarding.continue` — आगे बढ़ें // reviewed: no
+- `onboarding.back` — पीछे // reviewed: no
+- `onboarding.done.title` — आपका सेटअप तैयार है। // reviewed: no
+- `onboarding.done.firstLot` — अपना पहला लॉट दर्ज करें // reviewed: no
+- `onboarding.done.myWork` — मेरे काम पर जाएँ // reviewed: no
+- `settings.onboarding` — वर्कस्पेस सेटअप // reviewed: no
+
+### Marathi (`mr.json`, 214 new or changed)
+
+- `status.invite.PENDING` — प्रलंबित // reviewed: no
+- `status.invite.ACCEPTED` — वापरले गेले // reviewed: no
+- `status.invite.EXPIRED` — मुदत संपली // reviewed: no
+- `lots.list.filters.allMaterials` — सर्व कच्चा माल // reviewed: no
+- `lots.list.filters.allSites` — सर्व ठिकाणे // reviewed: no
+- `lots.list.filters.statusDefault` — संपलेले नाहीत // reviewed: no
+- `lots.list.filters.statusSome` — {count, plural, one {{n} स्थिती} other {{n} स्थिती}} // reviewed: no
+- `lots.list.filters.materialSearch` — कच्चा माल शोधा // reviewed: no
+- `lots.list.filters.noMaterial` — कच्चा माल सापडला नाही. // reviewed: no
+- `lots.list.bulk.clear` — निवड काढा // reviewed: no
+- `lots.list.count` — {count, plural, one {{n} लॉट} other {{n} लॉट}} // reviewed: no
+- `lots.list.countMore` — {n}+ लॉट // reviewed: no
+- `lots.list.sortBy` — {column} नुसार क्रम लावा // reviewed: no
+- `lots.list.csvName` — herbproof-lots // reviewed: no
+- `lots.list.exported` — {count, plural, one {{n} ओळ निर्यात झाली.} other {{n} ओळी निर्यात झाल्या.}} // reviewed: no
+- `lots.create.autosave.idle` — कच्चा माल, स्वरूप आणि प्रमाणानंतर जतन होईल // reviewed: no
+- `lots.create.partFromMaterial` — कच्च्या मालावरून ठरते // reviewed: no
+- `lots.create.cultivationHint` — ठिकाणे गाळते; निवडलेल्या ठिकाणाचा प्रकार जतन होतो. // reviewed: no
+- `lots.create.sitePlaceholder` — ठिकाण निवडा // reviewed: no
+- `lots.create.packageTypePlaceholder` — निवडा // reviewed: no
+- `lots.create.formPlaceholder` — स्वरूप निवडा // reviewed: no
+- `lots.create.collectorsPlaceholder` — नावे, स्वल्पविरामाने वेगळी // reviewed: no
+- `lots.create.evidenceAfterSave` — पहिल्यांदा जतन केल्यानंतर फाइली जोडता येतात. // reviewed: no
+- `lots.create.fileTooLarge` — {name} 5 MB पेक्षा मोठी आहे. // reviewed: no
+- `lots.create.fileType` — {name} JPEG, PNG, WebP किंवा PDF नाही. // reviewed: no
+- `lots.create.uploading` — {name} अपलोड होत आहे… // reviewed: no
+- `lots.create.readback.material` — कच्चा माल // reviewed: no
+- `lots.create.readback.part` — वनस्पतीचा भाग // reviewed: no
+- `lots.create.readback.form` — स्वरूप // reviewed: no
+- `lots.create.readback.quantity` — प्रमाण // reviewed: no
+- `lots.create.readback.site` — ठिकाण // reviewed: no
+- `lots.create.readback.date` — संकलनाची तारीख // reviewed: no
+- `lots.create.readback.qty` — {qty} ({words}) // reviewed: no
+- `lots.create.errors.material` — कच्चा माल निवडा. // reviewed: no
+- `lots.create.errors.form` — स्वरूप निवडा. // reviewed: no
+- `lots.create.errors.quantity` — शून्यापेक्षा जास्त प्रमाण लिहा. // reviewed: no
+- `lots.create.errors.site` — ठिकाण निवडा. // reviewed: no
+- `lots.create.errors.date` — संकलनाची तारीख निवडा. // reviewed: no
+- `lots.create.addSiteDialog.title` — ठिकाण जोडा // reviewed: no
+- `lots.create.addSiteDialog.save` — ठिकाण जोडा // reviewed: no
+- `lots.create.notDraft` — हा लॉट आता मसुदा नाही. // reviewed: no
+- `lots.detail.held` — {holder} यांच्याकडे // reviewed: no
+- `lots.detail.declaredBy` — {org} यांनी {date} रोजी घोषित // reviewed: no
+- `lots.detail.derived` — {count, plural, one {{n} इनपुटपासून बनलेला} other {{n} इनपुटपासून बनलेला}} // reviewed: no
+- `lots.detail.at` — {place} येथे // reviewed: no
+- `lots.detail.events.lot_createDraft` — मसुदा तयार // reviewed: no
+- `lots.detail.events.lot_updateDraft` — मसुदा बदलला // reviewed: no
+- `lots.detail.events.lot_discardDraft` — मसुदा काढला // reviewed: no
+- `lots.detail.events.lot_submit` — लॉट सादर // reviewed: no
+- `lots.detail.events.lot_amend` — घोषणा सुधारली // reviewed: no
+- `lots.detail.events.lot_recall` — परत मागवला // reviewed: no
+- `lots.detail.events.operation_merge` — एकत्र केले // reviewed: no
+- `lots.detail.events.operation_split` — विभागले // reviewed: no
+- `lots.detail.events.operation_process` — प्रक्रिया केली // reviewed: no
+- `lots.detail.events.transfer_dispatch` — पाठवला // reviewed: no
+- `lots.detail.events.transfer_receive` — मिळाला // reviewed: no
+- `lots.detail.events.transfer_cancel` — पाठवणी रद्द // reviewed: no
+- `lots.detail.events.sample_create` — नमुना घेतला // reviewed: no
+- `lots.detail.events.sample_send` — नमुना पाठवला // reviewed: no
+- `lots.detail.events.qa_openReview` — QA पुनरावलोकन उघडले // reviewed: no
+- `lots.detail.events.qa_decide` — QA निर्णय // reviewed: no
+- `lots.detail.events.qa_releaseQuarantine` — क्वारंटाईनमधून मुक्त // reviewed: no
+- `lots.detail.events.qa_rejectQuarantine` — क्वारंटाईननंतर नाकारला // reviewed: no
+- `lots.detail.events.investigation_raise` — चौकशी सुरू // reviewed: no
+- `lots.detail.events.investigation_clear` — चौकशी बंद // reviewed: no
+- `lots.detail.events.passport_publish` — पासपोर्ट प्रकाशित // reviewed: no
+- `lots.detail.events.passport_revoke` — पासपोर्ट मागे घेतला // reviewed: no
+- `lots.detail.events.evidence_upload` — फाइल जोडली // reviewed: no
+- `lots.detail.events.evidence_supersede` — फाइल बदलली // reviewed: no
+- `lots.detail.lineageEmpty` — अद्याप पालक किंवा अपत्य लॉट नाहीत. // reviewed: no
+- `lots.detail.custodyEmpty` — हा लॉट संस्थांमध्ये फिरलेला नाही. // reviewed: no
+- `lots.detail.custodyOrigin` — {org} यांनी घोषित // reviewed: no
+- `lots.detail.noLedger` — प्रमाणाचा हिशोब लॉट ज्या संस्थेकडे आहे तिलाच दिसतो. // reviewed: no
+- `lots.detail.openOrder` — ऑर्डर उघडा // reviewed: no
+- `lots.detail.noResult` — अद्याप निकाल नाहीत // reviewed: no
+- `lots.detail.decidedBy` — {name} · {date} // reviewed: no
+- `lots.detail.evidenceFiles` — {count, plural, one {{n} फाइल} other {{n} फाइली}} // reviewed: no
+- `lots.detail.download` — {name} डाउनलोड करा // reviewed: no
+- `lots.detail.replaced` — बदलली // reviewed: no
+- `lots.detail.amend.title` — घोषणेत सुधारणा // reviewed: no
+- `lots.detail.amend.body` — लॉटची घोषणा बदला. प्रमाण फक्त प्रक्रियांमधूनच बदलते. // reviewed: no
+- `lots.detail.amend.reason` — बदलाचे कारण // reviewed: no
+- `lots.detail.amend.reasonHint` — किमान 3 अक्षरे. इतिहासात दिसेल. // reviewed: no
+- `lots.detail.amend.save` — सुधारणा जतन करा // reviewed: no
+- `lots.detail.amend.saved` — घोषणा सुधारली. // reviewed: no
+- `lots.detail.publish.title` — सार्वजनिक पासपोर्ट प्रकाशित करायचा? // reviewed: no
+- `lots.detail.publish.body` — लिंक असलेल्या कोणालाही या लॉटची सार्वजनिक नोंद दिसते: कच्चा माल, मूळ जिल्हा, प्रक्रिया आणि लॅब-स्वाक्षरीत निकाल. वैयक्तिक माहिती नाही. // reviewed: no
+- `lots.detail.publish.confirm` — प्रकाशित करा // reviewed: no
+- `lots.detail.publish.published` — पासपोर्ट प्रकाशित झाला. // reviewed: no
+- `lots.detail.publish.view` — पासपोर्ट पाहा // reviewed: no
+- `lots.detail.recallHint` — परत मागवणे ट्रेसपासून सुरू होते, जिथे आधी परिणाम दिसतो. // reviewed: no
+- `auth.site` — साइट // reviewed: no
+- `auth.backToSite` — साइटवर परत // reviewed: no
+- `auth.caption` — प्रत्येक ग्रॅमचा हिशोब. // reviewed: no
+- `auth.specimenAlt` — अश्वगंधेचे मूळ असलेला रेझिन ब्लॉक, लेबल LOT-2026-000123 · VERIFIED // reviewed: no
+- `auth.fields.email` — ईमेल // reviewed: no
+- `auth.fields.password` — पासवर्ड // reviewed: no
+- `auth.fields.name` — पूर्ण नाव // reviewed: no
+- `auth.fields.orgName` — संस्थेचे नाव // reviewed: no
+- `auth.fields.orgType` — संस्थेचा प्रकार // reviewed: no
+- `auth.fields.newPassword` — नवीन पासवर्ड // reviewed: no
+- `auth.fields.confirm` — खात्री करा // reviewed: no
+- `auth.orgTypes.COLLECTOR_GROUP` — संकलक गट // reviewed: no
+- `auth.orgTypes.AGGREGATOR` — ॲग्रीगेटर // reviewed: no
+- `auth.orgTypes.PROCESSOR` — प्रक्रिया युनिट // reviewed: no
+- `auth.orgTypes.LAB` — लॅब // reviewed: no
+- `auth.orgTypes.MANUFACTURER` — उत्पादक // reviewed: no
+- `auth.orgTypePlaceholder` — प्रकार निवडा // reviewed: no
+- `auth.showPassword` — पासवर्ड दाखवा // reviewed: no
+- `auth.hidePassword` — पासवर्ड लपवा // reviewed: no
+- `auth.meter.label` — पासवर्डची ताकद // reviewed: no
+- `auth.meter.helper` — 12+ अक्षरे. अक्षरे, अंक आणि चिन्हे मिसळा. // reviewed: no
+- `auth.meter.levels.0` — रिकामा // reviewed: no
+- `auth.meter.levels.1` — कमकुवत // reviewed: no
+- `auth.meter.levels.2` — ठीक // reviewed: no
+- `auth.meter.levels.3` — चांगला // reviewed: no
+- `auth.meter.levels.4` — मजबूत // reviewed: no
+- `auth.login.title` — साइन इन करा // reviewed: no
+- `auth.login.sub` — लॅबमध्ये पुन्हा स्वागत. // reviewed: no
+- `auth.login.forgot` — पासवर्ड विसरलात? // reviewed: no
+- `auth.login.submit` — साइन इन करा // reviewed: no
+- `auth.login.or` — किंवा // reviewed: no
+- `auth.login.sandbox` — त्याऐवजी सँडबॉक्स वापरून पाहा // reviewed: no
+- `auth.login.newHere` — नवीन आहात? // reviewed: no
+- `auth.login.create` — वर्कस्पेस तयार करा // reviewed: no
+- `auth.signup.title` — वर्कस्पेस तयार करा // reviewed: no
+- `auth.signup.sub` — तुमच्या संस्थेला स्वतःच्या खाजगी नोंदी मिळतात. // reviewed: no
+- `auth.signup.submit` — वर्कस्पेस तयार करा // reviewed: no
+- `auth.signup.haveAccount` — आधीच खाते आहे? // reviewed: no
+- `auth.signup.signIn` — साइन इन करा // reviewed: no
+- `auth.forgot.title` — पासवर्ड रीसेट करा // reviewed: no
+- `auth.forgot.sub` — आम्ही तुम्हाला लिंक ईमेल करू. // reviewed: no
+- `auth.forgot.submit` — लिंक पाठवा // reviewed: no
+- `auth.forgot.sent` — या ईमेलचे खाते असल्यास, लिंक पाठवली जात आहे. // reviewed: no
+- `auth.forgot.back` — साइन इनवर परत // reviewed: no
+- `auth.reset.title` — नवीन पासवर्ड निवडा // reviewed: no
+- `auth.reset.submit` — पासवर्ड सेट करा // reviewed: no
+- `auth.reset.done` — पासवर्ड बदलला. नवीन पासवर्डने साइन इन करा. // reviewed: no
+- `auth.reset.invalid` — ही रीसेट लिंक कालबाह्य आहे किंवा वैध नाही. // reviewed: no
+- `auth.reset.requestNew` — नवीन लिंक मागा // reviewed: no
+- `auth.errors.email` — वैध ईमेल पत्ता लिहा. // reviewed: no
+- `auth.errors.passwordShort` — किमान 12 अक्षरे वापरा. // reviewed: no
+- `auth.errors.required` — हे फील्ड आवश्यक आहे. // reviewed: no
+- `auth.errors.tooLong` — हे खूप लांब आहे. // reviewed: no
+- `auth.errors.passwordMismatch` — पासवर्ड जुळत नाहीत. // reviewed: no
+- `auth.errors.wrongCredentials` — ईमेल किंवा पासवर्ड चुकीचा आहे. // reviewed: no
+- `auth.errors.rateLimited` — खूप प्रयत्न झाले. 5 मिनिटांनी पुन्हा प्रयत्न करा. // reviewed: no
+- `auth.errors.exists` — या ईमेलचे खाते आधीच आहे. साइन इन करा. // reviewed: no
+- `auth.errors.generic` — काहीतरी चुकले. पुन्हा प्रयत्न करा. // reviewed: no
+- `auth.errors.unreachable` — सर्व्हरने उत्तर दिले नाही. थोड्या वेळाने पुन्हा प्रयत्न करा. // reviewed: no
+- `auth.errors.gstin` — 15 अक्षरी GSTIN लिहा, उदा. 27AAPFU0939F1ZV. // reviewed: no
+- `auth.waking` — सर्व्हर जागा होत आहे… (फ्री टियर, एक मिनिटापर्यंत) // reviewed: no
+- `auth.theme` — थीम // reviewed: no
+- `invite.kicker` — आमंत्रण // reviewed: no
+- `invite.title` — <b>{org}</b> मध्ये सामील व्हा // reviewed: no
+- `invite.role` — भूमिका // reviewed: no
+- `invite.invitedBy` — आमंत्रित करणारे // reviewed: no
+- `invite.expires` — मुदत // reviewed: no
+- `invite.acceptContinue` — स्वीकारा आणि पुढे चला // reviewed: no
+- `invite.accept` — आमंत्रण स्वीकारा // reviewed: no
+- `invite.haveAccount` — माझे आधीच खाते आहे // reviewed: no
+- `invite.newAccount` — मी नवीन आहे // reviewed: no
+- `invite.wrongAccount` — तुम्ही {current} म्हणून साइन इन आहात. हे आमंत्रण {email} साठी आहे. // reviewed: no
+- `invite.signOutContinue` — साइन आउट करून पुढे चला // reviewed: no
+- `invite.expired` — {name} यांना नवीन आमंत्रण पाठवायला सांगा. // reviewed: no
+- `invite.used` — हे आमंत्रण आधीच वापरले गेले आहे. // reviewed: no
+- `invite.goSignIn` — साइन इनवर जा // reviewed: no
+- `invite.invalid` — ही आमंत्रण लिंक वैध नाही. // reviewed: no
+- `invite.joined` — तुम्ही {org} मध्ये सामील झालात. // reviewed: no
+- `onboarding.skip` — आत्ता वगळा // reviewed: no
+- `onboarding.stepper` — सेटअपची प्रगती // reviewed: no
+- `onboarding.stepOf` — पायरी {n} / 4 // reviewed: no
+- `onboarding.steps.org` — तुमची संस्था // reviewed: no
+- `onboarding.steps.site` — पहिले ठिकाण // reviewed: no
+- `onboarding.steps.team` — तुमच्या टीमला आमंत्रित करा // reviewed: no
+- `onboarding.steps.catalog` — सुरुवातीची यादी // reviewed: no
+- `onboarding.org.name` — संस्थेचे नाव // reviewed: no
+- `onboarding.org.type` — संस्थेचा प्रकार // reviewed: no
+- `onboarding.org.state` — राज्य // reviewed: no
+- `onboarding.org.statePlaceholder` — राज्य निवडा // reviewed: no
+- `onboarding.org.gstin` — GSTIN // reviewed: no
+- `onboarding.org.gstinHint` — ऐच्छिक. 15 अक्षरे. // reviewed: no
+- `onboarding.site.name` — ठिकाणाचे नाव // reviewed: no
+- `onboarding.site.type` — प्रकार // reviewed: no
+- `onboarding.site.district` — जिल्हा // reviewed: no
+- `onboarding.site.state` — राज्य // reviewed: no
+- `onboarding.site.note` — तुम्ही नंतर आणखी जोडू शकता. // reviewed: no
+- `onboarding.team.email` — ईमेल // reviewed: no
+- `onboarding.team.role` — भूमिका // reviewed: no
+- `onboarding.team.rolePlaceholder` — भूमिका निवडा // reviewed: no
+- `onboarding.team.add` — आणखी एक जोडा // reviewed: no
+- `onboarding.team.remove` — ओळ {n} काढा // reviewed: no
+- `onboarding.team.max` — एका वेळी 10 पर्यंत आमंत्रणे. // reviewed: no
+- `onboarding.team.send` — आमंत्रणे पाठवा // reviewed: no
+- `onboarding.team.skip` — वगळा // reviewed: no
+- `onboarding.team.sent` — {count, plural, one {{n} आमंत्रण तयार झाले.} other {{n} आमंत्रणे तयार झाली.}} // reviewed: no
+- `onboarding.team.linksNote` — फ्री टियरवर ईमेल जात नाही: प्रत्येक लिंक स्वतः शेअर करा. // reviewed: no
+- `onboarding.team.copy` — लिंक कॉपी करा // reviewed: no
+- `onboarding.team.copied` — लिंक कॉपी झाली. // reviewed: no
+- `onboarding.catalog.materials` — डीफॉल्ट कच्चा माल // reviewed: no
+- `onboarding.catalog.template` — विनिर्देश साचा // reviewed: no
+- `onboarding.catalog.templateNote` — मसुदा म्हणून जोडला जातो. वापरापूर्वी QA व्यवस्थापक तो मंजूर करतात. डेमो मूल्ये, अधिकृत मर्यादा नाहीत. // reviewed: no
+- `onboarding.catalog.finish` — पूर्ण करा // reviewed: no
+- `onboarding.materials.ashwagandha` — अश्वगंधा मूळ // reviewed: no
+- `onboarding.materials.shatavari` — शतावरी मूळ // reviewed: no
+- `onboarding.materials.giloy` — गुळवेल खोड // reviewed: no
+- `onboarding.materials.amla` — आवळा फळ // reviewed: no
+- `onboarding.materials.brahmi` — ब्राह्मी // reviewed: no
+- `onboarding.continue` — पुढे चला // reviewed: no
+- `onboarding.back` — मागे // reviewed: no
+- `onboarding.done.title` — तुमचा सेटअप तयार आहे. // reviewed: no
+- `onboarding.done.firstLot` — तुमचा पहिला लॉट नोंदवा // reviewed: no
+- `onboarding.done.myWork` — माझ्या कामावर जा // reviewed: no
+- `settings.onboarding` — वर्कस्पेस सेटअप // reviewed: no

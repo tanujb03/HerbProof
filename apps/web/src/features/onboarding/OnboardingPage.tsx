@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
+import { v7 as uuidv7 } from 'uuid';
 
 import { FormField } from '@/components/domain/FormField';
 import { Stepper } from '@/components/domain/Stepper';
@@ -181,6 +182,7 @@ function OrgStep({ membership }: { membership: Membership | null }) {
   const commandError = useCommandError();
   const qc = useQueryClient();
   const [key] = useIdempotencyKey();
+  const [gstinKey] = useIdempotencyKey();
   const [name, setName] = useState(membership?.orgName ?? '');
   const [kind, setKind] = useState<OrgKind | ''>(membership?.kinds[0] ?? '');
   const [state, setState] = useState(membership?.state ?? '');
@@ -202,7 +204,13 @@ function OrgStep({ membership }: { membership: Membership | null }) {
       if (membership) {
         const { receipt } = await apiCommand(
           'org.update',
-          { name: name.trim(), kinds: [kind], state, gstin: gstinValue },
+          {
+            name: name.trim(),
+            // Keep the org's other kinds: the select edits the first one only.
+            kinds: [kind, ...membership.kinds.filter((k) => k !== kind)],
+            state,
+            gstin: gstinValue,
+          },
           { idempotencyKey: key },
         );
         commandBus.emit({ name: 'org.update', receipt });
@@ -215,11 +223,7 @@ function OrgStep({ membership }: { membership: Membership | null }) {
         commandBus.emit({ name: 'org.create', receipt });
         setOrgId(data.org.id);
         if (gstinValue) {
-          await apiCommand(
-            'org.update',
-            { gstin: gstinValue },
-            { idempotencyKey: crypto.randomUUID() },
-          );
+          await apiCommand('org.update', { gstin: gstinValue }, { idempotencyKey: gstinKey });
         }
       }
       await qc.invalidateQueries({ queryKey: ['me'] });
@@ -453,9 +457,15 @@ function SiteStep({ defaultState }: { defaultState: string | null }) {
 // ── Step 3: invite the team ──
 interface Row {
   id: number;
+  /** Idempotency-Key for this row's invite, reused if the row is sent again. */
+  key: string;
   email: string;
   role: Role | '';
+  /** The server's answer when this row's invite failed. */
+  failed?: string;
 }
+
+const newRow = (id: number): Row => ({ id, key: uuidv7(), email: '', role: '' });
 
 function TeamStep({ roles, onDone }: { roles: Role[]; onDone: () => void }) {
   const t = useTranslations('onboarding');
@@ -463,7 +473,7 @@ function TeamStep({ roles, onDone }: { roles: Role[]; onDone: () => void }) {
   const tAuthErr = useTranslations('auth.errors');
   const commandError = useCommandError();
   const qc = useQueryClient();
-  const [rows, setRows] = useState<Row[]>([{ id: 1, email: '', role: '' }]);
+  const [rows, setRows] = useState<Row[]>([newRow(1)]);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -472,11 +482,14 @@ function TeamStep({ roles, onDone }: { roles: Role[]; onDone: () => void }) {
   const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
   const rowError = (r: Row, field: 'email' | 'role') => {
     if (!touched) return null;
-    if (field === 'email') return emailOk(r.email) ? null : tAuthErr('email');
+    if (field === 'email') return emailOk(r.email) ? (r.failed ?? null) : tAuthErr('email');
     return r.role ? null : tAuthErr('required');
   };
   const update = (id: number, patch: Partial<Row>) => {
-    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+    // Editing a failed row clears its error (and the next send reuses the row's key only if unchanged).
+    setRows((rs) =>
+      rs.map((r) => (r.id === id ? { ...r, ...patch, failed: undefined, key: uuidv7() } : r)),
+    );
   };
 
   async function send() {
@@ -484,29 +497,29 @@ function TeamStep({ roles, onDone }: { roles: Role[]; onDone: () => void }) {
     if (rows.some((r) => !emailOk(r.email) || !r.role)) return;
     setBusy(true);
     setError(null);
-    const created: { email: string; url: string }[] = [];
-    try {
-      for (const r of rows) {
+    // Every row is tried; sent rows leave the form, failed rows stay with their error to fix or retry.
+    const sent: { email: string; url: string }[] = [];
+    const left: Row[] = [];
+    for (const r of rows) {
+      try {
         const { data, receipt } = await apiCommand(
           'member.invite',
           { email: r.email.trim(), roles: [r.role as Role] },
-          { idempotencyKey: crypto.randomUUID() },
+          { idempotencyKey: r.key },
         );
         commandBus.emit({ name: 'member.invite', receipt });
-        created.push({ email: r.email.trim(), url: `${window.location.origin}${data.url}` });
+        sent.push({ email: r.email.trim(), url: `${window.location.origin}${data.url}` });
+      } catch (e) {
+        left.push({ ...r, failed: commandError(e) });
       }
-      await qc.invalidateQueries({ queryKey: ['mywork.queue'] });
-      setLinks(created);
-    } catch (e) {
-      // Invites already created stay valid; show them so they can still be shared.
-      if (created.length) setLinks(created);
-      setError(commandError(e));
-    } finally {
-      setBusy(false);
     }
+    if (sent.length) await qc.invalidateQueries({ queryKey: ['mywork.queue'] });
+    setLinks((l) => [...(l ?? []), ...sent]);
+    setRows(left);
+    setBusy(false);
   }
 
-  if (links)
+  if (links && rows.length === 0)
     return (
       <div className="flex flex-col gap-[12px]">
         <p className="text-text-sm text-fg">
@@ -548,6 +561,11 @@ function TeamStep({ roles, onDone }: { roles: Role[]; onDone: () => void }) {
       }}
       className="flex flex-col gap-[12px]"
     >
+      {links && links.length > 0 && (
+        <p className="text-text-sm text-fg">
+          {t('team.sent', { count: links.length, n: String(links.length) })}
+        </p>
+      )}
       {rows.map((r, i) => (
         <div
           key={r.id}
@@ -613,10 +631,7 @@ function TeamStep({ roles, onDone }: { roles: Role[]; onDone: () => void }) {
           icon={<Plus aria-hidden />}
           disabled={rows.length >= MAX_INVITES}
           onClick={() => {
-            setRows((rs) => [
-              ...rs,
-              { id: Math.max(...rs.map((x) => x.id)) + 1, email: '', role: '' },
-            ]);
+            setRows((rs) => [...rs, newRow(Math.max(...rs.map((x) => x.id)) + 1)]);
           }}
         >
           {t('team.add')}

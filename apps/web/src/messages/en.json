@@ -673,7 +673,7 @@
       "lineageEmpty": "No parent or child lots yet.",
       "custodyEmpty": "This lot hasn't moved between organisations.",
       "custodyOrigin": "Declared by {org}",
-      "noLedger": "The quantity ledger is shown to the holder and the declaring organisation.",
+      "noLedger": "The quantity ledger is shown to the organisation that holds the lot.",
       "openOrder": "Open order",
       "noResult": "No results yet",
       "decidedBy": "{name} · {date}",

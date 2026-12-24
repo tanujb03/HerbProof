@@ -335,7 +335,7 @@ export const LotRecordsOutput = z.object({
       orgCount: z.number().int(),
     })
     .nullable(),
-  /** The lot's own ledger since it arrived here: holder or origin org only, else null. */
+  /** The lot's own ledger since it arrived here: the current holder only, else null. */
   ledger: z
     .object({
       inG: G,

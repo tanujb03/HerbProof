@@ -748,6 +748,17 @@ describe('R15: an org with an investigation flag sees the flagged lot read-only'
     expectNoLeak(res.body, ['Sita Bai', 'A-internal note', '19.997453', 'A secret field']);
   });
 
+  it('lot.records gives the investigator no ledger and none of A’s rows', async () => {
+    const res = await run('lot.records', true, { lotId: fx.lot1.id }, fx.inv);
+    expect(res.code).toBe('OK');
+    expect((res.body as { data: unknown }).data).toMatchObject({
+      ledger: null,
+      transfers: [],
+      testOrders: [],
+      qaReviews: [],
+    });
+  });
+
   it.each(
     registry
       .filter((r) => MATRIX[r.name]?.kind === 'deny')

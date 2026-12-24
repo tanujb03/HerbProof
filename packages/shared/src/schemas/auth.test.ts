@@ -70,6 +70,9 @@ describe('safeNextPath', () => {
     ['//evil.com', '/app'],
     ['https://evil.com', '/app'],
     ['/\\evil.com', '/app'],
+    ['/\t/evil.com', '/app'],
+    ['/\n/evil.com', '/app'],
+    ['/app/lots?tab=qa', '/app/lots?tab=qa'],
   ])('%s → %s', (next, out) => {
     expect(safeNextPath(next)).toBe(out);
   });
