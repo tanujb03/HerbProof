@@ -1,9 +1,22 @@
-// Next.js 16 "proxy" (formerly middleware): locale detection + NEXT_LOCALE cookie.
+// Next.js 16 "proxy" (formerly middleware): locale detection + NEXT_LOCALE cookie. The public
+// passport (`/p/[slug]`, any locale) may be cached by a CDN for 30 s and served stale for 60 s more
+// (P73); it holds no per-user data.
 import createMiddleware from 'next-intl/middleware';
 
 import { routing } from './lib/i18n/config';
 
-export default createMiddleware(routing);
+import type { NextRequest } from 'next/server';
+
+const intl = createMiddleware(routing);
+const PASSPORT = /^\/(?:(?:en|hi|mr)\/)?p\/[^/]+\/?$/;
+
+export default function proxy(request: NextRequest) {
+  const response = intl(request);
+  if (PASSPORT.test(request.nextUrl.pathname) && response.status === 200) {
+    response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
+  }
+  return response;
+}
 
 export const config = {
   // Everything except the API rewrite, Next internals and files with an extension.

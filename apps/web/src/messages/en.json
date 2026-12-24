@@ -1623,25 +1623,47 @@
       "recalled": "Recalled",
       "recalledBody": "This lot was recalled on {date}.",
       "verified": "Verified records",
-      "verifiedBody": "Signed lab results and a QA decision are on record."
+      "verifiedBody": "Signed lab results and a QA decision are on record.",
+      "investigationSince": "Under investigation since {date}"
     },
     "origin": {
       "title": "Origin",
       "region": "{district}, {state}",
       "wild": "Wild-collected",
       "cultivated": "Cultivated",
-      "collectorLots": "{count, plural, one {{n} collector lot} other {{n} collector lots}}"
+      "collectorLots": "{count, plural, one {{n} collector lot} other {{n} collector lots}}",
+      "none": "No source place recorded.",
+      "harvest": "Harvest {years}"
     },
     "process": {
       "title": "Process",
-      "none": "No processing recorded."
+      "none": "No processing recorded.",
+      "kind": {
+        "COLLECTED": "Collected ({count, plural, one {{n} lot} other {{n} lots}})",
+        "MERGED": "Merged",
+        "PROCESSED": "Processed",
+        "SPLIT": "Split",
+        "DISPOSED": "QA decision",
+        "RECEIVED": "Received"
+      },
+      "by": "by {org}"
     },
     "tests": {
       "title": "Tests",
       "group": "Parameter group",
       "result": "Result",
       "evidence": "Evidence",
-      "none": "No signed tests yet."
+      "none": "No signed tests yet.",
+      "summary": "Tests summary · no raw values are published",
+      "groups": {
+        "HEAVY_METALS": "Heavy metals (Pb, Cd, As, Hg)",
+        "PHYSICAL": "Physical (ash, foreign matter, LOD)",
+        "MICROBIAL": "Microbial",
+        "MARKERS": "Markers",
+        "OTHER": "Other"
+      },
+      "labSigned": "LAB-SIGNED",
+      "notTested": "Not tested on this lot"
     },
     "disclaimer": "This passport shows records entered by the organisations named above. HerbProof does not test materials. Limits shown in the sandbox are demo values, not official pharmacopoeial limits. Not medical advice.",
     "actions": {
@@ -1649,7 +1671,8 @@
       "copy": "Copy link",
       "copied": "Link copied."
     },
-    "revoked": "This passport is no longer published."
+    "revoked": "This passport is no longer published.",
+    "metaTitle": "{code} · Lot passport"
   },
   "copilot": {
     "bar": {

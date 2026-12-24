@@ -27,12 +27,18 @@ export const notoSansDeva = Noto_Sans_Devanagari({
   subsets: ['devanagari', 'latin'],
   weight: ['400', '500', '800'],
   display: 'swap',
+  // Not preloaded: unicode-range fetches them only where Devanagari text appears (hi / mr), so
+  // English pages (e.g. the public passport) don't pay ~170 KB of font before their LCP.
+  preload: false,
   variable: '--font-noto-sans-deva',
 });
 export const notoSerifDeva = Noto_Serif_Devanagari({
   subsets: ['devanagari', 'latin'],
   weight: ['400'],
   display: 'swap',
+  // Not preloaded: unicode-range fetches them only where Devanagari text appears (hi / mr), so
+  // English pages (e.g. the public passport) don't pay ~170 KB of font before their LCP.
+  preload: false,
   variable: '--font-noto-serif-deva',
 });
 
@@ -70,5 +76,16 @@ export const showcaseFontVariables = [
   instrumentSerif.variable,
   kalam.variable,
 ].join(' ');
+/**
+ * The public passport (P73) loads only Unbounded 600 for the lot code, `optional`: on a slow first
+ * visit the code stays in the fallback face instead of swapping late (that swap was its LCP).
+ */
+export const unboundedPassport = Unbounded({
+  subsets: ['latin'],
+  weight: ['600'],
+  display: 'optional',
+  variable: '--font-unbounded',
+});
+export const passportFontVariables = unboundedPassport.variable;
 /** Classes for the /app shell: Unbounded (collapsed org monogram) and Kalam (tour hint line). */
 export const workspaceAccentFontVariables = [unbounded.variable, kalam.variable].join(' ');
