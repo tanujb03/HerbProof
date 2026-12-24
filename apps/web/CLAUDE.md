@@ -40,5 +40,5 @@
 - React Flow, Recharts, R3F and Rapier are always `next/dynamic` with `ssr:false`.
 
 ## Motion
-- Every animation comes from `src/components/motion` (catalogue MI-01…MI-32, built in P56b). Do not hand-roll new animations; if a spec needs one that isn't there, stop and ask.
+- Every animation comes from `src/components/motion` (catalogue MI-01…MI-33: built in P56b, MI-33 verdict stamp added in 09c). Do not hand-roll new animations; if a spec needs one that isn't there, stop and ask.
 - Animate only transform, opacity, filter, clip-path. Never animate the sidebar/top bar or table layout in `/app`. Every primitive honours `prefers-reduced-motion`.

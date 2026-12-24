@@ -229,4 +229,11 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
     primitive: 'revealTheme (useTheme)',
     reduced: 'instant',
   },
+  {
+    id: 'MI-33',
+    name: 'Verdict stamp',
+    surface: 'App',
+    primitive: 'VerdictStamp + SignatureStroke',
+    reduced: 'stamp appears, no movement',
+  },
 ];

@@ -32,6 +32,7 @@ export function PageHeader({
   thumbnail,
   readouts,
   actions,
+  stamp,
   className,
 }: {
   kicker?: ReactNode;
@@ -40,6 +41,8 @@ export function PageHeader({
   thumbnail?: ReactNode;
   readouts?: readonly HeaderReadout[];
   actions?: ReactNode;
+  /** MI-33: the verdict stamp of a decided record, beside the title. */
+  stamp?: ReactNode;
   className?: string;
 }) {
   return (
@@ -60,11 +63,14 @@ export function PageHeader({
               ) : (
                 <div className="mb-[6px]">{kicker}</div>
               ))}
-            {typeof title === 'string' ? (
-              <FocusIn as="h1" text={title} className={TITLE} />
-            ) : (
-              <h1 className={TITLE}>{title}</h1>
-            )}
+            <div className="flex flex-wrap items-center gap-x-[14px] gap-y-[6px]">
+              {typeof title === 'string' ? (
+                <FocusIn as="h1" text={title} className={TITLE} />
+              ) : (
+                <h1 className={TITLE}>{title}</h1>
+              )}
+              {stamp}
+            </div>
             {description && (
               <p className="mt-[2px] truncate text-text-sm text-fg-muted">{description}</p>
             )}

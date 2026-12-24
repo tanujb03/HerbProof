@@ -113,6 +113,11 @@ export function soundChime(): void {
   tone([784, 988, 1319], 0.09, -22);
 }
 
+/** MI-33 verdict stamp: a soft low thud as the stamp lands. */
+export function soundThud(): void {
+  tone([96, 72], 0.04, -20);
+}
+
 /** Copilot listening (up) / done (down) chirps at −30 dB. */
 export function soundChirp(direction: 'up' | 'down'): void {
   tone(direction === 'up' ? [660, 990] : [990, 660], 0.06, -30);

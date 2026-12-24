@@ -478,6 +478,31 @@
     border-color var(--dur-3) var(--ease-in-out) !important;
 }
 
+/* MI-33 Verdict stamp: the signature line draws (300 ms), then the stamp lands (300 ms). At rest
+   the stamp sits rotated −2°. Only when the page plays it (right after the server confirmed). */
+.verdict-stamp {
+  transform: rotate(-2deg);
+  transform-origin: 50% 50%;
+}
+.verdict-stamp[data-play='true'] {
+  animation: hp-stamp var(--dur-3) var(--ease-out) 300ms backwards;
+}
+@keyframes hp-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.3) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-2deg);
+  }
+}
+.signature-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hp-draw 300ms var(--ease-in-out) forwards;
+}
+
 /* Reduced motion (OS preference, or the /dev/motion toggle): the catalogue's fallback column. */
 @media (prefers-reduced-motion: reduce) {
   .focus-in-word,
@@ -507,6 +532,11 @@
     animation: none;
     opacity: 0.7;
   }
+  .verdict-stamp[data-play='true'],
+  .signature-draw {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
 }
 [data-motion='reduce'] *,
 [data-motion='reduce'] *::before,
@@ -530,6 +560,11 @@
 [data-motion='reduce'] .link-wipe:hover::before {
   background: var(--lime);
   opacity: 1;
+}
+[data-motion='reduce'] .verdict-stamp[data-play='true'],
+[data-motion='reduce'] .signature-draw {
+  animation: none !important;
+  stroke-dashoffset: 0;
 }
 [data-motion='reduce'] .path-draw {
   animation: none !important;

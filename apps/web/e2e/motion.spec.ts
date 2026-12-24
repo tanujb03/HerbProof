@@ -1,6 +1,6 @@
 // Motion kit (P56b acceptance): with the OS asking for reduced motion, nothing on /app/lots moves
 // except ≤ 120 ms fades: no running transform animation (CSS or Web Animations), and no JS-driven
-// transform changing between two samples. /dev/motion (dev builds only) lists all 32 entries in both
+// transform changing between two samples. /dev/motion (dev builds only) lists all 33 entries in both
 // themes.
 import { expect, test, type Page } from '@playwright/test';
 
@@ -75,14 +75,14 @@ test.describe('motion kit', () => {
     expect(await runningMoves(page)).toEqual([]);
   });
 
-  test('/dev/motion: 32 entries in both themes', async ({ page }, info) => {
+  test('/dev/motion: 33 entries in both themes', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop');
     const res = await page.goto('/en/dev/motion');
     test.skip(res?.status() === 404, '/dev/motion is not served by production builds');
     for (const theme of ['light', 'dark']) {
       const col = page.locator(`section[aria-label="${theme} theme"]`);
-      await expect(col.locator('[data-mi]')).toHaveCount(32);
-      await expect(col.locator('[data-mi="MI-32"]')).toBeVisible();
+      await expect(col.locator('[data-mi]')).toHaveCount(33);
+      await expect(col.locator('[data-mi="MI-33"]')).toBeVisible();
     }
   });
 });

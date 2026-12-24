@@ -43,6 +43,8 @@ import {
   useResinWipe,
   useSoundEnabled,
   type SaveState,
+  SignatureStroke,
+  VerdictStamp,
 } from '@/components/motion';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -143,6 +145,7 @@ export function MotionGallery() {
   const [clicks, setClicks] = useState(0);
   const cursorArea = useRef<HTMLDivElement>(null);
   const [orb, setOrb] = useState(true);
+  const [stampRun, setStampRun] = useState(0);
   const [loading, setLoading] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [leaderKey, replayLeader] = useReplay();
@@ -589,6 +592,21 @@ export function MotionGallery() {
         >
           Switch the page theme
         </Button>
+      </Demo>
+
+      <Demo
+        id="MI-33"
+        onReplay={() => {
+          setStampRun((v) => v + 1);
+        }}
+      >
+        <div key={stampRun} className="flex flex-wrap items-center gap-[16px] text-fg">
+          <SignatureStroke play={stampRun > 0} />
+          <VerdictStamp verdict="SIGNED" label="Signed" play={stampRun > 0} />
+          <VerdictStamp verdict="RELEASED" label="Released" play={stampRun > 0} />
+          <VerdictStamp verdict="REJECTED" label="Rejected" play={stampRun > 0} />
+          <VerdictStamp verdict="RECALLED" label="Recalled" play={stampRun > 0} />
+        </div>
       </Demo>
     </div>
   );

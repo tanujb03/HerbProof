@@ -7,7 +7,9 @@
 // submitted the set, Sign is disabled with the spec's tooltip (E_SOD_SIGNER_IS_SUBMITTER, enforced
 // by the API too). Left: SpecEvalTable with the overall verdict; right: the amendment diff
 // v(n−1) vs v(n). The sign dialog needs the checkbox "I reviewed every parameter and the attached
-// CoA." After signing, the signature line draws (MI-23 path draw).
+// CoA." After signing (server confirmed), MI-33: the signature line draws, then the SIGNED stamp
+// lands in the header. A set that was already signed shows both at rest (never animated on load).
+// No press-and-hold (decided 24 Dec): the dialog with its required checkbox is the gate.
 import { KeyRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -16,9 +18,8 @@ import { DataTable } from '@/components/domain/DataTable';
 import { Notice } from '@/components/domain/Notice';
 import { SpecEvalTable } from '@/components/domain/SpecEvalTable';
 import { SpecimenChip } from '@/components/domain/SpecimenChip';
-import { DrawPath } from '@/components/motion/PathDraw';
 import { ErrorMessage } from '@/components/motion/ShakeOnError';
-import { soundTick } from '@/components/motion/sound';
+import { SignatureStroke, VerdictStamp } from '@/components/motion/VerdictStamp';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { useActiveMembership } from '@/components/shell/useActiveMembership';
 import { EmptyState } from '@/components/states/EmptyState';
@@ -193,6 +194,7 @@ function Review({ order }: { order: TestOrderDTO }) {
   const t = useTranslations('lab.signoff');
   const tShell = useTranslations('shell');
   const tResults = useTranslations('lab.results');
+  const tStatus = useTranslations('status');
   const errorText = useErrorText();
   const router = useRouter();
   const { membership } = useActiveMembership();
@@ -237,7 +239,6 @@ function Review({ order }: { order: TestOrderDTO }) {
       await sign.mutateAsync({ resultSetId: set.id, expectedRowVersion: set.rowVersion });
       setSignOpen(false);
       setSignedAt(new Date().toISOString());
-      soundTick();
       notify.success(t('signed'));
     } catch (e) {
       setSignError(errorText(e).text);
@@ -262,6 +263,15 @@ function Review({ order }: { order: TestOrderDTO }) {
       <PageHeader
         kicker={tShell('kicker.inTheLab')}
         title={set ? t('reviewTitle', { v: String(set.version) }) : t('title')}
+        stamp={
+          signedAt || set?.status === 'SIGNED' ? (
+            <VerdictStamp
+              verdict="SIGNED"
+              label={tStatus('result.SIGNED')}
+              play={signedAt !== null}
+            />
+          ) : undefined
+        }
         description={
           set?.submittedAt
             ? t('headerLine', {
@@ -330,15 +340,7 @@ function Review({ order }: { order: TestOrderDTO }) {
             )}
             {(signedAt ?? set.signedAt) && (
               <Card aria-label={t('signature')} className="flex items-center gap-[16px]">
-                <svg aria-hidden viewBox="0 0 200 40" className="h-[40px] w-[200px] text-fg">
-                  <DrawPath
-                    index={0}
-                    d="M4 30 C 30 4, 44 38, 66 20 S 100 8, 112 26 S 150 34, 196 12"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <SignatureStroke play={signedAt !== null} className="text-fg" />
                 <p className="text-text-sm text-fg">
                   {t('signedLine', {
                     name: set.signedByName ?? me.data?.user.name ?? '',
