@@ -60,12 +60,34 @@ describe('SpecEvalTable', () => {
   });
 
   it('renders "< LOQ" with the evaluator note, limits with units', () => {
-    renderIntl(<SpecEvalTable evaluation={evaluation} />);
-    const row = must(screen.getByText('Arsenic').closest('tr'));
+    const { container } = renderIntl(<SpecEvalTable evaluation={evaluation} />);
+    const table = must(container.querySelector('table'));
+    const row = must(within(table).getByText('Arsenic').closest('tr'));
     expect(within(row).getByText('< LOQ')).toBeInTheDocument();
     expect(within(row).getByText('Below the LOQ, which is within the limit')).toBeInTheDocument();
     expect(
-      within(must(screen.getByText('Lead').closest('tr'))).getByText('≤ 10'),
+      within(must(within(table).getByText('Lead').closest('tr'))).getByText('≤ 10'),
     ).toBeInTheDocument();
+  });
+
+  it('phones: each parameter stacks with its verdict, result and limit (table from md up)', () => {
+    const { container } = renderIntl(<SpecEvalTable evaluation={evaluation} />);
+    const list = must(container.querySelector('ul'));
+    expect(list).toHaveClass('md:hidden');
+    expect(must(container.querySelector('table')).parentElement).toHaveClass('hidden', 'md:block');
+    const items = within(list).getAllByRole('listitem');
+    expect(items.map((i) => i.getAttribute('data-verdict'))).toEqual([
+      'NON_CONFORMING',
+      'CONFORMING',
+      'MISSING',
+    ]);
+    const [lead, arsenic, moisture] = items.map((i) => within(i));
+    expect(lead?.getByText('Non-conforming')).toBeInTheDocument();
+    expect(lead?.getByText('12.4')).toBeInTheDocument();
+    expect(lead?.getByText('≤ 10')).toBeInTheDocument();
+    expect(arsenic?.getByText('< LOQ')).toBeInTheDocument();
+    expect(moisture?.getByText('Missing')).toBeInTheDocument();
+    expect(must(items[0]).className).toContain('var(--saffron)');
+    expect(must(items[2]).className).toContain('var(--resin)');
   });
 });
