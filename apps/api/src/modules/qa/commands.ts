@@ -1,6 +1,5 @@
 // QA commands (SDD §13.3; R5, R13): open a review, decide (RESERVED) into child lots, release or
 // reject a quarantined lot (RESERVED). The quantity rules are the ledger's planDispose.
-import { v7 as uuidv7 } from 'uuid';
 
 import {
   QaDecideInput,
@@ -11,6 +10,7 @@ import {
 } from '@herbproof/shared';
 
 import { roles } from '../../core/authz/roles.js';
+import { newId, now } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
@@ -105,7 +105,7 @@ export const qaOpenReview = defineCommand({
     });
     const review = await tx.qaReview.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         code: codes.take('QA'),
         lotId: lot.id,
         transferId: received?.id ?? null,
@@ -200,7 +200,7 @@ export const qaDecide = defineCommand({
     });
     await tx.dispositionAllocation.createMany({
       data: input.allocations.map((a, i) => ({
-        id: uuidv7(),
+        id: newId(),
         qaReviewId: review.id,
         kind: a.kind,
         qtyG: a.qtyKg,
@@ -212,7 +212,7 @@ export const qaDecide = defineCommand({
       data: {
         status: 'DECIDED',
         decidedBy: ctx.user.id,
-        decidedAt: new Date(),
+        decidedAt: now(),
         decisionReason: input.reason,
         evaluationSnapshot: dossier.evaluation,
         dossierSnapshotHash: dossier.hash,
@@ -378,7 +378,7 @@ function quarantineCommand(name: 'qa.releaseQuarantine' | 'qa.rejectQuarantine',
         data: {
           status: 'DECIDED',
           decidedBy: ctx.user.id,
-          decidedAt: new Date(),
+          decidedAt: now(),
           decisionReason: input.reason,
           evaluationSnapshot: dossier.evaluation,
           dossierSnapshotHash: dossier.hash,

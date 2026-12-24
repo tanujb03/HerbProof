@@ -1,5 +1,4 @@
 // Catalog commands (SDD §12.4): materials, specs, spec versions.
-import { v7 as uuidv7 } from 'uuid';
 
 import {
   CatalogSeedDefaultsInput,
@@ -18,6 +17,7 @@ import {
 } from '@herbproof/shared';
 
 import { roles } from '../../core/authz/roles.js';
+import { newId, now } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { MATERIALS } from '../sandbox/seed/catalog.js';
@@ -60,7 +60,7 @@ export const materialCreate = defineCommand({
     try {
       const m = await tx.material.create({
         data: {
-          id: uuidv7(),
+          id: newId(),
           botanicalName: input.botanicalName,
           commonNames: input.commonNames,
           regionalNames: input.regionalNames,
@@ -103,7 +103,7 @@ export const specCreate = defineCommand({
       throw new AppError('E_NOT_FOUND', { message: 'Material not found.', field: 'materialId' });
     const spec = await tx.spec.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         orgId: ctx.orgId,
         materialId: input.materialId,
         form: input.form,
@@ -153,7 +153,7 @@ export const specVersionCreateDraft = defineCommand({
     const latest = versions[0];
     const created = await tx.specVersion.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         specId: input.specId,
         version: (latest?.version ?? 0) + 1,
         status: 'DRAFT',
@@ -161,7 +161,7 @@ export const specVersionCreateDraft = defineCommand({
         notes: input.notes ?? null,
         parameters: {
           create: (latest?.parameters ?? []).map((p) => ({
-            id: uuidv7(),
+            id: newId(),
             code: p.code,
             name: p.name,
             unit: p.unit,
@@ -219,7 +219,7 @@ export const specVersionUpdateDraft = defineCommand({
     await tx.specParameter.deleteMany({ where: { specVersionId: current.id } });
     await tx.specParameter.createMany({
       data: input.parameters.map((p, i) => ({
-        id: uuidv7(),
+        id: newId(),
         specVersionId: current.id,
         code: p.code,
         name: p.name,
@@ -295,10 +295,10 @@ export const specVersionApprove = defineCommand({
         data: {
           status: 'APPROVED',
           approvedBy: ctx.user.id,
-          approvedAt: new Date(),
+          approvedAt: now(),
           effectiveFrom: input.effectiveFrom
             ? new Date(`${input.effectiveFrom}T00:00:00Z`)
-            : (draft.effectiveFrom ?? new Date(new Date().toISOString().slice(0, 10))),
+            : (draft.effectiveFrom ?? new Date(now().toISOString().slice(0, 10))),
           rowVersion: { increment: 1 },
         },
       });
@@ -393,7 +393,7 @@ export const catalogSeedDefaults = defineCommand({
         (await tx.material.findUnique({ where })) ??
         (await tx.material.create({
           data: {
-            id: uuidv7(),
+            id: newId(),
             botanicalName: m.botanicalName,
             plantPart: m.plantPart,
             commonNames: [...m.commonNames],
@@ -428,7 +428,7 @@ export const catalogSeedDefaults = defineCommand({
           })) ??
           (await tx.material.create({
             data: {
-              id: uuidv7(),
+              id: newId(),
               botanicalName: ash.botanicalName,
               plantPart: ash.plantPart,
               commonNames: [...ash.commonNames],
@@ -438,7 +438,7 @@ export const catalogSeedDefaults = defineCommand({
           }));
         const spec = await tx.spec.create({
           data: {
-            id: uuidv7(),
+            id: newId(),
             orgId: ctx.orgId,
             materialId: material.id,
             form: 'POWDER',
@@ -448,7 +448,7 @@ export const catalogSeedDefaults = defineCommand({
         // A DRAFT version: approving a spec is RESERVED for a QA manager (SDD §11), never seeded.
         const version = await tx.specVersion.create({
           data: {
-            id: uuidv7(),
+            id: newId(),
             specId: spec.id,
             version: 1,
             status: 'DRAFT',
@@ -457,7 +457,7 @@ export const catalogSeedDefaults = defineCommand({
             notes: DEMO_LABEL,
             parameters: {
               create: DEMO_PARAMS.map((p, i) => ({
-                id: uuidv7(),
+                id: newId(),
                 code: p.code,
                 name: p.name,
                 unit: p.unit,

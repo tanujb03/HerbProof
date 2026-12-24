@@ -1,5 +1,4 @@
 // Org, membership, invite and partner commands (SDD §4, §12.4).
-import { v7 as uuidv7 } from 'uuid';
 import { z } from 'zod';
 
 import {
@@ -23,6 +22,7 @@ import {
 import { userIsSandbox } from '../../core/authz/orgContext.js';
 import { orderedPair } from '../../core/authz/policies.js';
 import { roles } from '../../core/authz/roles.js';
+import { newId, now } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { inOrder } from '../../db/inOrder.js';
@@ -65,7 +65,7 @@ export const orgCreate = defineCommand({
   handler: async (ctx, input, tx) => {
     const org = await tx.organization.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         slug: await uniqueSlug(tx, input.name),
         name: input.name,
         kinds: input.kinds,
@@ -76,7 +76,7 @@ export const orgCreate = defineCommand({
     });
     const membership = await tx.membership.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         orgId: org.id,
         userId: ctx.user.id,
         roles: rolesForCreator(input.kinds),
@@ -146,7 +146,7 @@ export const memberInvite = defineCommand({
     const { token, hash } = newInviteToken();
     const invite = await tx.invite.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         orgId: ctx.orgId,
         tokenHash: hash,
         roles: input.roles,
@@ -215,7 +215,7 @@ export const inviteAccept = defineCommand({
     // Single use, even under concurrency: only one transaction can flip acceptedAt from NULL.
     const claimed = await tx.invite.updateMany({
       where: { id: invite.id, acceptedAt: null },
-      data: { acceptedAt: new Date(), acceptedBy: ctx.user.id },
+      data: { acceptedAt: now(), acceptedBy: ctx.user.id },
     });
     if (claimed.count === 0) throw new AppError('E_INVITE_USED');
 
@@ -228,7 +228,7 @@ export const inviteAccept = defineCommand({
           data: { roles: [...new Set([...existing.roles, ...invite.roles])], status: 'ACTIVE' },
         })
       : await tx.membership.create({
-          data: { id: uuidv7(), orgId: invite.orgId, userId: ctx.user.id, roles: invite.roles },
+          data: { id: newId(), orgId: invite.orgId, userId: ctx.user.id, roles: invite.roles },
         });
 
     return { orgId: invite.orgId, membership: toMembershipDTO(membership), inviteId: invite.id };
@@ -364,13 +364,13 @@ export const partnerRequest = defineCommand({
           data: {
             status: 'PENDING',
             requestedByOrg: ctx.orgId,
-            createdAt: new Date(),
+            createdAt: now(),
             decidedAt: null,
           },
         })
       : await tx.partnerLink.create({
           data: {
-            id: uuidv7(),
+            id: newId(),
             orgAId: a,
             orgBId: b,
             status: 'PENDING',
@@ -410,7 +410,7 @@ export const partnerRespond = defineCommand({
     }
     const updated = await tx.partnerLink.update({
       where: { id: link.id },
-      data: { status: input.accept ? 'ACTIVE' : 'REVOKED', decidedAt: new Date() },
+      data: { status: input.accept ? 'ACTIVE' : 'REVOKED', decidedAt: now() },
     });
     return toPartnerLinkDTO(updated);
   },
@@ -442,7 +442,7 @@ export const partnerRevoke = defineCommand({
     }
     const updated = await tx.partnerLink.update({
       where: { id: link.id },
-      data: { status: 'REVOKED', decidedAt: new Date() },
+      data: { status: 'REVOKED', decidedAt: now() },
     });
     return toPartnerLinkDTO(updated);
   },

@@ -1,6 +1,7 @@
 // Notifications (SDD §6.3 step 7): written in the command's transaction, so they exist only if the
 // command committed. Delivery/UI arrives with the notifications module.
-import { v7 as uuidv7 } from 'uuid';
+
+import { newId } from '../clock.js';
 
 import type { Tx } from '../../db/tx.js';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -17,7 +18,7 @@ export interface NotifyArgs {
 }
 
 export async function notify(tx: Tx, n: NotifyArgs): Promise<string> {
-  const id = uuidv7();
+  const id = newId();
   await tx.notification.create({
     data: {
       id,

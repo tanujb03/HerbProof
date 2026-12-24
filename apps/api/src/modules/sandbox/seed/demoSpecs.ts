@@ -1,11 +1,15 @@
 // Demo specs (SDD §23, P48): Ashwagandha root powder for Manufacturer X and Y, Shatavari root powder
 // for Y. ALL LIMITS ARE "DEMO VALUES — not official pharmacopoeial limits" (is_demo = true).
-import { v7 as uuidv7 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { DEMO_LABEL } from '@herbproof/shared';
 
+import { WORLD_AT } from './timeline.js';
+
 import type { Tx } from '../../../db/tx.js';
 import type { LimitType } from '../../../generated/prisma/enums.js';
+
+const uuidv7 = () => v7({ msecs: WORLD_AT.getTime() });
 
 interface Param {
   code: string;
@@ -118,9 +122,9 @@ export async function createDemoSpec(
       isDemo: true,
       sourceRef: DEMO_LABEL,
       notes: DEMO_LABEL,
-      effectiveFrom: new Date('2026-01-01'),
+      effectiveFrom: new Date(WORLD_AT.toISOString().slice(0, 10)),
       approvedBy: a.approvedBy,
-      approvedAt: new Date('2026-01-01T09:00:00+05:30'),
+      approvedAt: WORLD_AT,
     },
   });
   await tx.specParameter.createMany({

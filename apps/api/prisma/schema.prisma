@@ -334,7 +334,7 @@ model Organization {
   gstin     String?
   isSandbox Boolean   @default(false) @map("is_sandbox")
   createdBy String    @map("created_by") @db.Uuid
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   creator User @relation("OrgCreatedBy", fields: [createdBy], references: [id])
 
@@ -371,7 +371,7 @@ model Membership {
   userId    String           @map("user_id") @db.Uuid
   roles     Role[]
   status    MembershipStatus @default(ACTIVE)
-  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime         @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   org  Organization @relation(fields: [orgId], references: [id])
   user User         @relation(fields: [userId], references: [id])
@@ -407,7 +407,7 @@ model PartnerLink {
   orgBId         String            @map("org_b_id") @db.Uuid
   status         PartnerLinkStatus @default(PENDING)
   requestedByOrg String            @map("requested_by_org") @db.Uuid
-  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt      DateTime          @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
   decidedAt      DateTime?         @map("decided_at") @db.Timestamptz(6)
 
   orgA      Organization @relation("PartnerLinkOrgA", fields: [orgAId], references: [id])
@@ -430,7 +430,7 @@ model Material {
   regionalNames Json      @default("{}") @map("regional_names")
   plantPart     PlantPart @map("plant_part")
   createdByOrg  String?   @map("created_by_org") @db.Uuid
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   creatorOrg Organization? @relation(fields: [createdByOrg], references: [id])
   specs      Spec[]
@@ -448,7 +448,7 @@ model Spec {
   materialId String   @map("material_id") @db.Uuid
   form       Form
   name       String
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   org      Organization  @relation(fields: [orgId], references: [id])
   material Material      @relation(fields: [materialId], references: [id])
@@ -546,8 +546,8 @@ model Lot {
   collectorNames String[]   @default([]) @map("collector_names")
   notes          String?
   rowVersion     Int        @default(1) @map("row_version")
-  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt      DateTime   @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime   @default(dbgenerated("app_now()")) @map("updated_at") @db.Timestamptz(6)
 
   holderOrg Organization @relation("LotHolder", fields: [holderOrgId], references: [id])
   originOrg Organization @relation("LotOrigin", fields: [originOrgId], references: [id])
@@ -586,7 +586,7 @@ model InvestigationFlag {
   status         FlagStatus @default(OPEN)
   clearedByOrgId String?    @map("cleared_by_org_id") @db.Uuid
   clearedAt      DateTime?  @map("cleared_at") @db.Timestamptz(6)
-  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt      DateTime   @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   lot          Lot           @relation("FlagLot", fields: [lotId], references: [id])
   rootLot      Lot           @relation("FlagRootLot", fields: [rootLotId], references: [id])
@@ -606,7 +606,7 @@ model LotAmendment {
   newValue  Json?    @map("new_value")
   reason    String
   amendedBy String   @map("amended_by") @db.Uuid
-  amendedAt DateTime @default(now()) @map("amended_at") @db.Timestamptz(6)
+  amendedAt DateTime @default(dbgenerated("app_now()")) @map("amended_at") @db.Timestamptz(6)
 
   lot     Lot  @relation(fields: [lotId], references: [id])
   amender User @relation("LotAmendedBy", fields: [amendedBy], references: [id])
@@ -621,7 +621,7 @@ model Operation {
   type         OperationType
   orgId        String        @map("org_id") @db.Uuid
   performedBy  String        @map("performed_by") @db.Uuid
-  performedAt  DateTime      @default(now()) @map("performed_at") @db.Timestamptz(6)
+  performedAt  DateTime      @default(dbgenerated("app_now()")) @map("performed_at") @db.Timestamptz(6)
   /// Empty unless type = PROCESS (Prisma scalar lists can't be NULL).
   processSteps ProcessStep[] @default([]) @map("process_steps")
   params       Json?
@@ -712,7 +712,7 @@ model Transfer {
   carrierRef    String?        @map("carrier_ref")
   conditionNote String?        @map("condition_note")
   dispatchedBy  String         @map("dispatched_by") @db.Uuid
-  dispatchedAt  DateTime       @default(now()) @map("dispatched_at") @db.Timestamptz(6)
+  dispatchedAt  DateTime       @default(dbgenerated("app_now()")) @map("dispatched_at") @db.Timestamptz(6)
   receivedBy    String?        @map("received_by") @db.Uuid
   receivedAt    DateTime?      @map("received_at") @db.Timestamptz(6)
 
@@ -738,7 +738,7 @@ model Sample {
   qtyG        BigInt       @map("qty_g")
   operationId String       @map("operation_id") @db.Uuid
   takenBy     String       @map("taken_by") @db.Uuid
-  takenAt     DateTime     @default(now()) @map("taken_at") @db.Timestamptz(6)
+  takenAt     DateTime     @default(dbgenerated("app_now()")) @map("taken_at") @db.Timestamptz(6)
   sealId      String?      @map("seal_id")
   status      SampleStatus @default(CREATED)
 
@@ -886,7 +886,7 @@ model Passport {
   /// The issuing org (the holder when it was published; the lot may move on).
   orgId       String    @map("org_id") @db.Uuid
   publishedBy String    @map("published_by") @db.Uuid
-  publishedAt DateTime  @default(now()) @map("published_at") @db.Timestamptz(6)
+  publishedAt DateTime  @default(dbgenerated("app_now()")) @map("published_at") @db.Timestamptz(6)
   revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
 
   lot       Lot          @relation(fields: [lotId], references: [id])
@@ -911,7 +911,7 @@ model Evidence {
   sizeBytes    Int          @map("size_bytes")
   sha256       String
   uploadedBy   String       @map("uploaded_by") @db.Uuid
-  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt    DateTime     @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
   supersedesId String?      @map("supersedes_id") @db.Uuid
 
   org          Organization @relation(fields: [orgId], references: [id])
@@ -941,7 +941,7 @@ model EvidenceBlob {
   bytes      Bytes
   /// Sniffed content type (StoragePort.get returns it with the bytes).
   mime       String
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   @@map("evidence_blob")
 }
@@ -957,7 +957,7 @@ model Notification {
   entityType String    @map("entity_type")
   entityId   String    @map("entity_id") @db.Uuid
   payload    Json      @default("{}")
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
   readAt     DateTime? @map("read_at") @db.Timestamptz(6)
 
   org   Organization       @relation(fields: [orgId], references: [id])
@@ -973,7 +973,7 @@ model Notification {
 model NotificationRead {
   notificationId String   @map("notification_id") @db.Uuid
   userId         String   @map("user_id") @db.Uuid
-  readAt         DateTime @default(now()) @map("read_at") @db.Timestamptz(6)
+  readAt         DateTime @default(dbgenerated("app_now()")) @map("read_at") @db.Timestamptz(6)
 
   notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -997,7 +997,7 @@ model AuditEvent {
   via           Via
   copilotTaskId String?  @map("copilot_task_id") @db.Uuid
   requestId     String?  @map("request_id")
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt     DateTime @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   @@index([orgId, createdAt])
   @@index([entityType, entityId])
@@ -1010,7 +1010,7 @@ model IdempotencyKey {
   command     String
   requestHash String   @map("request_hash")
   response    Json
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt   DateTime @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -1027,8 +1027,8 @@ model CopilotThread {
   orgId         String   @map("org_id") @db.Uuid
   title         String
   locale        String
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  lastMessageAt DateTime @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  createdAt     DateTime @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
+  lastMessageAt DateTime @default(dbgenerated("app_now()")) @map("last_message_at") @db.Timestamptz(6)
 
   user  User          @relation(fields: [userId], references: [id])
   org   Organization  @relation(fields: [orgId], references: [id])
@@ -1045,7 +1045,7 @@ model CopilotTask {
   orgId     String            @map("org_id") @db.Uuid
   summary   String
   status    CopilotTaskStatus @default(PLANNED)
-  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime          @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   thread CopilotThread     @relation(fields: [threadId], references: [id])
   user   User              @relation(fields: [userId], references: [id])
@@ -1106,7 +1106,7 @@ model StoryRun {
   ms        Int
   day       DateTime @db.Date
   ipHash    String   @map("ip_hash")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime @default(dbgenerated("app_now()")) @map("created_at") @db.Timestamptz(6)
 
   @@index([day, ms])
   @@map("story_runs")

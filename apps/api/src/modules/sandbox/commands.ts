@@ -1,6 +1,5 @@
 // Sandbox commands (SDD §14, P48): reset (rate-limited; answers at once, rebuilds in the background), the seed's own
 // checkpoint markers, and the visitor's "Next stop" skips. Audit events are the story's memory.
-import { v7 as uuidv7 } from 'uuid';
 
 import {
   SandboxCheckpointDTO,
@@ -11,6 +10,7 @@ import {
   StoryAdvanceInput,
 } from '@herbproof/shared';
 
+import { newId, now } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { isSandboxResetting, retryAfterS } from '../../core/sandboxState.js';
@@ -44,7 +44,7 @@ export const sandboxReset = defineCommand({
     if (isSandboxResetting()) {
       return {
         to: input.to,
-        resetId: uuidv7(),
+        resetId: newId(),
         state: 'RESETTING' as const,
         joined: true,
         retryAfterS: retryAfterS(),
@@ -66,7 +66,7 @@ export const sandboxReset = defineCommand({
     }
     return {
       to: input.to,
-      resetId: uuidv7(),
+      resetId: newId(),
       state: 'RESETTING' as const,
       joined: false,
       retryAfterS: retryAfterS(),
@@ -101,7 +101,7 @@ export const sandboxStoryCheckpoint = defineCommand({
     assertSandbox(ctx);
     if (ctx.via !== 'SYSTEM')
       throw new AppError('E_FORBIDDEN', { message: 'Only the sandbox seed records checkpoints.' });
-    return Promise.resolve({ checkpoint: input.checkpoint, at: new Date().toISOString() });
+    return Promise.resolve({ checkpoint: input.checkpoint, at: now().toISOString() });
   },
   audit: (_input, out) => [
     { entityType: 'SANDBOX', entityId: SANDBOX_ENTITY_ID, after: { checkpoint: out.checkpoint } },

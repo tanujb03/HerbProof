@@ -8,15 +8,18 @@ import { clearImpactCache } from '../lineage/cache.js';
 
 import { ORGS } from './ids.js';
 import { baseStory, playStory } from './seed/story.js';
+import { timeline } from './seed/timeline.js';
 import { resetWorld } from './seed/world.js';
 
 export type ResetTarget = 'S0' | 'FULL';
 
 async function rebuild(to: ResetTarget): Promise<number> {
   const t0 = performance.now();
+  // The story replays at past instants counted back from today (seed/timeline.ts).
+  const T = timeline(new Date());
   const world = await resetWorld();
-  await baseStory(world);
-  await playStory(world, to === 'FULL' ? 9 : 0);
+  await baseStory(world, T);
+  await playStory(world, to === 'FULL' ? 9 : 0, T);
   clearImpactCache(); // cached impact sets may name lots the wipe removed
   const ms = Math.round(performance.now() - t0);
   logger.info({ to, ms }, 'sandbox rebuilt');

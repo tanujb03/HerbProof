@@ -1,6 +1,5 @@
 // Investigations and recall (SDD §13.5, R15): flags are the only cross-org write and never change
 // another org's lot; recall is the holder's RESERVED decision.
-import { v7 as uuidv7 } from 'uuid';
 
 import {
   InvestigationClearDTO,
@@ -12,6 +11,7 @@ import {
 } from '@herbproof/shared';
 
 import { roles } from '../../core/authz/roles.js';
+import { newId, now } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
@@ -67,7 +67,7 @@ export const investigationRaise = defineCommand({
       });
     }
     const flags = targets.map((r) => ({
-      id: uuidv7(),
+      id: newId(),
       lotId: r.id,
       raisedByOrgId: ctx.orgId,
       raisedByUserId: ctx.user.id,
@@ -153,7 +153,7 @@ export const investigationClear = defineCommand({
       throw new AppError('E_NOT_FOUND', { message: 'Investigation flag not found.' });
     const { count } = await tx.investigationFlag.updateMany({
       where: { id: { in: allowed.map((f) => f.id) }, status: 'OPEN' },
-      data: { status: 'CLEARED', clearedByOrgId: ctx.orgId, clearedAt: new Date() },
+      data: { status: 'CLEARED', clearedByOrgId: ctx.orgId, clearedAt: now() },
     });
     if (count !== allowed.length)
       throw new AppError('E_CONFLICT_VERSION', { message: 'This flag was already cleared.' });
@@ -192,7 +192,7 @@ export const lotRecall = defineCommand({
       throw new AppError('E_CONFLICT_VERSION', { message: 'This lot is already recalled.' });
     const updated = await tx.lot.update({
       where: { id: lot.id },
-      data: { recalledAt: new Date(), rowVersion: { increment: 1 } },
+      data: { recalledAt: now(), rowVersion: { increment: 1 } },
       include: lotInclude,
     });
     // Orgs investigating this lot learn that the holder acted.

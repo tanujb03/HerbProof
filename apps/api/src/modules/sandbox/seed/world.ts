@@ -2,7 +2,7 @@
 // restored directly (users, orgs, memberships, partner links, sites, demo specs); everything that
 // happens in the story is replayed through the real commands (story.ts). Audit events are kept:
 // the log is append-only, including for the sandbox.
-import { v7 as uuidv7 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { orderedPair } from '../../../core/authz/policies.js';
 import { prisma } from '../../../db/prisma.js';
@@ -10,6 +10,7 @@ import { ORGS, PARTNERS, SANDBOX_ORG_IDS, SITES, USERS, type OrgKey } from '../i
 
 import { MATERIALS, seedCatalog, type MaterialKey } from './catalog.js';
 import { createDemoSpec, DEMO_PARAMS } from './demoSpecs.js';
+import { WORLD_AT } from './timeline.js';
 
 export interface World {
   materials: Record<MaterialKey, string>;
@@ -96,16 +97,27 @@ async function wipe(): Promise<void> {
   );
 }
 
+/** Reference rows carry the world's time in their ids too (uuidv7). */
+const uuidv7 = () => v7({ msecs: WORLD_AT.getTime() });
+
 /** Users, orgs, memberships, partner links, sites, catalog and demo specs. */
 async function restoreIdentities(): Promise<World> {
   const materials = await seedCatalog(prisma);
   return prisma.$transaction(
     async (tx) => {
+      // The reference data predates the story (WORLD_AT): DB defaults (app_now()) read this.
+      await tx.$executeRaw`SELECT set_config('herbproof.now', ${WORLD_AT.toISOString()}, true)`;
       for (const u of Object.values(USERS)) {
         await tx.user.upsert({
           where: { id: u.id },
           update: { name: u.name, email: u.email },
-          create: { id: u.id, name: u.name, email: u.email, emailVerified: true },
+          create: {
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            emailVerified: true,
+            createdAt: WORLD_AT,
+          },
         });
       }
       const founder: Record<OrgKey, string> = {
@@ -148,7 +160,7 @@ async function restoreIdentities(): Promise<World> {
             orgBId,
             status: 'ACTIVE',
             requestedByOrg: ORGS[x].id,
-            decidedAt: new Date('2026-01-01T09:00:00+05:30'),
+            decidedAt: WORLD_AT,
           },
         });
       }

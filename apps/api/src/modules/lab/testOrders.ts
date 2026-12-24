@@ -1,6 +1,5 @@
 // Test orders (SDD §9.2 test_order, §10 TestOrder, P40). Requested by the org that took the sample,
 // addressed to a partner lab (or the org's own lab), pinned to an APPROVED spec version.
-import { v7 as uuidv7 } from 'uuid';
 
 import {
   TestOrderDTO,
@@ -12,6 +11,7 @@ import {
 
 import { orderedPair } from '../../core/authz/policies.js';
 import { roles } from '../../core/authz/roles.js';
+import { newId } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
@@ -146,7 +146,7 @@ export const testOrderRequest = defineCommand({
 
     const order = await tx.testOrder.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         code: codes.take('TO'),
         sampleId: sample.id,
         requestingOrgId: ctx.orgId,
@@ -203,7 +203,7 @@ export const testOrderRetest = defineCommand({
     await assertLab(tx, ctx.orgId, parent.labOrgId);
     const order = await tx.testOrder.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         code: codes.take('TO'),
         sampleId: parent.sampleId,
         requestingOrgId: ctx.orgId,

@@ -1,10 +1,10 @@
 // Sites (SDD §9.2 site, §12.4): where SOURCE lots come from. Coordinates stay inside the org.
-import { v7 as uuidv7 } from 'uuid';
 import { z } from 'zod';
 
 import { SiteCreateInput, SiteDTO, SiteListOutput, SiteUpdateInput } from '@herbproof/shared';
 
 import { roles } from '../../core/authz/roles.js';
+import { newId } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { defineQuery } from '../../core/command/defineQuery.js';
 import { AppError } from '../../core/errors/AppError.js';
@@ -52,7 +52,7 @@ export const siteCreate = defineCommand({
   handler: async (ctx, input, tx) => {
     const s = await tx.site.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         orgId: ctx.orgId,
         name: input.name,
         type: input.type,

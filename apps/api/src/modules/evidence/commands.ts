@@ -2,7 +2,6 @@
 // collects the file and runs these through the registry. Never Copilot tools: uploads are human.
 import { createHash } from 'node:crypto';
 
-import { v7 as uuidv7 } from 'uuid';
 import { z } from 'zod';
 
 import {
@@ -12,6 +11,7 @@ import {
   SANDBOX_EVIDENCE_LIMIT,
 } from '@herbproof/shared';
 
+import { newId } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { reserveStorage } from '../../core/storage/budget.js';
@@ -48,12 +48,12 @@ async function store(
   await assertSandboxRoom(tx, ctx);
   // Budget first (row-locked counters), so a refused upload never writes a blob.
   await reserveStorage(tx, ctx, file.bytes.byteLength);
-  const storageKey = `evidence/${uuidv7()}`;
+  const storageKey = `evidence/${newId()}`;
   // Same transaction: the blob, the row and the audit event commit or roll back together.
   await storageFor(tx).put(storageKey, file.bytes, mime);
   const row = await tx.evidence.create({
     data: {
-      id: uuidv7(),
+      id: newId(),
       orgId: ctx.orgId,
       linkedType: link.linkedType,
       linkedId: link.linkedId,

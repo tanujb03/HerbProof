@@ -1,10 +1,10 @@
 // Samples (SDD §9.2 sample, P40). Taking a sample is a SAMPLE operation through the operations
 // ledger (planSample: R1, R6); the grams leave the lot and count as samples in the balance.
-import { v7 as uuidv7 } from 'uuid';
 
 import { SampleCreateInput, SampleDTO, SampleSendInput, gramsToKgString } from '@herbproof/shared';
 
 import { roles } from '../../core/authz/roles.js';
+import { newId } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { planSample } from '../operations/ledger.js';
@@ -60,7 +60,7 @@ export const sampleCreate = defineCommand({
     });
     const sample = await tx.sample.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         code: codes.take('SMP'),
         lotId: lot.id,
         qtyG: input.qtyKg,

@@ -1,5 +1,4 @@
 // Lot commands (SDD §10 Lot.status, §12.4): draft → submit → amend. Quantities are integer grams.
-import { v7 as uuidv7 } from 'uuid';
 import { z } from 'zod';
 
 import {
@@ -13,6 +12,7 @@ import {
 } from '@herbproof/shared';
 
 import { roles } from '../../core/authz/roles.js';
+import { newId, now } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 
@@ -69,7 +69,7 @@ export const lotCreateDraft = defineCommand({
     if (input.siteId) await assertOwnSite(tx, ctx.orgId, input.siteId);
     const lot = await tx.lot.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         holderOrgId: ctx.orgId,
         originOrgId: ctx.orgId,
         materialId: input.materialId,
@@ -199,7 +199,7 @@ export const lotSubmit = defineCommand({
       data: {
         code,
         status: 'ACTIVE',
-        submittedAt: new Date(),
+        submittedAt: now(),
         initialQtyG: draft.qtyG,
         rowVersion: { increment: 1 },
       },
@@ -209,7 +209,7 @@ export const lotSubmit = defineCommand({
     // Lineage root: a CREATE operation whose single output is the lot itself.
     const operation = await tx.operation.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         code: codes.take('OP'),
         type: 'CREATE',
         orgId: ctx.orgId,
@@ -286,7 +286,7 @@ export const lotAmend = defineCommand({
       const newValue = (input as Record<string, unknown>)[field];
       const row = await tx.lotAmendment.create({
         data: {
-          id: uuidv7(),
+          id: newId(),
           lotId: before.id,
           field,
           oldValue: current[field] as never,

@@ -1,8 +1,8 @@
 // Applies an operations ledger Plan to the database inside the command's transaction.
-import { v7 as uuidv7 } from 'uuid';
 
 import { checkBalance, gramsToKgString, type OperationResultDTO } from '@herbproof/shared';
 
+import { newId, now } from '../../core/clock.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { lockLotsForUpdate } from '../../db/typed.js';
 import { invalidateLineage } from '../lineage/cache.js';
@@ -73,15 +73,15 @@ export interface ApplyArgs {
 /** Write operation, inputs, outputs (new lots), losses, lineage edges and the consumed lots. */
 export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDTO> {
   const { ctx, plan } = a;
-  const now = new Date();
+  const at = now();
   const operation = await tx.operation.create({
     data: {
-      id: uuidv7(),
+      id: newId(),
       code: a.codes.take('OP'),
       type: a.type,
       orgId: ctx.orgId,
       performedBy: ctx.user.id,
-      performedAt: now,
+      performedAt: at,
       processSteps: a.processSteps ?? [],
       params: (a.params ?? undefined) as never,
       notes: a.notes ?? null,
@@ -92,7 +92,7 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
   for (const [index, o] of plan.outputs.entries()) {
     const lot = await tx.lot.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         code: a.codes.take('LOT'),
         holderOrgId: ctx.orgId,
         originOrgId: ctx.orgId,
@@ -103,7 +103,7 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
         status: a.outputStatuses?.[index] ?? 'ACTIVE',
         originType: 'DERIVED',
         declaredBy: ctx.user.id,
-        submittedAt: now,
+        submittedAt: at,
       },
     });
     outputs.push({
@@ -130,7 +130,7 @@ export async function applyPlan(tx: Tx, a: ApplyArgs): Promise<OperationResultDT
   if (plan.losses.length > 0) {
     await tx.operationLoss.createMany({
       data: plan.losses.map((l) => ({
-        id: uuidv7(),
+        id: newId(),
         operationId: operation.id,
         category: l.category,
         qtyG: l.qtyG,

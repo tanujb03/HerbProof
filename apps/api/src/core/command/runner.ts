@@ -4,6 +4,7 @@ import { prisma } from '../../db/prisma.js';
 import { withTx } from '../../db/tx.js';
 import { writeAuditEvents } from '../audit/auditLog.js';
 import { toJsonSafe } from '../canonical.js';
+import { now, pinnedInstant, runPinnedAt } from '../clock.js';
 import { allocateCodes, CodeBook } from '../codes/codeGenerator.js';
 import { AppError } from '../errors/AppError.js';
 import {
@@ -29,6 +30,13 @@ export interface RunOptions {
    * Honoured only for `via: 'SYSTEM'` in a sandbox org; anything else is refused.
    */
   codeOverride?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Seed only (chapter 09c): replay this command at a past instant, so the sandbox history spreads
+   * over weeks. Every write time agrees with it (core/clock.ts). Honoured only for `via: 'SYSTEM'`
+   * in a sandbox org, and never in the future; anything else is refused. Real orgs always get the
+   * server time.
+   */
+  at?: Date;
 }
 
 type AnyCtx = Ctx | UserCtx;
@@ -52,11 +60,33 @@ function reportLockHold(tx: object | null, command: string, ok: boolean): void {
     logger.debug({ command, lockHeldMs: Math.round(ms * 10) / 10, ok }, 'lot locks released');
 }
 
-export async function runCommand(
+export function runCommand(
   name: string,
   rawInput: unknown,
   ctx: AnyCtx,
   opts: RunOptions = {},
+): Promise<CommandResult<unknown>> {
+  // One instant per command (core/clock.ts): the server time, or the seed's replay time.
+  if (opts.at === undefined)
+    return runPinnedAt(new Date(), () => execute(name, rawInput, ctx, opts));
+  if (!(ctx.via === 'SYSTEM' && ctx.isSandbox)) {
+    return Promise.reject(
+      new AppError('E_FORBIDDEN', { message: 'A replay time is only for the sandbox seed.' }),
+    );
+  }
+  if (!(opts.at.getTime() <= Date.now())) {
+    return Promise.reject(
+      new AppError('E_VALIDATION', { message: 'Replay time is in the future.' }),
+    );
+  }
+  return runPinnedAt(opts.at, () => execute(name, rawInput, ctx, opts));
+}
+
+async function execute(
+  name: string,
+  rawInput: unknown,
+  ctx: AnyCtx,
+  opts: RunOptions,
 ): Promise<CommandResult<unknown>> {
   // 1. Look up the definition.
   const def = getCommand(name);
@@ -99,6 +129,9 @@ export async function runCommand(
     const result = await withTx(
       async (tx) => {
         lastTx = tx;
+        // 6b. The command's instant: DB defaults (app_now()) read this transaction-local setting.
+        const at = pinnedInstant();
+        if (at) await tx.$executeRaw`SELECT set_config('herbproof.now', ${at.toISOString()}, true)`;
         // 7. Record-level policy, then the domain logic.
         if (def.policy) await def.policy(ctx, input, tx);
         const output: unknown = def.output.parse(
@@ -115,7 +148,7 @@ export async function runCommand(
         const result = toJsonSafe({
           ok: true,
           data: output,
-          receipt: { command: def.name, auditIds, at: new Date().toISOString() },
+          receipt: { command: def.name, auditIds, at: now().toISOString() },
         }) as CommandResult<unknown>;
 
         // 9. Store the response under the key, in the same transaction.

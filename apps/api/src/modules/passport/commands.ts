@@ -1,10 +1,10 @@
 // Passport publish / revoke (SDD §12.7, P47). QA of the holder org publishes; the issuing org or the
 // current holder may revoke. One passport row per lot; a revoked one can be published again.
-import { v7 as uuidv7 } from 'uuid';
 
 import { PassportPublishInput, PassportRefDTO, PassportRevokeInput } from '@herbproof/shared';
 
 import { roles } from '../../core/authz/roles.js';
+import { newId, now } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 
@@ -64,12 +64,12 @@ export const passportPublish = defineCommand({
       slug: await freeSlug(tx),
       orgId: ctx.orgId,
       publishedBy: ctx.user.id,
-      publishedAt: new Date(),
+      publishedAt: now(),
       revokedAt: null,
     };
     const passport = existing
       ? await tx.passport.update({ where: { id: existing.id }, data })
-      : await tx.passport.create({ data: { id: uuidv7(), lotId: lot.id, ...data } });
+      : await tx.passport.create({ data: { id: newId(), lotId: lot.id, ...data } });
     // Fail now, not on the public page, if the whitelist can't be built.
     const org = await tx.organization.findUniqueOrThrow({
       where: { id: ctx.orgId },
@@ -106,9 +106,7 @@ export const passportRevoke = defineCommand({
     }
     if (p.revokedAt !== null)
       throw new AppError('E_CONFLICT_VERSION', { message: 'This passport is already offline.' });
-    return toRef(
-      await tx.passport.update({ where: { id: p.id }, data: { revokedAt: new Date() } }),
-    );
+    return toRef(await tx.passport.update({ where: { id: p.id }, data: { revokedAt: now() } }));
   },
   audit: (_input, out) => [
     { entityType: 'LOT', entityId: out.lotId, after: { passport: out.slug, revoked: true } },

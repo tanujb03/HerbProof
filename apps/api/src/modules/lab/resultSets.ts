@@ -1,7 +1,6 @@
 // Result sets (SDD §9.2 result_set/result, §10 ResultSet, §13.4; R3, R4, R11). Lab-side only:
 // LAB_TECH enters and submits, LAB_SIGNATORY returns, signs (RESERVED) and starts amendments.
 // Every state change is conditional on the state (and row_version) the actor saw.
-import { v7 as uuidv7 } from 'uuid';
 
 import {
   ResultSetDTO,
@@ -13,6 +12,7 @@ import {
 } from '@herbproof/shared';
 
 import { roles } from '../../core/authz/roles.js';
+import { newId, now } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { decimalToString } from '../../core/decimal.js';
 import { AppError } from '../../core/errors/AppError.js';
@@ -153,7 +153,7 @@ export const resultSetSaveDraft = defineCommand({
     });
     let setId: string;
     if (!latest) {
-      setId = uuidv7();
+      setId = newId();
       try {
         await tx.resultSet.create({
           data: { id: setId, testOrderId: order.id, version: 1, enteredBy: ctx.user.id },
@@ -190,7 +190,7 @@ export const resultSetSaveDraft = defineCommand({
     if (input.results.length > 0) {
       await tx.result.createMany({
         data: input.results.map((r) => ({
-          id: uuidv7(),
+          id: newId(),
           resultSetId: setId,
           parameterId: r.parameterId,
           valueNum: r.valueNum ?? null,
@@ -251,7 +251,7 @@ export const resultSetSubmit = defineCommand({
     await moveSet(tx, rs.id, 'DRAFT', input.expectedRowVersion, {
       status: 'SUBMITTED',
       submittedBy: ctx.user.id,
-      submittedAt: new Date(),
+      submittedAt: now(),
       coaEvidenceId: coa.id,
     });
     // An amendment flows on its own; the order stays SIGNED (SDD §10).
@@ -352,7 +352,7 @@ export const resultSetSign = defineCommand({
     await moveSet(tx, rs.id, 'SUBMITTED', input.expectedRowVersion, {
       status: 'SIGNED',
       signedBy: ctx.user.id,
-      signedAt: new Date(),
+      signedAt: now(),
     });
     if (rs.amendsResultSetId) {
       // The only change the R3 trigger allows on a signed row.
@@ -417,7 +417,7 @@ export const resultSetStartAmendment = defineCommand({
     if (latest.status !== 'SIGNED') {
       throw new AppError('E_CONFLICT_VERSION', { message: 'An amendment is already open.' });
     }
-    const id = uuidv7();
+    const id = newId();
     try {
       await tx.resultSet.create({
         data: {
@@ -437,7 +437,7 @@ export const resultSetStartAmendment = defineCommand({
     if (latest.results.length > 0) {
       await tx.result.createMany({
         data: latest.results.map((r) => ({
-          id: uuidv7(),
+          id: newId(),
           resultSetId: id,
           parameterId: r.parameterId,
           valueNum: r.valueNum,

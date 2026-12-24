@@ -349,6 +349,86 @@ describe('reset', () => {
   });
 });
 
+describe('dates (chapter 09c): 3–4 weeks of history, in order, ending yesterday', () => {
+  const DAY = 86_400_000;
+  const istToday = () => {
+    const d = Math.floor((Date.now() + 330 * 60_000) / DAY);
+    return new Date(d * DAY - 330 * 60_000);
+  };
+
+  it('spreads the sandbox lots over the last four weeks, none today or later', async () => {
+    const lots = await prisma.lot.findMany({
+      where: { originOrgId: { in: [...SANDBOX_ORG_IDS] } },
+      select: { createdAt: true, updatedAt: true, submittedAt: true },
+    });
+    expect(lots.length).toBeGreaterThan(50);
+    const created = lots.map((l) => l.createdAt.getTime());
+    expect(Math.min(...created)).toBeGreaterThanOrEqual(istToday().getTime() - 29 * DAY);
+    expect(Math.max(...created)).toBeLessThan(istToday().getTime());
+    // Spread, not bunched: at least 15 distinct days.
+    expect(new Set(created.map((t) => Math.floor(t / DAY))).size).toBeGreaterThanOrEqual(15);
+    for (const l of lots) {
+      expect(l.updatedAt.getTime()).toBeGreaterThanOrEqual(l.createdAt.getTime());
+      expect(l.updatedAt.getTime()).toBeLessThan(istToday().getTime());
+      if (l.submittedAt)
+        expect(l.submittedAt.getTime()).toBeGreaterThanOrEqual(l.createdAt.getTime());
+    }
+  });
+
+  it('tells the story in order', async () => {
+    const t = async (code: string) => (await byCode(code)).createdAt.getTime();
+    const order = [
+      await t('COL-A-01'),
+      await t('AGG-01'),
+      await t('PWD-01'),
+      await t('PWD-01A'),
+      await t('PWD-01A-R'),
+    ];
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    const rs = await prisma.resultSet.findFirstOrThrow({
+      where: { testOrder: { code: 'TO-2026-000041' }, version: 1 },
+    });
+    const pwdA = await byCode('PWD-01A');
+    expect(rs.signedAt?.getTime()).toBeGreaterThan(pwdA.createdAt.getTime());
+    expect(rs.signedAt?.getTime()).toBeLessThan(await t('PWD-01A-R'));
+  });
+
+  it('every signed order took 1–4 days at the lab, and the summary agrees', async () => {
+    const signed = await prisma.resultSet.findMany({
+      where: { version: 1, signedAt: { not: null }, testOrder: { labOrgId: ORGS.shree.id } },
+      select: { signedAt: true, submittedAt: true, testOrderId: true },
+    });
+    expect(signed.length).toBeGreaterThanOrEqual(4);
+    const idTime = (id: string) => parseInt(id.replace(/-/g, '').slice(0, 12), 16);
+    for (const r of signed) {
+      const days = ((r.signedAt?.getTime() ?? 0) - idTime(r.testOrderId)) / DAY;
+      expect(days).toBeGreaterThanOrEqual(1);
+      expect(days).toBeLessThanOrEqual(4);
+      expect(r.signedAt?.getTime()).toBeGreaterThan(r.submittedAt?.getTime() ?? 0);
+    }
+    const ctx = {
+      ...meera('SYSTEM'),
+      user: { id: USERS.iyer.id, name: USERS.iyer.name, locale: 'en' as const },
+      orgId: ORGS.shree.id,
+      roles: ['LAB_SIGNATORY' as const],
+    };
+    const sum = (await runQuery('testOrder.summary', { side: 'LAB' }, ctx)).data as {
+      medianTurnaroundH: number;
+    };
+    expect(sum.medianTurnaroundH).toBeGreaterThanOrEqual(24);
+    expect(sum.medianTurnaroundH).toBeLessThanOrEqual(96);
+  });
+
+  it('audit rows carry the same times as the records they describe', async () => {
+    const rows = await prisma.$queryRaw<{ n: bigint }[]>`
+      SELECT count(*) AS n FROM audit_event a JOIN lot l ON l.id = a.entity_id::uuid
+      WHERE a.command = 'lot.submit' AND a.entity_type = 'LOT'
+        AND l.origin_org_id = ANY(${[...SANDBOX_ORG_IDS]}::uuid[])
+        AND abs(extract(epoch FROM a.created_at - l.submitted_at)) > 1`;
+    expect(Number(rows[0]?.n)).toBe(0);
+  });
+});
+
 describe('guards', () => {
   it('codeOverride is honoured only for the seed (SYSTEM, sandbox)', async () => {
     const real = await newOrg('Real');

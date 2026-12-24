@@ -1,5 +1,6 @@
 // Human codes: LOT-2026-000123 (SDD §9.1), unique per (prefix, year in Asia/Kolkata). The upsert
 // locks the counter row, so concurrent callers get distinct values (ADR-0011 for when it's taken).
+import { now as clockNow } from '../clock.js';
 import { AppError } from '../errors/AppError.js';
 
 import type { Tx } from '../../db/tx.js';
@@ -10,7 +11,7 @@ const YEAR_IN_INDIA = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric',
 });
 
-export function currentYear(now = new Date()): number {
+export function currentYear(now = clockNow()): number {
   return Number(YEAR_IN_INDIA.format(now));
 }
 
@@ -23,7 +24,7 @@ export function formatCode(prefix: string, year: number, value: number): string 
  * Only for short transactions that take no other locks (and for tests). Commands that lock lots
  * declare `codes` instead, so the runner allocates them up front (ADR-0011).
  */
-export async function nextCode(tx: Tx, prefix: string, now = new Date()): Promise<string> {
+export async function nextCode(tx: Tx, prefix: string, now = clockNow()): Promise<string> {
   assertPrefix(prefix);
   const year = currentYear(now);
   const rows = await tx.$queryRaw<{ value: number }[]>`
@@ -50,7 +51,7 @@ export type CodeRequest = Readonly<Partial<Record<string, number>>>;
 export async function allocateCodes(
   db: Db,
   request: CodeRequest,
-  now = new Date(),
+  now = clockNow(),
 ): Promise<CodeBook> {
   const year = currentYear(now);
   const ranges = new Map<string, { first: number; count: number }>();

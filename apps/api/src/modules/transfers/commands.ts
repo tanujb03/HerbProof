@@ -1,7 +1,6 @@
 // Transfer commands (SDD §9.2, §10 Transfer, §13.2): dispatch (whole lot), cancel (sender, before
 // receipt), receive (receiver, with damage/shortage). Lot rows are locked first (R1); the transfer
 // changes state only from DISPATCHED, conditionally, so a second receive/cancel is a conflict.
-import { v7 as uuidv7 } from 'uuid';
 
 import {
   TransferDTO,
@@ -13,6 +12,7 @@ import {
 
 import { orderedPair } from '../../core/authz/policies.js';
 import { roles } from '../../core/authz/roles.js';
+import { newId, now } from '../../core/clock.js';
 import { defineCommand } from '../../core/command/defineCommand.js';
 import { AppError } from '../../core/errors/AppError.js';
 import { notify } from '../../core/notify/notify.js';
@@ -113,7 +113,7 @@ export const transferDispatch = defineCommand({
 
     const t = await tx.transfer.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         code: codes.take('TR'),
         lotId: lot.id,
         fromOrgId: ctx.orgId,
@@ -279,7 +279,7 @@ export const transferReceive = defineCommand({
       }
     }
 
-    const now = new Date();
+    const at = now();
     const discrepancy = r.damagedG + r.shortageG > 0n;
     await closeTransfer(tx, t.id, {
       status: discrepancy ? 'RECEIVED_WITH_DISCREPANCY' : 'RECEIVED',
@@ -287,7 +287,7 @@ export const transferReceive = defineCommand({
       damagedG: r.damagedG,
       shortageG: r.shortageG,
       receivedBy: ctx.user.id,
-      receivedAt: now,
+      receivedAt: at,
       ...(input.conditionNote && {
         conditionNote: t.conditionNote
           ? `${t.conditionNote}\n— on receipt: ${input.conditionNote}`
@@ -298,12 +298,12 @@ export const transferReceive = defineCommand({
     // RECEIVE operation (SDD §13.2 step 2): dispatched in → received out + transit losses.
     const op = await tx.operation.create({
       data: {
-        id: uuidv7(),
+        id: newId(),
         code: codes.take('OP'),
         type: 'RECEIVE',
         orgId: ctx.orgId,
         performedBy: ctx.user.id,
-        performedAt: now,
+        performedAt: at,
         params: { transferId: t.id, evidenceIds: input.evidenceIds },
       },
     });
@@ -318,7 +318,7 @@ export const transferReceive = defineCommand({
     if (r.losses.length > 0) {
       await tx.operationLoss.createMany({
         data: r.losses.map((l) => ({
-          id: uuidv7(),
+          id: newId(),
           operationId: op.id,
           category: l.category,
           qtyG: l.qtyG,
