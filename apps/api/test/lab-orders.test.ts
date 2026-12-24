@@ -350,6 +350,7 @@ describe('queries and lab visibility (SDD §4.4)', () => {
     expect(Object.keys(got.lot).sort()).toEqual([
       'botanicalName',
       'code',
+      'commonName',
       'form',
       'id',
       'plantPart',

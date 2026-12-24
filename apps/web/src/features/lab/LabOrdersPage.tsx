@@ -345,6 +345,7 @@ export function LabOrdersPage() {
                     status={status(preview)}
                     context={
                       <>
+                        {preview.lot.commonName && <>{preview.lot.commonName} · </>}
                         <i>{preview.lot.botanicalName}</i> · {preview.sample.qtyKg} kg ·{' '}
                         {t('rail.from', { org: preview.requestingOrg.name })}
                       </>

@@ -16,7 +16,7 @@ const lotSelect = {
   id: true,
   code: true,
   form: true,
-  material: { select: { botanicalName: true, plantPart: true } },
+  material: { select: { botanicalName: true, plantPart: true, commonNames: true } },
 } satisfies Prisma.LotSelect;
 
 export const sampleInclude = {
@@ -39,6 +39,7 @@ export type SampleRow = Prisma.SampleGetPayload<{ include: typeof sampleInclude 
 const toLot = (l: SampleRow['lot']) => ({
   id: l.id,
   code: l.code,
+  commonName: l.material.commonNames[0] ?? null,
   botanicalName: l.material.botanicalName,
   plantPart: l.material.plantPart,
   form: l.form,

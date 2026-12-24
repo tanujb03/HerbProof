@@ -300,6 +300,7 @@ export function SamplesPage() {
                     context={
                       <>
                         {t('rail.from', { code: preview.lot.code ?? '—' })} ·{' '}
+                        {preview.lot.commonName && <>{preview.lot.commonName} · </>}
                         <i>{preview.lot.botanicalName}</i> · {tPart(preview.lot.plantPart)}{' '}
                         {tForm(preview.lot.form).toLowerCase()}
                       </>

@@ -28,6 +28,8 @@ export const SampledLotDTO = z
   .object({
     id: z.uuid(),
     code: z.string().nullable(),
+    /** The material's first common name (shown first; the botanical name follows in italics). */
+    commonName: z.string().nullable(),
     botanicalName: z.string(),
     plantPart: z.enum(PlantPart),
     form: z.enum(Form),
