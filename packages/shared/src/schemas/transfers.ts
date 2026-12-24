@@ -75,3 +75,12 @@ export const TransferGetInput = z
   .refine((v) => (v.transferId === undefined) !== (v.code === undefined), {
     error: 'Give a transferId or a code.',
   });
+
+export const TransferSummaryOutput = z.object({
+  /** Transfers on their way to the active org (DISPATCHED). */
+  incomingOpen: z.number().int(),
+  /** Transfers the active org dispatched that are not received or cancelled yet. */
+  outgoingOpen: z.number().int(),
+  incomingAll: z.number().int(),
+  outgoingAll: z.number().int(),
+});

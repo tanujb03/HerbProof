@@ -1,6 +1,12 @@
 // Lab DTOs (SDD §4.4): a lab sees the sample, the lot's code/material/form and the pinned spec
 // version; never the requesting org's other data (no approver, site, collectors or notes).
-import { DEMO_LABEL, gramsToKgString, type SampleDTO, type TestOrderDTO } from '@herbproof/shared';
+import {
+  DEMO_LABEL,
+  gramsToKgString,
+  sampleStage,
+  type SampleDTO,
+  type TestOrderDTO,
+} from '@herbproof/shared';
 
 import { toParameterDTO } from '../catalog/service.js';
 
@@ -16,6 +22,17 @@ const lotSelect = {
 export const sampleInclude = {
   lot: { select: lotSelect },
   operation: { select: { id: true, code: true, orgId: true } },
+  testOrders: {
+    orderBy: { id: 'desc' },
+    take: 1,
+    select: {
+      id: true,
+      code: true,
+      status: true,
+      labOrg: { select: { name: true } },
+      resultSets: { orderBy: { version: 'desc' }, take: 1, select: { status: true } },
+    },
+  },
 } satisfies Prisma.SampleInclude;
 export type SampleRow = Prisma.SampleGetPayload<{ include: typeof sampleInclude }>;
 
@@ -30,8 +47,22 @@ const toLot = (l: SampleRow['lot']) => ({
 /** The org that took the sample owns it (the lot may have moved on since). */
 export const sampleOwner = (s: { operation: { orgId: string } }) => s.operation.orgId;
 
+/** Creation time of a uuidv7 id (its first 48 bits are Unix milliseconds). */
+export const uuidv7Time = (id: string): Date =>
+  new Date(parseInt(id.replace(/-/g, '').slice(0, 12), 16));
+
 export function toSampleDTO(s: SampleRow, viewerOrgId: string): SampleDTO {
   const own = sampleOwner(s) === viewerOrgId;
+  const o = s.testOrders[0];
+  const order = o
+    ? {
+        id: o.id,
+        code: o.code,
+        status: o.status,
+        labName: o.labOrg.name,
+        latestResultSetStatus: o.resultSets[0]?.status ?? null,
+      }
+    : null;
   return {
     id: s.id,
     code: s.code,
@@ -43,6 +74,8 @@ export function toSampleDTO(s: SampleRow, viewerOrgId: string): SampleDTO {
     lot: toLot(s.lot),
     operationId: own ? s.operation.id : null,
     operationCode: own ? s.operation.code : null,
+    testOrder: own ? order : null,
+    stage: sampleStage(s.status, order),
   };
 }
 
@@ -71,6 +104,7 @@ export function toTestOrderDTO(t: TestOrderRow, viewerOrgId: string): TestOrderD
     id: t.id,
     code: t.code,
     status: t.status,
+    requestedAt: uuidv7Time(t.id).toISOString(),
     side: t.labOrgId === viewerOrgId ? 'LAB' : 'REQUESTER',
     requestingOrg: t.requestingOrg,
     labOrg: t.labOrg,

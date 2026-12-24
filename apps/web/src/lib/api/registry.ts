@@ -22,8 +22,11 @@ export interface Queries {
   'lineage.recallImpact': IO<typeof S.RecallImpactInput, typeof S.RecallImpactDTO>;
   'transfer.list': IO<typeof S.TransferListInput, typeof S.TransferListOutput>;
   'transfer.get': IO<typeof S.TransferGetInput, typeof S.TransferDTO>;
+  'transfer.summary': { input: Empty; output: Out<typeof S.TransferSummaryOutput> };
   'sample.list': IO<typeof S.SampleListInput, typeof S.SampleListOutput>;
+  'sample.summary': { input: Empty; output: Out<typeof S.SampleSummaryOutput> };
   'testOrder.list': IO<typeof S.TestOrderListInput, typeof S.TestOrderListOutput>;
+  'testOrder.summary': IO<typeof S.TestOrderSummaryInput, typeof S.TestOrderSummaryOutput>;
   'testOrder.get': IO<typeof S.TestOrderGetInput, typeof S.TestOrderDTO>;
   'resultSet.get': IO<typeof S.ResultSetGetInput, typeof S.ResultSetDTO>;
   'resultSet.evaluate': IO<typeof S.ResultSetEvaluateInput, typeof S.EvaluationDTO>;

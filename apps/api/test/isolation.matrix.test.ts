@@ -376,11 +376,13 @@ const MATRIX: Record<string, Entry> = {
   'transfer.cancel': deny((f) => ({ transferId: f.transfer.id })),
   'transfer.receive': deny((f) => ({ transferId: f.transfer.id, receivedKg: '20' })),
   'transfer.list': own('lists transfers of the active org', () => ({ dir: 'incoming' })),
+  'transfer.summary': own('counts transfers of the active org'),
   'transfer.get': deny((f) => ({ transferId: f.transfer.id })),
   // Lab (P40)
   'sample.create': deny((f) => ({ lotId: f.lot1.id, qtyKg: '0.1' })),
   'sample.send': deny((f) => ({ sampleId: f.sampleId, testOrderId: f.testOrderId })),
   'sample.list': own('lists samples the active org took'),
+  'sample.summary': own('counts samples the active org took'),
   'testOrder.request': deny((f) => ({
     sampleId: f.sampleId,
     labOrgId: f.lab.orgId,
@@ -391,6 +393,9 @@ const MATRIX: Record<string, Entry> = {
   'testOrder.reject': deny((f) => ({
     testOrderId: f.testOrderId,
     reason: 'rejected by a stranger',
+  })),
+  'testOrder.summary': own('counts orders addressed to or placed by the active org', () => ({
+    side: 'LAB',
   })),
   'testOrder.list': own('lists orders addressed to or placed by the active org', () => ({
     side: 'LAB',

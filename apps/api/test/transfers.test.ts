@@ -397,6 +397,24 @@ describe('queries', () => {
     expect(await codeOf(runQuery('transfer.get', { code: t.code }, ctxOf(c)))).toBe('E_NOT_FOUND');
   });
 
+  it('transfer.summary counts open and all transfers per direction', async () => {
+    const [a, b] = [await newActor('A'), await newActor('B')];
+    await partner(a, b);
+    await dispatch(a, b, (await makeLot(a, 2_000n)).id);
+    expect((await runQuery('transfer.summary', {}, ctxOf(a))).data).toEqual({
+      incomingOpen: 0,
+      outgoingOpen: 1,
+      incomingAll: 0,
+      outgoingAll: 1,
+    });
+    expect((await runQuery('transfer.summary', {}, ctxOf(b))).data).toEqual({
+      incomingOpen: 1,
+      outgoingOpen: 0,
+      incomingAll: 1,
+      outgoingAll: 0,
+    });
+  });
+
   it('the receiver can see the lot (shared view) while it is in transit', async () => {
     const [a, b] = [await newActor(), await newActor()];
     await partner(a, b);

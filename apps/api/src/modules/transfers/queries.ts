@@ -1,9 +1,12 @@
 // Transfer queries (SDD §12.4): transfer.list (incoming/outgoing), transfer.get.
+import { z } from 'zod';
+
 import {
   TransferDTO,
   TransferGetInput,
   TransferListInput,
   TransferListOutput,
+  TransferSummaryOutput,
 } from '@herbproof/shared';
 
 import { defineQuery } from '../../core/command/defineQuery.js';
@@ -69,6 +72,28 @@ export const transferGet = defineQuery({
       throw new AppError('E_NOT_FOUND', { message: 'Transfer not found.' });
     }
     return toTransferDTO(t, ctx.orgId);
+  },
+  copilot: { expose: true },
+});
+
+export const transferSummary = defineQuery({
+  name: 'transfer.summary',
+  roles: 'ANY_MEMBER',
+  input: z.object({}),
+  output: TransferSummaryOutput,
+  describe: {
+    en: 'Counts of incoming and outgoing transfers, and how many are still on the way',
+    hi: 'आने वाले और जाने वाले ट्रांसफ़र की गिनती, और कितने अभी रास्ते में हैं',
+    mr: 'येणाऱ्या आणि जाणाऱ्या हस्तांतरणांची संख्या, आणि किती अजून वाटेत आहेत',
+  },
+  handler: async (ctx, _input, db) => {
+    const [incomingOpen, outgoingOpen, incomingAll, outgoingAll] = await Promise.all([
+      db.transfer.count({ where: { toOrgId: ctx.orgId, status: 'DISPATCHED' } }),
+      db.transfer.count({ where: { fromOrgId: ctx.orgId, status: 'DISPATCHED' } }),
+      db.transfer.count({ where: { toOrgId: ctx.orgId } }),
+      db.transfer.count({ where: { fromOrgId: ctx.orgId } }),
+    ]);
+    return { incomingOpen, outgoingOpen, incomingAll, outgoingAll };
   },
   copilot: { expose: true },
 });

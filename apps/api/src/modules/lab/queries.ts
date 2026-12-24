@@ -1,4 +1,6 @@
 // Lab queries (SDD §12.4): sample.list, testOrder.list (tabs), testOrder.get.
+import { z } from 'zod';
+
 import {
   EvaluationDTO,
   ResultSetDTO,
@@ -6,16 +8,20 @@ import {
   ResultSetGetInput,
   SampleListInput,
   SampleListOutput,
+  SampleSummaryOutput,
   TestOrderDTO,
   TestOrderGetInput,
   TestOrderListInput,
   TestOrderListOutput,
+  TestOrderSummaryInput,
+  TestOrderSummaryOutput,
+  sampleStage,
 } from '@herbproof/shared';
 
 import { defineQuery } from '../../core/command/defineQuery.js';
 import { AppError } from '../../core/errors/AppError.js';
 
-import { sampleInclude, testOrderInclude, toSampleDTO, toTestOrderDTO } from './dto.js';
+import { sampleInclude, testOrderInclude, toSampleDTO, toTestOrderDTO, uuidv7Time } from './dto.js';
 import { evaluate, type EvalResult } from './evaluator.js';
 import { resultSetInclude, toResultSetDTO } from './resultSets.js';
 
@@ -48,6 +54,62 @@ export const sampleList = defineQuery({
       items: page.map((s) => toSampleDTO(s, ctx.orgId)),
       nextCursor: rows.length > input.limit ? (page.at(-1)?.id ?? null) : null,
     };
+  },
+  copilot: { expose: true },
+});
+
+/** 00:00 on the 1st of the current month in Asia/Kolkata (UTC+05:30, no DST). */
+export function istMonthStart(now = new Date()): Date {
+  const IST = 330 * 60_000;
+  const local = new Date(now.getTime() + IST);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) - IST);
+}
+
+export const sampleSummary = defineQuery({
+  name: 'sample.summary',
+  roles: 'ANY_MEMBER',
+  input: z.object({}),
+  output: SampleSummaryOutput,
+  describe: {
+    en: 'Counts of your samples by stage (not sent, at the lab, returned, signed) and kg sampled this month',
+    hi: 'चरण के अनुसार आपके नमूनों की गिनती (नहीं भेजे, लैब में, लौटाए, हस्ताक्षरित) और इस महीने लिया गया किलो',
+    mr: 'टप्प्यानुसार तुमच्या नमुन्यांची संख्या (न पाठवलेले, प्रयोगशाळेत, परत, स्वाक्षरी) आणि या महिन्यातील किलो',
+  },
+  handler: async (ctx, _input, db) => {
+    const own = { operation: { orgId: ctx.orgId } };
+    const [rows, month] = await Promise.all([
+      db.sample.findMany({
+        where: own,
+        select: {
+          status: true,
+          testOrders: {
+            orderBy: { id: 'desc' },
+            take: 1,
+            select: {
+              status: true,
+              resultSets: { orderBy: { version: 'desc' }, take: 1, select: { status: true } },
+            },
+          },
+        },
+      }),
+      db.sample.aggregate({
+        where: { ...own, takenAt: { gte: istMonthStart() } },
+        _sum: { qtyG: true },
+      }),
+    ]);
+    const out = { notSent: 0, atLab: 0, returned: 0, signed: 0 };
+    for (const r of rows) {
+      const o = r.testOrders[0];
+      const stage = sampleStage(
+        r.status,
+        o ? { status: o.status, latestResultSetStatus: o.resultSets[0]?.status ?? null } : null,
+      );
+      if (stage === 'NOT_SENT') out.notSent += 1;
+      else if (stage === 'AT_LAB') out.atLab += 1;
+      else if (stage === 'RETURNED') out.returned += 1;
+      else if (stage === 'SIGNED') out.signed += 1;
+    }
+    return { ...out, monthG: (month._sum.qtyG ?? 0n).toString() };
   },
   copilot: { expose: true },
 });
@@ -89,6 +151,72 @@ export const testOrderList = defineQuery({
     return {
       items: page.map((t) => toTestOrderDTO(t, ctx.orgId)),
       nextCursor: rows.length > input.limit ? (page.at(-1)?.id ?? null) : null,
+    };
+  },
+  copilot: { expose: true },
+});
+
+export const testOrderSummary = defineQuery({
+  name: 'testOrder.summary',
+  roles: 'ANY_MEMBER',
+  input: TestOrderSummaryInput,
+  output: TestOrderSummaryOutput,
+  describe: {
+    en: 'Counts of test orders per tab, orders signed this week and the median turnaround',
+    hi: 'हर टैब के टेस्ट ऑर्डर की गिनती, इस सप्ताह हस्ताक्षरित ऑर्डर और औसत समय',
+    mr: 'प्रत्येक टॅबमधील चाचणी ऑर्डरची संख्या, या आठवड्यात स्वाक्षरी झालेल्या ऑर्डर आणि मध्य कालावधी',
+  },
+  handler: async (ctx, input, db) => {
+    const mine: Prisma.TestOrderWhereInput =
+      input.side === 'LAB' ? { labOrgId: ctx.orgId } : { requestingOrgId: ctx.orgId };
+    const count = (tab?: string) =>
+      db.testOrder.count({ where: { ...mine, ...(tab ? TABS[tab] : {}) } });
+    const weekAgo = new Date(Date.now() - 7 * 24 * 3600_000);
+    const [all, nw, inProgress, returned, submitted, signed, closed, week, recent] =
+      await Promise.all([
+        count(),
+        count('new'),
+        count('in_progress'),
+        count('returned'),
+        count('submitted'),
+        count('signed'),
+        count('closed'),
+        db.resultSet.count({
+          where: { status: 'SIGNED', signedAt: { gte: weekAgo }, testOrder: mine },
+        }),
+        db.resultSet.findMany({
+          where: {
+            status: { in: ['SIGNED', 'SUPERSEDED'] },
+            signedAt: { not: null },
+            testOrder: mine,
+          },
+          orderBy: { signedAt: 'desc' },
+          take: 50,
+          select: { signedAt: true, testOrderId: true },
+        }),
+      ]);
+    const hours = recent
+      .map((r) => ((r.signedAt?.getTime() ?? 0) - uuidv7Time(r.testOrderId).getTime()) / 3600_000)
+      .sort((a, b) => a - b);
+    const mid = hours.length >> 1;
+    const median =
+      hours.length === 0
+        ? null
+        : hours.length % 2
+          ? (hours[mid] ?? null)
+          : ((hours[mid - 1] ?? 0) + (hours[mid] ?? 0)) / 2;
+    return {
+      tabs: {
+        all,
+        new: nw,
+        in_progress: inProgress,
+        returned,
+        submitted,
+        signed,
+        closed,
+      },
+      signedThisWeek: week,
+      medianTurnaroundH: median === null ? null : Math.round(median * 10) / 10,
     };
   },
   copilot: { expose: true },

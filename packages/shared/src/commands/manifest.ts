@@ -979,6 +979,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "sample.summary",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Counts of your samples by stage (not sent, at the lab, returned, signed) and kg sampled this month",
+        "hi": "चरण के अनुसार आपके नमूनों की गिनती (नहीं भेजे, लैब में, लौटाए, हस्ताक्षरित) और इस महीने लिया गया किलो",
+        "mr": "टप्प्यानुसार तुमच्या नमुन्यांची संख्या (न पाठवलेले, प्रयोगशाळेत, परत, स्वाक्षरी) आणि या महिन्यातील किलो"
+      }
+    },
+    {
       "name": "sandbox.storyProgress",
       "tier": "READ",
       "scope": "ORG",
@@ -1067,6 +1078,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "testOrder.summary",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Counts of test orders per tab, orders signed this week and the median turnaround",
+        "hi": "हर टैब के टेस्ट ऑर्डर की गिनती, इस सप्ताह हस्ताक्षरित ऑर्डर और औसत समय",
+        "mr": "प्रत्येक टॅबमधील चाचणी ऑर्डरची संख्या, या आठवड्यात स्वाक्षरी झालेल्या ऑर्डर आणि मध्य कालावधी"
+      }
+    },
+    {
       "name": "transfer.get",
       "tier": "READ",
       "scope": "ORG",
@@ -1086,6 +1108,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
         "en": "List incoming or outgoing transfers, newest first (filter by status)",
         "hi": "आने वाले या जाने वाले ट्रांसफ़र की सूची, नवीनतम पहले (स्थिति से छाँटें)",
         "mr": "येणारी किंवा जाणारी हस्तांतरणे, नवीनतम आधी (स्थितीनुसार)"
+      }
+    },
+    {
+      "name": "transfer.summary",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Counts of incoming and outgoing transfers, and how many are still on the way",
+        "hi": "आने वाले और जाने वाले ट्रांसफ़र की गिनती, और कितने अभी रास्ते में हैं",
+        "mr": "येणाऱ्या आणि जाणाऱ्या हस्तांतरणांची संख्या, आणि किती अजून वाटेत आहेत"
       }
     }
   ]

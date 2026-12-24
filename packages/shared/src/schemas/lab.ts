@@ -46,11 +46,53 @@ export const SampleDTO = z.object({
   /** The SAMPLE operation (owning org only; null for a lab). */
   operationId: z.uuid().nullable(),
   operationCode: z.string().nullable(),
+  /** The newest test order on this sample (owning org only; null for a lab or when none). */
+  testOrder: z
+    .object({
+      id: z.uuid(),
+      code: z.string(),
+      status: z.enum(TestOrderStatus),
+      labName: z.string(),
+      latestResultSetStatus: z.enum(ResultSetStatus).nullable(),
+    })
+    .nullable(),
+  /** Derived lifecycle stage for the samples screen (see `sampleStage`). */
+  stage: z.enum(['NOT_SENT', 'AT_LAB', 'RETURNED', 'SIGNED', 'CLOSED']),
 });
 export type SampleDTO = z.infer<typeof SampleDTO>;
 export const SampleListOutput = z.object({
   items: z.array(SampleDTO),
   nextCursor: z.string().nullable(),
+});
+
+export const SampleStage = z.enum(['NOT_SENT', 'AT_LAB', 'RETURNED', 'SIGNED', 'CLOSED']);
+export type SampleStage = z.infer<typeof SampleStage>;
+
+/**
+ * Where a sample is in its life, from its own status and its newest test order (screen 15):
+ * NOT_SENT until it is sent, AT_LAB while the lab works, RETURNED when the newest result set was
+ * returned to the technician, SIGNED once signed, CLOSED when rejected, cancelled or consumed.
+ */
+export function sampleStage(
+  status: SampleStatus,
+  order: { status: TestOrderStatus; latestResultSetStatus: ResultSetStatus | null } | null,
+): SampleStage {
+  if (order?.status === 'SIGNED') return 'SIGNED';
+  if (status === 'REJECTED' || order?.status === 'REJECTED' || order?.status === 'CANCELLED')
+    return 'CLOSED';
+  if (order?.latestResultSetStatus === 'RETURNED') return 'RETURNED';
+  if (status === 'CREATED') return 'NOT_SENT';
+  if (status === 'CONSUMED' && !order) return 'CLOSED';
+  return 'AT_LAB';
+}
+
+export const SampleSummaryOutput = z.object({
+  notSent: z.number().int(),
+  atLab: z.number().int(),
+  returned: z.number().int(),
+  signed: z.number().int(),
+  /** Grams sampled since the 1st of this month (Asia/Kolkata). */
+  monthG: z.string(),
 });
 
 // ── Test orders ──
@@ -95,6 +137,8 @@ export const TestOrderDTO = z.object({
   id: z.uuid(),
   code: z.string(),
   status: z.enum(TestOrderStatus),
+  /** When it was requested (from the uuidv7 id). */
+  requestedAt: z.string(),
   /** From the viewer's side. */
   side: z.enum(['LAB', 'REQUESTER']),
   requestingOrg: OrgRef,
@@ -121,6 +165,25 @@ export const TestOrderListOutput = z.object({
   items: z.array(TestOrderDTO),
   nextCursor: z.string().nullable(),
 });
+export const TestOrderSummaryInput = z.object({ side: z.enum(['LAB', 'REQUESTER']) });
+export const TestOrderSummaryOutput = z.object({
+  /** Counts per `testOrder.list` tab, plus `all`. */
+  tabs: z.object({
+    all: z.number().int(),
+    new: z.number().int(),
+    in_progress: z.number().int(),
+    returned: z.number().int(),
+    submitted: z.number().int(),
+    signed: z.number().int(),
+    closed: z.number().int(),
+  }),
+  /** Orders signed in the last 7 days. */
+  signedThisWeek: z.number().int(),
+  /** Median hours from request to signature over the last 50 signed orders; null when none. */
+  medianTurnaroundH: z.number().nullable(),
+});
+export type TestOrderSummaryOutput = z.infer<typeof TestOrderSummaryOutput>;
+
 export const TestOrderGetInput = z
   .object({ testOrderId: z.uuid().optional(), code: z.string().trim().max(40).optional() })
   .refine((v) => (v.testOrderId === undefined) !== (v.code === undefined), {

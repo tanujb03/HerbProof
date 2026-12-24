@@ -380,3 +380,56 @@ describe('queries and lab visibility (SDD §4.4)', () => {
     ).toHaveLength(0);
   });
 });
+
+describe('summaries and sample stages (screens 15–16)', () => {
+  it('sample.list carries the newest order + stage; sample.summary counts stages and month grams', async () => {
+    const w = await world();
+    const s1 = await takeSample(w.proc, w.lot.id, '0.5');
+    const s2 = await takeSample(w.proc, w.lot.id, '0.25');
+    const t = await request(w.proc, s1.id, w.lab.orgId, w.spec.versionId);
+    expect(t.requestedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    await runCommand('sample.send', { sampleId: s1.id, testOrderId: t.id }, ctxOf(w.proc));
+    await runCommand('testOrder.accept', { testOrderId: t.id }, ctxOf(w.lab, ['LAB_TECH']));
+
+    const list = (await runQuery('sample.list', {}, ctxOf(w.proc))).data as { items: SampleDTO[] };
+    const byId = new Map(list.items.map((x) => [x.id, x]));
+    expect(byId.get(s1.id)).toMatchObject({
+      stage: 'AT_LAB',
+      testOrder: { id: t.id, code: t.code, status: 'ACCEPTED' },
+    });
+    expect(byId.get(s2.id)).toMatchObject({ stage: 'NOT_SENT', testOrder: null });
+
+    const sum = (await runQuery('sample.summary', {}, ctxOf(w.proc))).data;
+    expect(sum).toEqual({ notSent: 1, atLab: 1, returned: 0, signed: 0, monthG: '750' });
+    // The lab took no samples of its own.
+    expect((await runQuery('sample.summary', {}, ctxOf(w.lab))).data).toMatchObject({
+      notSent: 0,
+      atLab: 0,
+      monthG: '0',
+    });
+  });
+
+  it('testOrder.summary counts tabs per side; strangers see zeros', async () => {
+    const w = await world();
+    const a = await request(
+      w.proc,
+      (await takeSample(w.proc, w.lot.id)).id,
+      w.lab.orgId,
+      w.spec.versionId,
+    );
+    await request(w.proc, (await takeSample(w.proc, w.lot.id)).id, w.lab.orgId, w.spec.versionId);
+    await runCommand('testOrder.accept', { testOrderId: a.id }, ctxOf(w.lab, ['LAB_TECH']));
+    const lab = (await runQuery('testOrder.summary', { side: 'LAB' }, ctxOf(w.lab))).data;
+    expect(lab).toMatchObject({
+      tabs: { all: 2, new: 1, in_progress: 1, returned: 0, signed: 0 },
+      signedThisWeek: 0,
+      medianTurnaroundH: null,
+    });
+    const req = (await runQuery('testOrder.summary', { side: 'REQUESTER' }, ctxOf(w.proc))).data;
+    expect(req).toMatchObject({ tabs: { all: 2, new: 1 } });
+    const other = await newOrg('Other');
+    expect((await runQuery('testOrder.summary', { side: 'LAB' }, ctxOf(other))).data).toMatchObject(
+      { tabs: { all: 0 } },
+    );
+  });
+});
