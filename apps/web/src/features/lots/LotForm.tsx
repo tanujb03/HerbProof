@@ -5,16 +5,17 @@
 // title (MI-14); sticky footer (Discard draft · Save and close · Submit lot); submit read-back dialog
 // with the quantity spelled out (spellKg) → lot.submit → toast → lot detail.
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, Circle, FileText, ImageIcon, Plus, UploadCloud } from 'lucide-react';
+import { FileText, ImageIcon, Plus, UploadCloud } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useRef, useState } from 'react';
 
+import { ChecklistCard } from '@/components/domain/ChecklistCard';
 import { EvidenceBadge } from '@/components/domain/EvidenceBadge';
 import { FormField } from '@/components/domain/FormField';
+import { LabelPreview } from '@/components/domain/LabelPreview';
 import { MaterialCombobox, materialLabel } from '@/components/domain/MaterialCombobox';
 import { QtyInput } from '@/components/domain/QtyInput';
 import { FadeUp } from '@/components/motion/FadeUp';
-import { NumberRoll } from '@/components/motion/NumberRoll';
 import { SaveReadout } from '@/components/motion/SaveReadout';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -596,79 +597,38 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
         {/* Sticky label preview */}
         <aside className="lg:col-span-5">
           <div className="flex flex-col gap-[16px] lg:sticky lg:top-[80px]">
-            <Card aria-label={t('preview.label')}>
-              <p className="mb-[12px] font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">
-                {t('preview.label')}
-              </p>
-              <div className="flex items-center gap-[10px]">
-                <span
-                  aria-hidden
-                  className="size-[28px] shrink-0 rounded-sm bg-[image:var(--resin-highlight),var(--resin-gradient)]"
-                />
-                <div>
-                  <p className="font-mono text-[18px] font-medium text-fg">DRAFT</p>
-                  <p className="text-text-xs text-fg-muted">{t('preview.codePending')}</p>
-                </div>
-              </div>
-              <dl className="mt-[16px] flex flex-col gap-[10px]">
-                <div>
-                  <dt className="sr-only">{t('fields.material')}</dt>
-                  <dd className="text-text-md font-medium text-fg">{materialName ?? '—'}</dd>
-                  {material && (
-                    <dd className="text-text-xs text-fg-muted">
-                      <i>{material.botanicalName}</i> · {tPart(material.plantPart)}
-                      {v.form ? ` · ${tForm(v.form)}` : ''}
-                    </dd>
-                  )}
-                </div>
-                <div>
-                  <dt className="sr-only">{t('fields.quantity')}</dt>
-                  <dd className="tnum font-mono text-text-num-lg text-fg">
-                    {grams !== null ? (
-                      <NumberRoll value={formatKg(grams).replace(' kg', '')} />
-                    ) : (
-                      '0.000'
-                    )}
-                    <span className="ml-[4px] text-text-sm text-fg-muted">kg</span>
-                  </dd>
-                </div>
-                <div className="flex flex-wrap gap-x-[16px] gap-y-[4px] text-text-sm text-fg">
+            <LabelPreview
+              name={materialName ?? '—'}
+              detail={
+                material && (
+                  <>
+                    <i>{material.botanicalName}</i> · {tPart(material.plantPart)}
+                    {v.form ? ` · ${tForm(v.form)}` : ''}
+                  </>
+                )
+              }
+              grams={grams}
+              meta={
+                <>
                   <span>{site ? `${site.name} · ${site.district}` : '—'}</span>
                   <span className="font-mono text-[12px] text-fg-muted">
                     {v.harvestDate ? formatDate(v.harvestDate) : '—'}
                   </span>
-                </div>
-                <div className="flex flex-wrap gap-[6px]">
-                  <EvidenceBadge kind="DECLARED" />
-                </div>
-              </dl>
-            </Card>
-            <Card>
-              <p className="mb-[8px] text-text-sm font-medium text-fg">
-                {t('preview.requirements')}
-              </p>
-              <ul className="flex flex-col gap-[6px]">
-                {(['material', 'quantity', 'site', 'date'] as const).map((k) => (
-                  <li
-                    key={k}
-                    className={cn(
-                      'flex items-center gap-[8px] text-text-sm',
-                      req[k] ? 'text-fg' : 'text-fg-muted',
-                    )}
-                  >
-                    {req[k] ? (
-                      <Check aria-hidden className="size-[16px] text-ok-fg" />
-                    ) : (
-                      <Circle aria-hidden className="size-[16px]" />
-                    )}
-                    {t(
-                      `preview.req${k[0]?.toUpperCase() ?? ''}${k.slice(1)}` as 'preview.reqMaterial',
-                    )}
-                    <span className="sr-only">{req[k] ? '✓' : ''}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
+                </>
+              }
+              badges={<EvidenceBadge kind="DECLARED" />}
+            />
+            <ChecklistCard
+              title={t('preview.requirements')}
+              doneLabel={tCommon('requirementMet')}
+              items={(['material', 'quantity', 'site', 'date'] as const).map((k) => ({
+                key: k,
+                done: req[k],
+                label: t(
+                  `preview.req${k[0]?.toUpperCase() ?? ''}${k.slice(1)}` as 'preview.reqMaterial',
+                ),
+              }))}
+            />
           </div>
         </aside>
       </div>

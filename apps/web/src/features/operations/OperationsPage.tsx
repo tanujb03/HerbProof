@@ -6,13 +6,16 @@
 // `checkBalance`). Quantities are kg text in, integer grams out (QtyInput); the payload sends kg
 // strings the API turns into grams. One Idempotency-Key per form mount (useCommand). Server errors
 // map to the place they belong: E_MASS_BALANCE → the balance bar, E_LOT_NOT_USABLE / E_NOT_HOLDER
-// → the picker row of that lot.
+// → the picker row of that lot. From 1280 px a sticky right-hand preview (the lot form's label
+// preview card + "To submit" checklist) shows the output label (quantity and form) as it will be.
 import { Minus, Plus, X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 
+import { ChecklistCard, type ChecklistItem } from '@/components/domain/ChecklistCard';
 import { FormField } from '@/components/domain/FormField';
+import { LabelPreview } from '@/components/domain/LabelPreview';
 import { LotPicker, lotName } from '@/components/domain/LotPicker';
 import {
   MassBalanceBar,
@@ -45,6 +48,7 @@ import { usePathname, useRouter } from '@/lib/i18n/navigation';
 import { notify } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import {
+  checkBalance,
   Form,
   LossCategory,
   ProcessStep,
@@ -271,6 +275,64 @@ function LotRow({
   );
 }
 
+/** Form + sticky preview aside (from 1280 px; below that the form stands alone). */
+function OpLayout({ children, aside }: { children: ReactNode; aside: ReactNode }) {
+  return (
+    <div className="grid items-start gap-[24px] xl:grid-cols-[minmax(0,640px)_minmax(280px,360px)]">
+      {children}
+      <aside className="hidden xl:sticky xl:top-[80px] xl:flex xl:flex-col xl:gap-[16px]">
+        {aside}
+      </aside>
+    </div>
+  );
+}
+
+/** The preview aside: the output label and the "To submit" checklist. */
+function OpPreview({
+  lot,
+  form,
+  grams: g,
+  meta,
+  items,
+  children,
+}: {
+  lot: LotView | undefined | null;
+  form: Form | null;
+  grams: bigint | null;
+  meta?: ReactNode;
+  items: ChecklistItem[];
+  children?: ReactNode;
+}) {
+  const tCreate = useTranslations('lots.create');
+  const tPart = useTranslations('lots.part');
+  const tForm = useTranslations('lots.form');
+  const tCommon = useTranslations('common');
+  return (
+    <>
+      <LabelPreview
+        name={lot ? lotName(lot) : '—'}
+        detail={
+          lot && (
+            <>
+              <i>{lot.material.botanicalName}</i> · {tPart(lot.material.plantPart)}
+              {form ? ` · ${tForm(form)}` : ''}
+            </>
+          )
+        }
+        grams={g}
+        meta={meta}
+      >
+        {children}
+      </LabelPreview>
+      <ChecklistCard
+        title={tCreate('preview.requirements')}
+        doneLabel={tCommon('requirementMet')}
+        items={items}
+      />
+    </>
+  );
+}
+
 function useHolderLabel() {
   const t = useTranslations('lots.list');
   const { membership } = useActiveMembership();
@@ -300,54 +362,73 @@ function MergeForm({ preset }: { preset: string | null }) {
   );
 
   return (
-    <Card className="max-w-[640px]" aria-label={t('titles.merge')}>
-      <SectionHeader kicker={t('merge.kicker')} title={t('merge.title')} />
-      <FadeUp>
-        <ul aria-label={t('merge.inputs')}>
-          {inputs.map((l) => (
-            <LotRow
-              key={l.id}
-              lot={l}
-              holder={holder(l)}
-              error={rowErrors[l.id]}
-              onRemove={() => {
-                setPicked(ids.filter((x) => x !== l.id));
+    <OpLayout
+      aside={
+        <OpPreview
+          lot={first}
+          form={first?.form ?? null}
+          grams={inputs.length ? inG : null}
+          meta={
+            inputs.length ? (
+              <span>{t('preview.fromLots', { n: String(inputs.length) })}</span>
+            ) : undefined
+          }
+          items={[
+            { key: 'two', label: t('preview.reqTwoLots'), done: inputs.length >= 2 },
+            { key: 'balance', label: t('preview.reqBalanced'), done: inputs.length > 0 },
+          ]}
+        />
+      }
+    >
+      <Card className="max-w-[640px]" aria-label={t('titles.merge')}>
+        <SectionHeader kicker={t('merge.kicker')} title={t('merge.title')} />
+        <FadeUp>
+          <ul aria-label={t('merge.inputs')}>
+            {inputs.map((l) => (
+              <LotRow
+                key={l.id}
+                lot={l}
+                holder={holder(l)}
+                error={rowErrors[l.id]}
+                onRemove={() => {
+                  setPicked(ids.filter((x) => x !== l.id));
+                }}
+              />
+            ))}
+          </ul>
+          <div className="mt-[10px] flex flex-col gap-[6px]">
+            <LotPicker
+              aria-label={t('merge.addInput')}
+              lots={candidates}
+              value={null}
+              exclude={ids}
+              loading={isPending}
+              onChange={(l) => {
+                setPicked([...ids, l.id]);
               }}
+              placeholder={t('merge.addInput')}
+              searchPlaceholder={t('shared.search')}
+              emptyText={first ? t('merge.sameMaterial') : t('shared.pickerEmpty')}
             />
-          ))}
-        </ul>
-        <div className="mt-[10px] flex flex-col gap-[6px]">
-          <LotPicker
-            aria-label={t('merge.addInput')}
-            lots={candidates}
-            value={null}
-            exclude={ids}
-            loading={isPending}
-            onChange={(l) => {
-              setPicked([...ids, l.id]);
-            }}
-            placeholder={t('merge.addInput')}
-            searchPlaceholder={t('shared.search')}
-            emptyText={first ? t('merge.sameMaterial') : t('shared.pickerEmpty')}
-          />
-          <p className="text-text-xs text-fg-muted">{t('merge.sameMaterial')}</p>
-        </div>
-        {inputs.length > 0 && (
-          <p className="mt-[14px] font-mono text-[11px] tracking-[0.06em] text-fg-muted">
-            {t('merge.outputNew', { qty: formatKg(inG.toString()) })}
-          </p>
-        )}
-      </FadeUp>
-      <BalanceFooter
-        inG={inG}
-        lines={lines}
-        ready={inputs.length >= 2}
-        pending={pending}
-        serverError={balanceError}
-        label={t('merge.submit', { count: inputs.length, n: String(inputs.length) })}
-        onSubmit={() => void submit({ lotIds: inputs.map((l) => l.id) })}
-      />
-    </Card>
+            <p className="text-text-xs text-fg-muted">{t('merge.sameMaterial')}</p>
+          </div>
+          {inputs.length > 0 && (
+            <p className="mt-[14px] font-mono text-[11px] tracking-[0.06em] text-fg-muted">
+              {t('merge.outputNew', { qty: formatKg(inG.toString()) })}
+            </p>
+          )}
+        </FadeUp>
+        <BalanceFooter
+          inG={inG}
+          lines={lines}
+          ready={inputs.length >= 2}
+          pending={pending}
+          serverError={balanceError}
+          label={t('merge.submit', { count: inputs.length, n: String(inputs.length) })}
+          onSubmit={() => void submit({ lotIds: inputs.map((l) => l.id) })}
+        />
+      </Card>
+    </OpLayout>
   );
 }
 
@@ -378,116 +459,160 @@ function SplitForm({ preset }: { preset: string | null }) {
   );
 
   return (
-    <Card className="max-w-[640px]" aria-label={t('titles.split')}>
-      <SectionHeader
-        kicker={t('split.kicker')}
-        title={
-          parent
-            ? t('split.title', { code: lotKey(parent), qty: formatKg(parent.qtyG) })
-            : t('titles.split')
-        }
-      />
-      <FadeUp className="flex flex-col gap-[14px]">
-        <FormField label={t('split.parent')} required error={parent ? rowErrors[parent.id] : null}>
-          {(a11y) => (
-            <LotPicker
-              {...a11y}
-              lots={lots}
-              value={parent?.id ?? null}
-              loading={isPending}
-              onChange={(l) => {
-                setParentId(l.id);
-              }}
-              placeholder={t('shared.picker')}
-              searchPlaceholder={t('shared.search')}
-              emptyText={t('shared.pickerEmpty')}
-            />
-          )}
-        </FormField>
-        {parent && (
-          <p className="text-text-xs text-fg-muted">
-            {lotName(parent)} · <i>{parent.material.botanicalName}</i> · {holder(parent)}
-          </p>
-        )}
-        <ul aria-label={t('split.outputs')} className="flex flex-col gap-[10px]">
-          {outs.map((kg, i) => (
-            <li key={i} className="flex items-start gap-[12px]">
-              <FormField
-                className="flex-1"
-                label={t('split.outputLabel', { n: String(i + 1) })}
-                required
-              >
-                {(a11y) => (
-                  <QtyInput
-                    id={a11y.id}
-                    aria-describedby={a11y['aria-describedby']}
-                    value={kg}
-                    unitSwitch={false}
-                    onChange={(v) => {
-                      setOuts(outs.map((o, j) => (j === i ? v : o)));
-                    }}
-                  />
-                )}
-              </FormField>
-              {outs.length > 1 && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="mt-[26px]"
-                  aria-label={t('split.removeOutput', { n: String(i + 1) })}
-                  onClick={() => {
-                    setOuts(outs.filter((_, j) => j !== i));
-                  }}
+    <OpLayout
+      aside={
+        <OpPreview
+          lot={parent}
+          form={parent?.form ?? null}
+          grams={parent && taken > 0n ? taken : null}
+          meta={parent ? <span>{t('preview.fromLot', { code: lotKey(parent) })}</span> : undefined}
+          items={[
+            { key: 'parent', label: t('preview.reqParent'), done: parent !== null },
+            { key: 'outputs', label: t('preview.reqOutputs'), done: allValid },
+            { key: 'fits', label: t('preview.reqFits'), done: parent !== null && remainder >= 0n },
+            {
+              key: 'balance',
+              label: t('preview.reqBalanced'),
+              done: parent !== null && allValid && remainder >= 0n,
+            },
+          ]}
+        >
+          {parent && (
+            <div>
+              <dt className="sr-only">{t('preview.outputs')}</dt>
+              {outG.map((g, i) => (
+                <dd
+                  key={i}
+                  className="flex justify-between gap-[12px] font-mono text-[12px] text-fg-muted tnum"
                 >
-                  <Minus aria-hidden />
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-center justify-between gap-[12px]">
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<Plus aria-hidden />}
-            disabled={outs.length >= MAX_SPLIT}
-            title={outs.length >= MAX_SPLIT ? t('split.maxOutputs') : undefined}
-            onClick={() => {
-              setOuts([...outs, '']);
-            }}
+                  <span>{t('preview.outputN', { n: String(i + 1) })}</span>
+                  <span className="text-fg">{g !== null ? `${kgText(g)} kg` : '—'}</span>
+                </dd>
+              ))}
+              <dd className="flex justify-between gap-[12px] font-mono text-[12px] text-fg-muted tnum">
+                <span>{t('preview.remainder', { code: lotKey(parent) })}</span>
+                <span>{kgText(remainder < 0n ? 0n : remainder)} kg</span>
+              </dd>
+            </div>
+          )}
+        </OpPreview>
+      }
+    >
+      <Card className="max-w-[640px]" aria-label={t('titles.split')}>
+        <SectionHeader
+          kicker={t('split.kicker')}
+          title={
+            parent
+              ? t('split.title', { code: lotKey(parent), qty: formatKg(parent.qtyG) })
+              : t('titles.split')
+          }
+        />
+        <FadeUp className="flex flex-col gap-[14px]">
+          <FormField
+            label={t('split.parent')}
+            required
+            error={parent ? rowErrors[parent.id] : null}
           >
-            {t('split.addOutput')}
-          </Button>
-        </div>
-        {parent && (
-          <div
-            className={cn(
-              'flex items-baseline justify-between gap-[12px] rounded-sm border px-[12px] py-[8px] text-text-sm',
-              remainder === 0n
-                ? 'border-ok-border bg-ok-bg text-ok-fg'
-                : 'border-divider text-fg-muted',
+            {(a11y) => (
+              <LotPicker
+                {...a11y}
+                lots={lots}
+                value={parent?.id ?? null}
+                loading={isPending}
+                onChange={(l) => {
+                  setParentId(l.id);
+                }}
+                placeholder={t('shared.picker')}
+                searchPlaceholder={t('shared.search')}
+                emptyText={t('shared.pickerEmpty')}
+              />
             )}
-          >
-            <span>{t('split.remainder', { code: lotKey(parent) })}</span>
-            <span className="font-mono text-[12px] tnum">
-              {kgText(remainder < 0n ? 0n : remainder)} kg
-            </span>
+          </FormField>
+          {parent && (
+            <p className="text-text-xs text-fg-muted">
+              {lotName(parent)} · <i>{parent.material.botanicalName}</i> · {holder(parent)}
+            </p>
+          )}
+          <ul aria-label={t('split.outputs')} className="flex flex-col gap-[10px]">
+            {outs.map((kg, i) => (
+              <li key={i} className="flex items-start gap-[12px]">
+                <FormField
+                  className="flex-1"
+                  label={t('split.outputLabel', { n: String(i + 1) })}
+                  required
+                >
+                  {(a11y) => (
+                    <QtyInput
+                      id={a11y.id}
+                      aria-describedby={a11y['aria-describedby']}
+                      value={kg}
+                      unitSwitch={false}
+                      onChange={(v) => {
+                        setOuts(outs.map((o, j) => (j === i ? v : o)));
+                      }}
+                    />
+                  )}
+                </FormField>
+                {outs.length > 1 && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="mt-[26px]"
+                    aria-label={t('split.removeOutput', { n: String(i + 1) })}
+                    onClick={() => {
+                      setOuts(outs.filter((_, j) => j !== i));
+                    }}
+                  >
+                    <Minus aria-hidden />
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center justify-between gap-[12px]">
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Plus aria-hidden />}
+              disabled={outs.length >= MAX_SPLIT}
+              title={outs.length >= MAX_SPLIT ? t('split.maxOutputs') : undefined}
+              onClick={() => {
+                setOuts([...outs, '']);
+              }}
+            >
+              {t('split.addOutput')}
+            </Button>
           </div>
-        )}
-      </FadeUp>
-      <BalanceFooter
-        inG={inG}
-        lines={parent ? lines : []}
-        ready={parent !== null && allValid}
-        pending={pending}
-        serverError={balanceError}
-        label={t('split.submit', { count: outs.length, n: String(outs.length) })}
-        onSubmit={() => {
-          if (!parent) return;
-          void submit({ lotId: parent.id, outputsKg: outs.map((o) => o.trim()) });
-        }}
-      />
-    </Card>
+          {parent && (
+            <div
+              className={cn(
+                'flex items-baseline justify-between gap-[12px] rounded-sm border px-[12px] py-[8px] text-text-sm',
+                remainder === 0n
+                  ? 'border-ok-border bg-ok-bg text-ok-fg'
+                  : 'border-divider text-fg-muted',
+              )}
+            >
+              <span>{t('split.remainder', { code: lotKey(parent) })}</span>
+              <span className="font-mono text-[12px] tnum">
+                {kgText(remainder < 0n ? 0n : remainder)} kg
+              </span>
+            </div>
+          )}
+        </FadeUp>
+        <BalanceFooter
+          inG={inG}
+          lines={parent ? lines : []}
+          ready={parent !== null && allValid}
+          pending={pending}
+          serverError={balanceError}
+          label={t('split.submit', { count: outs.length, n: String(outs.length) })}
+          onSubmit={() => {
+            if (!parent) return;
+            void submit({ lotId: parent.id, outputsKg: outs.map((o) => o.trim()) });
+          }}
+        />
+      </Card>
+    </OpLayout>
   );
 }
 
@@ -546,228 +671,267 @@ function ProcessForm({ preset }: { preset: string | null }) {
     (out) => `/app/lots/${encodeURIComponent(out.outputs[0]?.code ?? '')}`,
   );
   const head = resolved[0]?.lot;
+  const balanced =
+    resolved.length > 0 &&
+    outG !== null &&
+    lossG.every((g) => g !== null) &&
+    checkBalance({
+      inputs: resolved.map((r) => grams(r.kg) ?? 0n),
+      outputs: [outG],
+      losses: lossG,
+    }).ok;
 
   return (
-    <Card className="max-w-[640px]" aria-label={t('titles.process')}>
-      <SectionHeader
-        kicker={tProc('kicker')}
-        title={
-          head && resolved.length === 1
-            ? tProc('title', { code: lotKey(head), qty: formatKg(head.qtyG) })
-            : t('titles.process')
-        }
-      />
-      <FadeUp className="flex flex-col gap-[16px]">
-        <div>
-          <ul aria-label={tProc('inputs')}>
-            {resolved.map((r) => (
-              <LotRow
-                key={r.id}
-                lot={r.lot}
-                holder={holder(r.lot)}
-                error={rowErrors[r.id]}
-                onRemove={() => {
-                  setInputs(rows.filter((x) => x.id !== r.id));
-                }}
-              >
-                <QtyInput
-                  aria-label={tProc('takeFrom', { code: lotKey(r.lot) })}
-                  className="ml-auto w-[120px] shrink-0 sm:w-[150px]"
-                  value={r.kg}
-                  unitSwitch={false}
-                  hideHelper
-                  onChange={(v) => {
-                    setInputs(rows.map((x) => (x.id === r.id ? { ...x, kg: v } : x)));
+    <OpLayout
+      aside={
+        <OpPreview
+          lot={head}
+          form={outputForm}
+          grams={outG}
+          meta={
+            head ? (
+              <span>
+                {resolved.length === 1
+                  ? t('preview.fromLot', { code: lotKey(head) })
+                  : t('preview.fromLots', { n: String(resolved.length) })}
+              </span>
+            ) : undefined
+          }
+          items={[
+            {
+              key: 'inputs',
+              label: t('preview.reqInputs'),
+              done: resolved.length > 0 && inputsValid,
+            },
+            { key: 'steps', label: t('preview.reqSteps'), done: steps.length > 0 },
+            { key: 'form', label: t('preview.reqForm'), done: outputForm !== null },
+            { key: 'qty', label: t('preview.reqOutputQty'), done: outG !== null && outG > 0n },
+            { key: 'balance', label: t('preview.reqBalanced'), done: balanced },
+          ]}
+        />
+      }
+    >
+      <Card className="max-w-[640px]" aria-label={t('titles.process')}>
+        <SectionHeader
+          kicker={tProc('kicker')}
+          title={
+            head && resolved.length === 1
+              ? tProc('title', { code: lotKey(head), qty: formatKg(head.qtyG) })
+              : t('titles.process')
+          }
+        />
+        <FadeUp className="flex flex-col gap-[16px]">
+          <div>
+            <ul aria-label={tProc('inputs')}>
+              {resolved.map((r) => (
+                <LotRow
+                  key={r.id}
+                  lot={r.lot}
+                  holder={holder(r.lot)}
+                  error={rowErrors[r.id]}
+                  onRemove={() => {
+                    setInputs(rows.filter((x) => x.id !== r.id));
                   }}
-                />
-              </LotRow>
-            ))}
-          </ul>
-          <LotPicker
-            className="mt-[8px]"
-            aria-label={tProc('addInput')}
-            lots={lots}
-            value={null}
-            exclude={rows.map((r) => r.id)}
-            loading={isPending}
-            onChange={(l) => {
-              setInputs([...rows, { id: l.id, kg: kgText(gramsOf(l)) }]);
-            }}
-            placeholder={tProc('addInput')}
-            searchPlaceholder={t('shared.search')}
-            emptyText={t('shared.pickerEmpty')}
-          />
-        </div>
-
-        <fieldset>
-          <legend className="mb-[8px] text-text-sm font-medium text-fg">{tProc('steps')}</legend>
-          <div className="flex flex-wrap gap-[6px]">
-            {STEPS.map((s) => {
-              const on = steps.includes(s);
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    setSteps(on ? steps.filter((x) => x !== s) : [...steps, s]);
-                  }}
-                  className={cn(
-                    'inline-flex h-[32px] items-center gap-[4px] rounded-pill border px-[12px] text-text-xs font-medium transition-[color,background-color,border-color,transform] duration-[var(--dur-1)] active:scale-[0.98] reduced:active:scale-100 pointer-coarse:h-[44px]',
-                    on
-                      ? 'border-ok-border bg-ok-bg text-ok-fg'
-                      : 'border-border text-fg-muted hover:text-fg',
-                  )}
                 >
-                  {tProc(`step.${s}`)}
-                  {on && <span aria-hidden>✓</span>}
-                </button>
-              );
-            })}
+                  <QtyInput
+                    aria-label={tProc('takeFrom', { code: lotKey(r.lot) })}
+                    className="ml-auto w-[120px] shrink-0 sm:w-[150px]"
+                    value={r.kg}
+                    unitSwitch={false}
+                    hideHelper
+                    onChange={(v) => {
+                      setInputs(rows.map((x) => (x.id === r.id ? { ...x, kg: v } : x)));
+                    }}
+                  />
+                </LotRow>
+              ))}
+            </ul>
+            <LotPicker
+              className="mt-[8px]"
+              aria-label={tProc('addInput')}
+              lots={lots}
+              value={null}
+              exclude={rows.map((r) => r.id)}
+              loading={isPending}
+              onChange={(l) => {
+                setInputs([...rows, { id: l.id, kg: kgText(gramsOf(l)) }]);
+              }}
+              placeholder={tProc('addInput')}
+              searchPlaceholder={t('shared.search')}
+              emptyText={t('shared.pickerEmpty')}
+            />
           </div>
-        </fieldset>
 
-        <div className="grid gap-[16px] sm:grid-cols-2">
-          <FormField label={tProc('outputForm')} required>
-            {(a11y) => (
-              <Select
-                value={outputForm ?? undefined}
-                onValueChange={(v) => {
-                  setOutputForm(v as Form);
-                }}
-              >
-                <SelectTrigger {...a11y} className="w-full">
-                  <SelectValue placeholder={tProc('outputFormPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {FORMS.map((f) => (
-                    <SelectItem key={f} value={f}>
-                      {tForm(f)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </FormField>
-          <FormField label={tProc('outputQty')} required>
-            {(a11y) => (
-              <QtyInput
-                id={a11y.id}
-                aria-describedby={a11y['aria-describedby']}
-                value={outKg}
-                unitSwitch={false}
-                onChange={(v) => {
-                  setOutKg(v);
-                }}
-              />
-            )}
-          </FormField>
-        </div>
-        {yieldPct !== null && (
-          <Readout size="sm" label={tProc('yield')} value={yieldPct} unit="%" animate="roll" />
-        )}
+          <fieldset>
+            <legend className="mb-[8px] text-text-sm font-medium text-fg">{tProc('steps')}</legend>
+            <div className="flex flex-wrap gap-[6px]">
+              {STEPS.map((s) => {
+                const on = steps.includes(s);
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setSteps(on ? steps.filter((x) => x !== s) : [...steps, s]);
+                    }}
+                    className={cn(
+                      'inline-flex h-[32px] items-center gap-[4px] rounded-pill border px-[12px] text-text-xs font-medium transition-[color,background-color,border-color,transform] duration-[var(--dur-1)] active:scale-[0.98] reduced:active:scale-100 pointer-coarse:h-[44px]',
+                      on
+                        ? 'border-ok-border bg-ok-bg text-ok-fg'
+                        : 'border-border text-fg-muted hover:text-fg',
+                    )}
+                  >
+                    {tProc(`step.${s}`)}
+                    {on && <span aria-hidden>✓</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
-        <fieldset>
-          <legend className="mb-[8px] text-text-sm font-medium text-fg">{tProc('losses')}</legend>
-          <ul className="flex flex-col gap-[10px]">
-            {losses.map((l, i) => (
-              <li key={i} className="grid grid-cols-[1fr_150px_auto] items-start gap-[8px]">
+          <div className="grid gap-[16px] sm:grid-cols-2">
+            <FormField label={tProc('outputForm')} required>
+              {(a11y) => (
                 <Select
-                  value={l.category}
+                  value={outputForm ?? undefined}
                   onValueChange={(v) => {
-                    setLosses(
-                      losses.map((x, j) => (j === i ? { ...x, category: v as LossCategory } : x)),
-                    );
+                    setOutputForm(v as Form);
                   }}
                 >
-                  <SelectTrigger
-                    className="w-full"
-                    aria-label={tProc('lossCategoryLabel', { n: String(i + 1) })}
-                  >
-                    <SelectValue />
+                  <SelectTrigger {...a11y} className="w-full">
+                    <SelectValue placeholder={tProc('outputFormPlaceholder')} />
                   </SelectTrigger>
                   <SelectContent>
-                    {PROCESS_LOSSES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {tProc(`lossCategory.${c}`)}
+                    {FORMS.map((f) => (
+                      <SelectItem key={f} value={f}>
+                        {tForm(f)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+              )}
+            </FormField>
+            <FormField label={tProc('outputQty')} required>
+              {(a11y) => (
                 <QtyInput
-                  aria-label={tProc('lossQtyLabel', { n: String(i + 1) })}
-                  value={l.kg}
+                  id={a11y.id}
+                  aria-describedby={a11y['aria-describedby']}
+                  value={outKg}
                   unitSwitch={false}
-                  hideHelper
                   onChange={(v) => {
-                    setLosses(losses.map((x, j) => (j === i ? { ...x, kg: v } : x)));
+                    setOutKg(v);
                   }}
                 />
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label={tProc('removeLoss', { n: String(i + 1) })}
-                  onClick={() => {
-                    setLosses(losses.filter((_, j) => j !== i));
-                  }}
-                >
-                  <Minus aria-hidden />
-                </Button>
-                {(l.category === 'OTHER' || l.note) && (
-                  <Input
-                    className="col-span-3"
-                    aria-label={tProc('lossNote')}
-                    placeholder={tProc('lossNote')}
-                    maxLength={500}
-                    value={l.note}
-                    onChange={(e) => {
+              )}
+            </FormField>
+          </div>
+          {yieldPct !== null && (
+            <Readout size="sm" label={tProc('yield')} value={yieldPct} unit="%" animate="roll" />
+          )}
+
+          <fieldset>
+            <legend className="mb-[8px] text-text-sm font-medium text-fg">{tProc('losses')}</legend>
+            <ul className="flex flex-col gap-[10px]">
+              {losses.map((l, i) => (
+                <li key={i} className="grid grid-cols-[1fr_150px_auto] items-start gap-[8px]">
+                  <Select
+                    value={l.category}
+                    onValueChange={(v) => {
                       setLosses(
-                        losses.map((x, j) => (j === i ? { ...x, note: e.target.value } : x)),
+                        losses.map((x, j) => (j === i ? { ...x, category: v as LossCategory } : x)),
                       );
                     }}
+                  >
+                    <SelectTrigger
+                      className="w-full"
+                      aria-label={tProc('lossCategoryLabel', { n: String(i + 1) })}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PROCESS_LOSSES.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {tProc(`lossCategory.${c}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <QtyInput
+                    aria-label={tProc('lossQtyLabel', { n: String(i + 1) })}
+                    value={l.kg}
+                    unitSwitch={false}
+                    hideHelper
+                    onChange={(v) => {
+                      setLosses(losses.map((x, j) => (j === i ? { ...x, kg: v } : x)));
+                    }}
                   />
-                )}
-              </li>
-            ))}
-          </ul>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="mt-[8px]"
-            icon={<Plus aria-hidden />}
-            disabled={losses.length >= MAX_LOSSES}
-            onClick={() => {
-              const used = new Set(losses.map((x) => x.category));
-              const next = PROCESS_LOSSES.find((c) => !used.has(c)) ?? 'OTHER';
-              setLosses([...losses, { category: next, kg: '', note: '' }]);
-            }}
-          >
-            {tProc('addLoss')}
-          </Button>
-        </fieldset>
-      </FadeUp>
-      <BalanceFooter
-        inG={inG}
-        lines={resolved.length ? lines : []}
-        ready={ready}
-        pending={pending}
-        serverError={balanceError}
-        label={tProc('submit')}
-        onSubmit={() => {
-          if (!outputForm) return;
-          void submit({
-            inputs: resolved.map((r) => ({ lotId: r.id, qtyKg: r.kg.trim() })),
-            steps,
-            outputForm,
-            outputKg: outKg.trim(),
-            losses: losses.map((l) => ({
-              category: l.category,
-              qtyKg: l.kg.trim(),
-              ...(l.note.trim() && { note: l.note.trim() }),
-            })),
-          });
-        }}
-      />
-    </Card>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={tProc('removeLoss', { n: String(i + 1) })}
+                    onClick={() => {
+                      setLosses(losses.filter((_, j) => j !== i));
+                    }}
+                  >
+                    <Minus aria-hidden />
+                  </Button>
+                  {(l.category === 'OTHER' || l.note) && (
+                    <Input
+                      className="col-span-3"
+                      aria-label={tProc('lossNote')}
+                      placeholder={tProc('lossNote')}
+                      maxLength={500}
+                      value={l.note}
+                      onChange={(e) => {
+                        setLosses(
+                          losses.map((x, j) => (j === i ? { ...x, note: e.target.value } : x)),
+                        );
+                      }}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-[8px]"
+              icon={<Plus aria-hidden />}
+              disabled={losses.length >= MAX_LOSSES}
+              onClick={() => {
+                const used = new Set(losses.map((x) => x.category));
+                const next = PROCESS_LOSSES.find((c) => !used.has(c)) ?? 'OTHER';
+                setLosses([...losses, { category: next, kg: '', note: '' }]);
+              }}
+            >
+              {tProc('addLoss')}
+            </Button>
+          </fieldset>
+        </FadeUp>
+        <BalanceFooter
+          inG={inG}
+          lines={resolved.length ? lines : []}
+          ready={ready}
+          pending={pending}
+          serverError={balanceError}
+          label={tProc('submit')}
+          onSubmit={() => {
+            if (!outputForm) return;
+            void submit({
+              inputs: resolved.map((r) => ({ lotId: r.id, qtyKg: r.kg.trim() })),
+              steps,
+              outputForm,
+              outputKg: outKg.trim(),
+              losses: losses.map((l) => ({
+                category: l.category,
+                qtyKg: l.kg.trim(),
+                ...(l.note.trim() && { note: l.note.trim() }),
+              })),
+            });
+          }}
+        />
+      </Card>
+    </OpLayout>
   );
 }

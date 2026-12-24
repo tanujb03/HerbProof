@@ -60,7 +60,8 @@
     "edit": "Edit",
     "cancel": "Cancel",
     "confirm": "Confirm",
-    "copyCode": "Copy error code"
+    "copyCode": "Copy error code",
+    "requirementMet": "done"
   },
   "status": {
     "lot": {
@@ -823,6 +824,22 @@
       "description": "Every operation must balance to the gram before it can be saved.",
       "typeLabel": "Operation type",
       "noRole": "Your role can’t run operations. Ask an admin for the Processor or QA manager role."
+    },
+    "preview": {
+      "fromLots": "From {n} lots",
+      "fromLot": "From {code}",
+      "outputs": "Outputs",
+      "outputN": "Output {n}",
+      "remainder": "Stays in {code}",
+      "reqTwoLots": "At least 2 lots",
+      "reqParent": "Lot to split",
+      "reqOutputs": "Every output > 0",
+      "reqFits": "Outputs fit in the lot",
+      "reqInputs": "Input lots, each within what it holds",
+      "reqSteps": "Process steps",
+      "reqForm": "Output form",
+      "reqOutputQty": "Output quantity > 0",
+      "reqBalanced": "Mass balance: balanced"
     }
   },
   "transfers": {
