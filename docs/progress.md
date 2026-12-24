@@ -281,6 +281,9 @@ Left for the owner: `D:\Tools\to-delete\` (1.4 GB: a partial pnpm store copy and
 - **P63 · route + type switch:** `/app/operations` (the sidebar link) redirects to `/app/operations/new`; one card per type, with tabs for the types the user's roles allow (merge PROCESSOR/QA_MANAGER, split +COLLECTOR, process PROCESSOR). URL presets: `lots=CODE,CODE` (merge, from the lots bulk bar) and `lot=CODE` (split/process).
 - **P63 · empty balance:** with no inputs the MassBalanceBar would read BALANCED (0 = 0); a dashed hint "Choose the input lots to see the mass balance." takes its place and submit stays disabled.
 - **P63 · process inputs:** the API accepts several inputs with partial quantities; the form supports that (rows with a QtyInput, default = the whole lot). Losses offer the process categories only (no transit categories).
+- **P64 · route segment:** `/app/transfers/[id]` accepts a transfer code or id (My Work links use the id, the list links use the code).
+- **P64 · dispatch extras:** the dialog also offers the optional carrier reference and condition note that `transfer.dispatch` accepts; the read-back step is unchanged.
+- **P64 · after receipt / for the sender:** the same page shows the outcome read-only (received, damaged, shortage, times, carrier, note); the sender can cancel while the transfer is in transit (confirm dialog). The tab counts are the open (DISPATCHED) transfers per direction, from `transfer.summary`.
 
 ## P95 production checklist (collected)
 Things to do in production during P95, gathered from earlier prompts:
@@ -295,6 +298,7 @@ Things to do in production during P95, gathered from earlier prompts:
 
 - **Screen 05 (onboarding), 23 Dec:** "onboarding is reachable from Settings" waits for the Settings screen (P72); the message `settings.onboarding` is ready. Site types and the missing village/town field follow the API (see Deviations P58).
 - **Screen 07 (lots list), 24 Dec:** the preview rail shows at ≥ 1280 px *and* when the list area is ≥ 1060 px (five-column table ~700 px + 16 px gap + 340 px rail). At exactly 1280 with the sidebar expanded the list area is ~984 px: with the rail the table clipped its Updated column and wrapped quantities, so there the rows open the lot instead. With the sidebar collapsed at 1280, and at 1440, the rail shows. The spec says only "≥ 1280 px".- **Screens 10–12 (operations), 24 Dec:** the kicker is `[ PROCESSING ]` (v1.4 shell pattern, `shell.kicker.processing`); the canvas shows `[ Operations ]`. The canvas card numbers ("10 · Merge") are artboard ids and are not shown; each card has a mono kicker (MERGE / SPLIT / PROCESS). The merge output preview reads "OUTPUT · new lot · 65.750 kg · whole inputs only" (the code is assigned on save). The yield readout has no spec band to compare with, so the saffron/MI-16 out-of-spec flip does not apply; the child chips' pop-in is not shown because success navigates to the new lot (spec: toast + navigate).
+- **Screens 13–14 (transfers), 24 Dec:** the receive page has a page header ("Receive transfer", `[ MOVEMENT ]`) above the card the canvas shows alone; the route line (origin → destination, truck while in transit) is drawn by masking the dashed line with the MI-23 path draw, because `DrawPath` draws a solid stroke.
 
 ---
 
@@ -698,6 +702,13 @@ Tests: lint ✓ typecheck ✓ tests ✓ (web 149, api lab/transfers/matrix 183) 
 Deviations: see Deviations (09b new read queries, P63 ×5).
 Design drift: screens 10–12 (logged).
 Next: P64
+
+### P64 · Transfers + receive
+Changes: routes `app/[locale]/app/transfers/{page,[id]/page}.tsx`; `features/transfers/{TransfersListPage,DispatchDialog,TransferPage}` (`receiveMath`); `components/domain/{TabLabel,FileDrop}` (+ `FileDrop.test.tsx`); `lib/api/hooks` `useApiInfinite` (cursor lists); messages `transfers.*` additions (en/hi/mr).
+Tests: lint ✓ typecheck ✓ tests ✓ (web 151) · live: Processor dispatches LOT-2026-000461 to Manufacturer X (partner list = ACTIVE links only; read-back "Send 40.000 kg of LOT-2026-000461 to Manufacturer X?") → TR-2026-000139, Outgoing row In transit, sender view with Cancel transfer; QA Manufacturer X: Incoming 1, receive 37 + 2 damaged → Shortage 1.000 kg (warn), button "Receive with discrepancy", disabled until the note is filled, 5 kg damaged → disabled (rule), torn-sacks.png uploaded (DECLARED) → "TR-2026-000139 received.", status Received with discrepancy. Found and fixed in the browser: the route line (dash pattern vs. path draw; zero-height mask box). Screenshots `p64-*`.
+Deviations: see Deviations (P64 ×3).
+Design drift: screens 13–14 (logged).
+Next: P65
 
 ### Next session starts here
 1. `df -h /c /d` and free RAM (24 Dec end: C: 13 GB, D: 29 GB; RAM is shared with up to four Claude terminals). WSL is capped by `%USERPROFILE%\.wslconfig` (6 GB, 8 CPUs, 2 GB swap on D:). Start Docker Desktop if it's off, then `docker compose -f infra/docker-compose.yml up -d`.

@@ -821,7 +821,7 @@
   "transfers": {
     "list": {
       "title": "Transfers",
-      "description": "Lots moving between your organisation and its partners.",
+      "description": "Lots moving between your organisation and partners.",
       "tabs": {
         "incoming": "Incoming",
         "outgoing": "Outgoing"
@@ -842,7 +842,9 @@
       "empty": {
         "incoming": "Nothing is on its way to you.",
         "outgoing": "You haven’t dispatched any lots yet."
-      }
+      },
+      "to": "→ {org}",
+      "from": "← {org}"
     },
     "dispatch": {
       "title": "Dispatch a lot",
@@ -853,7 +855,12 @@
       "readback": "Send {qty} of {code} to {org}?",
       "back": "Back",
       "confirm": "Dispatch",
-      "dispatched": "{code} dispatched."
+      "dispatched": "{code} dispatched.",
+      "partnerPlaceholder": "Choose a partner",
+      "carrier": "Carrier or vehicle reference",
+      "condition": "Condition at dispatch",
+      "optional": "Optional",
+      "next": "Review"
     },
     "receive": {
       "title": "Receive",
@@ -871,12 +878,25 @@
       "cancel": "Cancel",
       "receive": "Receive",
       "receiveDiscrepancy": "Receive with discrepancy",
-      "received": "{code} received."
+      "received": "{code} received.",
+      "pageTitle": "Receive transfer",
+      "shortageComputed": "Shortage (computed)",
+      "evidence": "Add photos or documents of the delivery",
+      "uploading": "Uploading…",
+      "ruleLong": "Rule: received + damaged ≤ dispatched. Whole-lot transfers only; holder changes on receipt."
     },
     "cancel": {
       "action": "Cancel transfer",
       "confirm": "Cancel this transfer? The lot stays with you.",
       "cancelled": "Transfer cancelled."
+    },
+    "detail": {
+      "title": "Transfer",
+      "description": "{code} · {from} → {to}",
+      "dispatchedAt": "Dispatched",
+      "receivedAt": "Received",
+      "carrier": "Carrier",
+      "keep": "Keep it"
     }
   },
   "lab": {

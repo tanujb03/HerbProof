@@ -2,8 +2,15 @@
 
 // Generic TanStack wrappers (P54). Feature hooks (`features/*/hooks.ts`) call these with their own
 // invalidation lists. A successful command: emit on the command bus, invalidate, rotate the key.
-import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type UseQueryOptions,
+} from '@tanstack/react-query';
+import { useCallback, useMemo, useState } from 'react';
 import { v7 as uuidv7 } from 'uuid';
 
 import { commandBus } from '@/lib/commandBus';
@@ -63,4 +70,30 @@ export function useCommand<N extends CommandName>(
     },
   });
   return { ...mutation, idempotencyKey };
+}
+
+/** Cursor-paged list query (`{ items, nextCursor }`): "Showing n" + Load more. */
+export function useApiInfinite<
+  N extends QueryName,
+  Item = Queries[N]['output'] extends { items: (infer I)[] } ? I : never,
+>(name: N, input: Queries[N]['input'], options: { enabled?: boolean } = {}) {
+  const q = useInfiniteQuery<
+    Queries[N]['output'],
+    ApiError,
+    InfiniteData<Queries[N]['output']>,
+    ReturnType<typeof keyOf<N>>,
+    string
+  >({
+    queryKey: keyOf(name, input),
+    queryFn: ({ pageParam, signal }) =>
+      apiQuery(name, { ...input, ...(pageParam && { cursor: pageParam }) }, { signal }),
+    initialPageParam: '',
+    getNextPageParam: (last) => (last as { nextCursor?: string | null }).nextCursor ?? undefined,
+    enabled: options.enabled ?? true,
+  });
+  const items = useMemo(
+    () => (q.data?.pages ?? []).flatMap((p) => (p as unknown as { items: Item[] }).items),
+    [q.data],
+  );
+  return { ...q, items };
 }
