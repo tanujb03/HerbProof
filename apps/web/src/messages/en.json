@@ -1085,7 +1085,8 @@
       "confirmTitle": "Submit with missing results?",
       "keepEditing": "Keep editing",
       "submitAnyway": "Submit anyway",
-      "amendStartedLab": "Amendment started: a new draft version is open for the technician."
+      "amendStartedLab": "Amendment started: a new draft version is open for the technician.",
+      "saveBeforeSubmit": "The latest changes aren’t saved yet. Save the draft, then submit."
     },
     "signoff": {
       "title": "Sign-off",

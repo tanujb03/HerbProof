@@ -187,7 +187,9 @@ export const testOrderSummary = defineQuery({
           where: { status: 'SIGNED', signedAt: { gte: weekAgo }, testOrder: mine },
         }),
         db.resultSet.findMany({
+          // One turnaround per order: its first signature is always version 1 (amendments are v2+).
           where: {
+            version: 1,
             status: { in: ['SIGNED', 'SUPERSEDED'] },
             signedAt: { not: null },
             testOrder: mine,

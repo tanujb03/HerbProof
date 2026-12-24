@@ -39,8 +39,14 @@ const TABS = ['all', 'new', 'in_progress', 'returned', 'signed'] as const;
 type Tab = (typeof TABS)[number];
 const DECIDERS: readonly Role[] = ['LAB_TECH', 'LAB_SIGNATORY'];
 
-export const orderHref = (o: Pick<TestOrderDTO, 'code' | 'status'>, roles: readonly Role[]) =>
-  o.status === 'SUBMITTED' && roles.includes('LAB_SIGNATORY') && !roles.includes('LAB_TECH')
+export const orderHref = (
+  o: Pick<TestOrderDTO, 'code' | 'status' | 'latestResultSet'>,
+  roles: readonly Role[],
+) =>
+  // A first submission (order SUBMITTED) or a submitted amendment (order stays SIGNED).
+  (o.status === 'SUBMITTED' || o.latestResultSet?.status === 'SUBMITTED') &&
+  roles.includes('LAB_SIGNATORY') &&
+  !roles.includes('LAB_TECH')
     ? `/app/lab/signoff/${encodeURIComponent(o.code)}`
     : `/app/lab/orders/${encodeURIComponent(o.code)}`;
 

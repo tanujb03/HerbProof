@@ -110,8 +110,10 @@ function ResultsScreen({ order }: { order: TestOrderDTO }) {
   const shown = version ?? latest?.version ?? null;
   const rs = useApiQuery(
     'resultSet.get',
-    { testOrderId: order.id, ...(shown !== null && { version: shown }) },
-    { enabled: latest !== null, retry: false },
+    // Only a version the user picked goes in the key: when the first autosave creates v1, the
+    // query refetches in place and the editor stays mounted (it keeps its own row version).
+    { testOrderId: order.id, ...(version !== null && { version }) },
+    { enabled: latest !== null, retry: false, placeholderData: (prev) => prev },
   );
   const viewingLatest = shown === null || shown === latest?.version;
   const openStatus = latest === null || latest.status === 'DRAFT' || latest.status === 'RETURNED';
@@ -161,7 +163,7 @@ function ResultsScreen({ order }: { order: TestOrderDTO }) {
         <CardSkeleton lines={6} />
       ) : (
         <ResultsEditor
-          key={`${order.id}:${String(shown)}:${String(rs.data?.rowVersion ?? 0)}:${editable ? 'e' : 'r'}`}
+          key={`${order.id}:${String(version ?? 'latest')}:${editable ? 'e' : 'r'}`}
           order={order}
           set={rs.data ?? null}
           editable={editable}
@@ -342,6 +344,11 @@ function ResultsEditor({
   const doSubmit = async () => {
     setSubmitError(null);
     await saveNow();
+    // Never submit something other than what is on screen: the last save must hold this draft.
+    if (lastSaved.current !== latestDraft.current) {
+      setSubmitError(t('saveBeforeSubmit'));
+      return;
+    }
     if (!setId.current || rowVersion.current === undefined || !coa) return;
     try {
       await submit.mutateAsync({

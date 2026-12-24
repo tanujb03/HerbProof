@@ -286,7 +286,7 @@ async function history(w: World) {
   }));
 
   await pool(
-    groups.map((group) => async () => {
+    groups.map((group, g) => async () => {
       const lots = await pool(
         group.map((l) => () => declare(l.org, w, l.material, l.qty, l.date, l.org)),
         3,
@@ -300,7 +300,8 @@ async function history(w: World) {
       const merged = (
         await run<OpOut>('operation.merge', { lotIds: lots.map((l) => l.id) }, as('sunil', 'agg'))
       ).outputs[0];
-      if (merged) powders.push(await toPowderAtY(merged.lotId, group[0]?.material, lots));
+      // Three of the five merged lots go on to powder at Manufacturer Y (lab history).
+      if (merged && g < 3) powders.push(await toPowderAtY(merged.lotId, group[0]?.material, lots));
     }),
     2,
   );
@@ -366,7 +367,7 @@ const HISTORY_RESULTS = (pb: string) => [
   ok('ALCOHOL_SOLUBLE_EXTRACTIVE', '16', '%', 'Gravimetric'),
   ok('WATER_SOLUBLE_EXTRACTIVE', '22', '%', 'Gravimetric'),
   ok('PB', pb, 'ppm', 'ICP-MS'),
-  { code: 'CD', loq: '0.2', unit: 'ppm', method: 'ICP-MS', valueText: '<0.2' },
+  { code: 'CD', loq: '0.2', unit: 'ppm', method: 'ICP-MS', valueText: '< LOQ' },
   ok('AS', '0.6', 'ppm', 'ICP-MS'),
   ok('HG', '0.03', 'ppm', 'ICP-MS'),
   ok('TAMC', '4100', 'cfu/g', 'Plate count'),
@@ -374,7 +375,7 @@ const HISTORY_RESULTS = (pb: string) => [
 ];
 
 /**
- * Manufacturer Y's lab history (v1.3 density, screens 15–16): 12 samples on the five history
+ * Manufacturer Y's lab history (v1.3 density, screens 15–16): 11 samples on the five history
  * powders, spread over every stage — not sent (with and without an order), new at Shree Labs, in
  * progress, submitted for signing, returned, and signed (one non-conforming). Deterministic.
  */
@@ -391,7 +392,6 @@ async function labHistory(
     'ACCEPTED',
     'SUBMITTED',
     'RETURNED',
-    'SIGNED',
     'SIGNED',
     'SIGNED',
     'SIGNED_FAIL',

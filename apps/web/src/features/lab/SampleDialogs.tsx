@@ -254,6 +254,8 @@ export function RequestTestForm({ target, onDone }: { target: SampleTarget; onDo
   const [labOrgId, setLabOrgId] = useState<string | null>(null);
   const [versionId, setVersionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Once the order exists, a retry only sends the sample (never a second request).
+  const [created, setCreated] = useState<{ id: string; code: string } | null>(null);
   const request = useLabCommand('testOrder.request');
   const send = useLabCommand('sample.send');
 
@@ -261,13 +263,18 @@ export function RequestTestForm({ target, onDone }: { target: SampleTarget; onDo
     if (!labOrgId || !versionId) return;
     setError(null);
     try {
-      const res = await request.mutateAsync({
-        sampleId: target.sampleId,
-        labOrgId,
-        specVersionId: versionId,
-      });
-      await send.mutateAsync({ sampleId: target.sampleId, testOrderId: res.data.id });
-      notify.success(t('requested', { code: res.data.code }));
+      let order = created;
+      if (!order) {
+        const res = await request.mutateAsync({
+          sampleId: target.sampleId,
+          labOrgId,
+          specVersionId: versionId,
+        });
+        order = { id: res.data.id, code: res.data.code };
+        setCreated(order);
+      }
+      await send.mutateAsync({ sampleId: target.sampleId, testOrderId: order.id });
+      notify.success(t('requested', { code: order.code }));
       onDone();
     } catch (e) {
       setError(errorText(e).text);
@@ -335,7 +342,7 @@ export function RequestTestForm({ target, onDone }: { target: SampleTarget; onDo
           {t('later')}
         </Button>
         <Button
-          disabled={!labOrgId || !versionId}
+          disabled={!created && (!labOrgId || !versionId)}
           loading={request.isPending || send.isPending}
           onClick={() => void submit()}
         >

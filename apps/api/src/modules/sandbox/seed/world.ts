@@ -26,7 +26,7 @@ export interface World {
 export const STORY_TEST_ORDER = 'TO-2026-000041';
 
 /** The history group materials that go on to Manufacturer Y's lab history (story.ts `history`). */
-export const HISTORY_LAB_MATERIALS = ['giloy', 'tulsi', 'brahmi', 'amla', 'haritaki'] as const;
+export const HISTORY_LAB_MATERIALS = ['giloy', 'tulsi', 'brahmi'] as const;
 
 /**
  * Delete every row that belongs to the sandbox orgs, in foreign-key order, in one transaction.

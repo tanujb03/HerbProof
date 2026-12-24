@@ -756,6 +756,9 @@ Deviations: see Deviations (P68 ×4).
 Design drift: screen 18 (logged; owner decision on press-and-hold).
 Next: chapter 09b close-out (code review, report)
 
+### Chapter 09b code review (24 Dec)
+`/code-review medium` on `b745275..HEAD`: 6 findings, all confirmed and fixed: seeded history CD used `<0.2` instead of `< LOQ` (signed samples evaluated INCOMPLETE); submit could send a stale set after a failed save (now refuses unless the last save holds the on-screen draft); the first autosave on a new order remounted the editor and dropped typing (the result-set query key now carries only a user-picked version, with placeholder data); a failed `sample.send` after a successful request led to a second request (the created order is kept and only the send retried); median turnaround counted versions, not orders (now version 1 only); a submitted amendment opened the results page instead of sign-off for a signatory. The lab history was also trimmed to 3 powders / 11 samples for reset-time margin. Verified live: first autosave keeps values and focus; seeded signed orders PASS (one FAIL by design). Tests: eslint-config 12, shared 91, web 164, api 599 — all passing; reset 3.9 / 3.1 / 2.3 / 2.9 s in the full run. The local `< 5 s` reset check is noisy on this machine: earlier runs today hit 5.3–6.3 s on a cold first reset, and the pre-chapter seed measured the same way also failed once (7.1 s) before passing; CI's limit is 15 s.
+
 ### Next session starts here
 1. `df -h /c /d` and free RAM (24 Dec end: C: 13 GB, D: 29 GB; RAM is shared with up to four Claude terminals). WSL is capped by `%USERPROFILE%\.wslconfig` (6 GB, 8 CPUs, 2 GB swap on D:). Start Docker Desktop if it's off, then `docker compose -f infra/docker-compose.yml up -d`.
 2. Chapter 09a is complete and pushed (through the `effect` pin commit). Check CI with `gh run list --limit 3`; the owner authorised pushing `main` once local tests pass.
