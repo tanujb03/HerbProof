@@ -189,6 +189,9 @@ importers:
       cmdk:
         specifier: 1.1.1
         version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      d3-contour:
+        specifier: 4.0.3
+        version: 4.0.3
       lucide-react:
         specifier: 1.94.0
         version: 1.94.0(@types/react@19.3.3)(react@19.3.1)
@@ -213,6 +216,9 @@ importers:
       react-hook-form:
         specifier: 7.94.0
         version: 7.94.0(@types/react@19.3.3)(react@19.3.1)
+      simplex-noise:
+        specifier: 4.0.3
+        version: 4.0.3
       sonner:
         specifier: 2.0.8
         version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -250,6 +256,9 @@ importers:
       '@testing-library/user-event':
         specifier: 14.6.14
         version: 14.6.14(@testing-library/dom@10.4.2)
+      '@types/d3-contour':
+        specifier: 3.0.6
+        version: 3.0.6
       '@types/node':
         specifier: 24.19.4
         version: 24.19.4
@@ -6815,6 +6824,9 @@ packages:
   simple-git-hooks@2.14.0:
     resolution: {integrity: sha512-kkTORPAuxQz2g1QUuN0J8yGWT28tjGBfPOdJ4xT7Vbeu30veKUZQIoID2qGgCDAakaQn59UeZJJ4cFGB8PVP2A==}
     hasBin: true
+
+  simplex-noise@4.0.3:
+    resolution: {integrity: sha512-qSE2I4AngLQG7BXqoZj51jokT4WUXe8mOBrvfOXpci8+6Yu44+/dD5zqDpOx3Ux792eamTd2lLcI8jqFntk/lg==}
 
   sonic-boom@4.2.1:
     resolution: {integrity: sha512-w6AxtubXa2wTXAUsZMMWERrsIRAdrK0Sc+FUytWvYAhBJLyuI4llrMIC1DtlNSdI99EI86KZum2MMq3EAZlF9Q==}
@@ -14474,6 +14486,8 @@ snapshots:
   signal-exit@4.1.0: {}
 
   simple-git-hooks@2.14.0: {}
+
+  simplex-noise@4.0.3: {}
 
   sonic-boom@4.2.1:
     dependencies:

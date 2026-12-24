@@ -537,6 +537,10 @@
     animation: none !important;
     stroke-dashoffset: 0;
   }
+  /* The recall path stays dashed, without the marching (screen 21). */
+  .recall-edge {
+    animation: none !important;
+  }
 }
 [data-motion='reduce'] *,
 [data-motion='reduce'] *::before,

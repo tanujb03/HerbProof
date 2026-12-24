@@ -5,6 +5,7 @@ import { lineageUpstream } from '../../generated/prisma/sql/lineageUpstream.js';
 import { recallImpact } from '../../generated/prisma/sql/recallImpact.js';
 
 import { cachedImpact, storeImpact } from './cache.js';
+import { ONE, downstreamShares } from './shares.js';
 
 import type { Db } from '../../core/command/types.js';
 import type { Tx } from '../../db/tx.js';
@@ -115,4 +116,28 @@ export async function testedChain(db: Db | Tx, lotId: string): Promise<string[]>
     chain.push(id);
   }
   return chain;
+}
+
+/**
+ * For every lot downstream of `rootLotId`'s source lots (its furthest ancestors, or the root itself
+ * when it has none): the share of that lot that came from those sources (fixed point, ONE = 100 %).
+ * The recall impact table shows it as "Contribution".
+ */
+export async function sourceShares(db: Db | Tx, rootLotId: string): Promise<Map<string, bigint>> {
+  const up = await upstreamEdges(db, rootLotId);
+  const parents = new Set(up.map((e) => e.parent));
+  const children = new Set(up.map((e) => e.child));
+  const sources = up.length === 0 ? [rootLotId] : [...parents].filter((p) => !children.has(p));
+  const total = new Map<string, bigint>();
+  for (const s of sources) {
+    const down = await downstreamEdges(db, s);
+    const shares = downstreamShares(
+      s,
+      down,
+      await inflowOf(db, [...new Set(down.map((e) => e.child))]),
+    );
+    for (const [id, v] of shares) total.set(id, (total.get(id) ?? 0n) + v);
+  }
+  for (const [id, v] of total) if (v > ONE) total.set(id, ONE);
+  return total;
 }

@@ -133,6 +133,66 @@ describe('lineage.trace', () => {
   });
 });
 
+describe('lineage.trace scope IMPACT + contribution (screen 21)', () => {
+  it('brings in sister lots with their edges; contribution = share from the root’s source lots', async () => {
+    const c = await chain();
+    // Y: another split of M (a sister of X); W: Y (20 kg) merged with an unrelated lot U (30 kg).
+    const y = (
+      (await runCommand('operation.split', { lotId: c.m.lotId, outputsKg: ['20'] }, ctxOf(c.p)))
+        .data as Ops
+    ).outputs[0];
+    const u = await lot(c.p, mat, 30_000n);
+    const w = (
+      (await runCommand('operation.merge', { lotIds: [y?.lotId, u.id] }, ctxOf(c.p))).data as Ops
+    ).outputs[0];
+    if (!y || !w) throw new Error('setup');
+
+    const plain = await trace(c.p, c.z.code);
+    expect(plain.nodes.some((n) => n.lotId === y.lotId)).toBe(false);
+    expect(plain.nodes.every((n) => n.relation !== 'SISTER')).toBe(true);
+
+    const t = (
+      await runQuery(
+        'lineage.trace',
+        { code: c.z.code, direction: 'BOTH', depth: 5, scope: 'IMPACT' },
+        ctxOf(c.p),
+      )
+    ).data as LineageTraceDTO;
+    const by = Object.fromEntries(t.nodes.map((n) => [n.lotId, n]));
+    expect(by[c.z.lotId]).toMatchObject({ relation: 'FOCUS', level: 0 });
+    expect(by[c.m.lotId]).toMatchObject({ relation: 'UP', level: -2 });
+    expect(by[y.lotId]).toMatchObject({
+      relation: 'SISTER',
+      level: -1,
+      contributionShare: '100.0',
+    });
+    expect(by[w.lotId]).toMatchObject({ relation: 'SISTER', level: 0, contributionShare: '40.0' });
+    expect(by[u.id]).toBeUndefined(); // not part of the impact set
+    expect(t.edges.map((e) => `${e.parentLotId}->${e.childLotId}`)).toContain(
+      `${c.m.lotId}->${y.lotId}`,
+    );
+    expect(new Set(t.edges.map((e) => `${e.parentLotId}->${e.childLotId}`)).size).toBe(
+      t.edges.length,
+    );
+
+    const r = await impact(c.p, c.z.code);
+    const share = Object.fromEntries(r.rows.map((x) => [x.lotId, x.contributionShare]));
+    expect(share[c.z.lotId]).toBe('100.0');
+    expect(share[y.lotId]).toBe('100.0');
+    expect(share[w.lotId]).toBe('40.0');
+    expect(share[c.s1.id]).toBe('100.0');
+  });
+
+  it('another org sees sisters as identity and alert only (R12)', async () => {
+    const c = await chain();
+    await runCommand('operation.split', { lotId: c.m.lotId, outputsKg: ['20'] }, ctxOf(c.p));
+    const t = (await runQuery('lineage.trace', { code: c.z.code, scope: 'IMPACT' }, ctxOf(c.q)))
+      .data as LineageTraceDTO;
+    const sister = t.nodes.find((n) => n.relation === 'SISTER');
+    expect(sister).toMatchObject({ own: false, qtyKg: null, status: null });
+  });
+});
+
 describe('lineage.recallImpact', () => {
   it('root ∪ ancestors ∪ their descendants, with counts; foreign rows redacted', async () => {
     const c = await chain();

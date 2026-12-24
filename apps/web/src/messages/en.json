@@ -1276,7 +1276,9 @@
         "alert": "Alert",
         "contribution": "Contribution"
       },
-      "export": "Export impact CSV"
+      "export": "Export impact CSV",
+      "card": "Impact",
+      "notShown": "Held by another organisation"
     },
     "raise": {
       "action": "{count, plural, one {Raise investigation on {n} lot} other {Raise investigation on {n} lots}}",
@@ -1286,13 +1288,35 @@
       "confirmTitle": "Raise an investigation?",
       "confirmBody": "These organisations will be notified:",
       "confirm": "Raise investigation",
-      "raised": "Investigation raised. {n} organisations notified."
+      "raised": "Investigation raised. {n} organisations notified.",
+      "reasonLabel": "Why",
+      "none": "No other organisation holds a related lot: there is nothing to flag.",
+      "r15": "Other organisations’ records are never changed: they get a flag and a notification (R15)."
     },
     "recall": {
       "action": "Recall",
-      "onlyHolder": "Only the organisation holding a lot can recall it."
+      "onlyHolder": "Only the organisation holding a lot can recall it.",
+      "title": "Recall {code}?",
+      "body": "{code} is marked RECALLED for every organisation that can see it. Organisations investigating it are notified. Human-only action.",
+      "reason": "Reason",
+      "done": "{code} recalled."
     },
-    "fitView": "fit view"
+    "fitView": "fit view",
+    "titleCode": "Trace {code}",
+    "description": "Where this lot came from, what it became, and who holds related lots.",
+    "readouts": {
+      "lots": "Lots impacted",
+      "orgs": "Organisations",
+      "onHand": "Your impacted stock"
+    },
+    "landing": {
+      "description": "Pick a lot to see its sources, what it became and what a recall would reach.",
+      "codeLabel": "Lot code",
+      "go": "Trace",
+      "flagged": "Your lots under investigation or recalled",
+      "empty": "None of your lots is under investigation."
+    },
+    "dwell": "it all starts at a root"
   },
   "catalog": {
     "materials": {

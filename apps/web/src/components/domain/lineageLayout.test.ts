@@ -18,6 +18,7 @@ const node = (lotId: string, level: number) => ({
   qtyKg: '10.000',
   alert: 'NONE' as const,
   level,
+  relation: level < 0 ? 'UP' : level > 0 ? 'DOWN' : 'FOCUS',
   contributionShare: '100',
 });
 
@@ -36,6 +37,17 @@ describe('lineage layout', () => {
     expect(filterTrace(trace, 'UP').nodes.map((n) => n.lotId)).toEqual(['u', 'f']);
     expect(filterTrace(trace, 'DOWN').edges.map(edgeId)).toEqual(['f->d']);
     expect(filterTrace(trace, 'BOTH').nodes).toHaveLength(3);
+  });
+
+  it('shows sister lots (IMPACT scope) only in Both', () => {
+    const withSister = {
+      ...trace,
+      nodes: [...trace.nodes, { ...node('s', 0), relation: 'SISTER' }],
+      edges: [...trace.edges, { parentLotId: 'u', childLotId: 's', qtyKg: null }],
+    } as unknown as LineageTraceDTO;
+    expect(filterTrace(withSister, 'UP').nodes.map((n) => n.lotId)).toEqual(['u', 'f']);
+    expect(filterTrace(withSister, 'DOWN').nodes.map((n) => n.lotId)).toEqual(['f', 'd']);
+    expect(filterTrace(withSister, 'BOTH').edges.map(edgeId)).toContain('u->s');
   });
 
   it('lays out left → right with ranksep 80 between 220 px nodes', () => {

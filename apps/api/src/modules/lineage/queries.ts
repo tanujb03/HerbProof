@@ -11,7 +11,7 @@ import { canSeeLot } from '../../core/authz/policies.js';
 import { defineQuery } from '../../core/command/defineQuery.js';
 import { AppError } from '../../core/errors/AppError.js';
 
-import { downstreamEdges, impactRows, inflowOf, upstreamEdges } from './service.js';
+import { downstreamEdges, impactRows, inflowOf, sourceShares, upstreamEdges } from './service.js';
 import { ONE, downstreamShares, toPercent, upstreamShares, type Edge } from './shares.js';
 
 import type { Ctx, Db } from '../../core/command/types.js';
@@ -90,6 +90,33 @@ export const lineageTrace = defineQuery({
     for (const [id, l] of upLevel) place(id, l, -1);
     for (const [id, l] of downLevel) place(id, l, 1);
 
+    // IMPACT: the recall impact set's other lots (sisters: other products of the ancestors), placed
+    // one level below a parent already shown, with the edges among everything shown.
+    const sisters = new Set<string>();
+    let sisterEdges: Edge[] = [];
+    let fromSources = new Map<string, bigint>();
+    if (input.scope === 'IMPACT') {
+      const impact = new Set((await impactRows(db, focus.id)).map((r) => r.id));
+      const inSet = await db.lineageEdge.findMany({
+        where: { parentLotId: { in: [...impact] }, childLotId: { in: [...impact] } },
+        select: { parentLotId: true, childLotId: true, qtyG: true },
+      });
+      const all = inSet.map((e) => ({ parent: e.parentLotId, child: e.childLotId, qtyG: e.qtyG }));
+      // Breadth-first from the lots already placed; a sister keeps its first (shallowest) level.
+      for (let grew = true; grew;) {
+        grew = false;
+        for (const e of all) {
+          const pl = shown.get(e.parent);
+          if (pl === undefined || shown.has(e.child) || Math.abs(pl + 1) > input.depth) continue;
+          shown.set(e.child, pl + 1);
+          sisters.add(e.child);
+          grew = true;
+        }
+      }
+      sisterEdges = all.filter((e) => sisters.has(e.child) || sisters.has(e.parent));
+      fromSources = await sourceShares(db, focus.id);
+    }
+
     const lots = await db.lot.findMany({
       where: { id: { in: [...shown.keys()] } },
       include: {
@@ -102,7 +129,14 @@ export const lineageTrace = defineQuery({
     const nodes = lots.map((l) => {
       const own = ownLot.has(l.id);
       const level = shown.get(l.id) ?? 0;
-      const share = level < 0 ? upShares.get(l.id) : level > 0 ? downShares.get(l.id) : ONE;
+      const sister = sisters.has(l.id);
+      const share = sister
+        ? fromSources.get(l.id)
+        : level < 0
+          ? upShares.get(l.id)
+          : level > 0
+            ? downShares.get(l.id)
+            : ONE;
       return {
         lotId: l.id,
         code: l.code,
@@ -115,12 +149,26 @@ export const lineageTrace = defineQuery({
         qtyKg: own ? gramsToKgString(l.qtyG) : null,
         alert: alertOf({ recalledAt: l.recalledAt, flagged: l.flags.length > 0 }),
         level,
+        relation: sister
+          ? ('SISTER' as const)
+          : level < 0
+            ? ('UP' as const)
+            : level > 0
+              ? ('DOWN' as const)
+              : ('FOCUS' as const),
         contributionShare: toPercent(share ?? 0n),
       };
     });
     nodes.sort((a, b) => a.level - b.level || (a.code ?? '').localeCompare(b.code ?? ''));
-    const edges = [...up, ...down]
+    const seen = new Set<string>();
+    const edges = [...up, ...down, ...sisterEdges]
       .filter((e) => shown.has(e.parent) && shown.has(e.child))
+      .filter((e) => {
+        const k = `${e.parent}->${e.child}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      })
       .map((e) => ({
         parentLotId: e.parent,
         childLotId: e.child,
@@ -144,6 +192,7 @@ export const lineageRecallImpact = defineQuery({
   handler: async (ctx, input, db) => {
     const root = await visibleLotByCode(db, ctx, input.code);
     const rows = await impactRows(db, root.id);
+    const shares = await sourceShares(db, root.id);
     return {
       rootLotId: root.id,
       rows: rows.map((r) => {
@@ -156,6 +205,7 @@ export const lineageRecallImpact = defineQuery({
           status: own ? r.status : null,
           qtyKg: own ? gramsToKgString(r.qty_g) : null,
           alert: alertOf({ recalledAt: r.recalled_at, flagged: r.flagged === true }),
+          contributionShare: toPercent(shares.get(r.id) ?? 0n),
         };
       }),
       counts: { lots: rows.length, orgs: new Set(rows.map((r) => r.holder_org_id)).size },

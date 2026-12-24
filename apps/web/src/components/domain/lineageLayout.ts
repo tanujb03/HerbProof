@@ -14,10 +14,11 @@ export type TraceEdge = LineageTraceDTO['edges'][number];
 export const edgeId = (e: Pick<TraceEdge, 'parentLotId' | 'childLotId'>) =>
   `${e.parentLotId}->${e.childLotId}`;
 
-/** Keep the focus plus upstream (level ≤ 0), downstream (level ≥ 0) or both. */
+/** Keep the focus plus upstream (level ≤ 0), downstream (level ≥ 0) or both (sisters: both only). */
 export function filterTrace(trace: LineageTraceDTO, direction: Direction) {
   const keep = (n: TraceNode) =>
-    direction === 'BOTH' || (direction === 'UP' ? n.level <= 0 : n.level >= 0);
+    direction === 'BOTH' ||
+    (n.relation !== 'SISTER' && (direction === 'UP' ? n.level <= 0 : n.level >= 0));
   const nodes = trace.nodes.filter(keep);
   const ids = new Set(nodes.map((n) => n.lotId));
   const edges = trace.edges.filter((e) => ids.has(e.parentLotId) && ids.has(e.childLotId));

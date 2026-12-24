@@ -37,6 +37,7 @@ const lot = (
   qtyKg: '120.000',
   alert: 'NONE' as const,
   level,
+  relation: level < 0 ? ('UP' as const) : level > 0 ? ('DOWN' as const) : ('FOCUS' as const),
   contributionShare: '50',
   ...extra,
 });

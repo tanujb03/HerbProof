@@ -160,8 +160,7 @@ function Dossier({ d }: { d: DossierDTO }) {
             </Button>
             {isQa && (
               <Button
-                variant="secondary"
-                className="text-bad-fg"
+                variant="danger"
                 icon={<Siren aria-hidden />}
                 onClick={() => {
                   setRaising(true);

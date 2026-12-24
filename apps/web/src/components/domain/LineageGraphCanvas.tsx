@@ -27,8 +27,10 @@ import {
 } from '@xyflow/react';
 import { Maximize, Minus, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 
+import { useReducedMotion } from '@/components/motion/config';
+import { EDGE_GAP_MS, pathDrawDoneMs } from '@/components/motion/PathDraw';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -55,28 +57,35 @@ import { StatusBadge } from './StatusBadge';
 
 import type { LineageTraceDTO } from '@herbproof/shared';
 
-type LotNodeData = { lot: TraceNode; focus: boolean; vertical: boolean };
+type LotNodeData = { lot: TraceNode; focus: boolean; vertical: boolean; flashAtMs: number | null };
 type LotNode = Node<LotNodeData, 'lot'>;
-type QtyEdgeData = { qtyKg: string | null; recall: boolean };
+type QtyEdgeData = { qtyKg: string | null; recall: boolean; recallIndex: number };
 type QtyEdge = Edge<QtyEdgeData, 'qty'>;
 
 const material = (n: TraceNode) =>
   `${n.botanicalName} · ${n.plantPart.toLowerCase()} · ${n.form.toLowerCase()}`;
 
 function LotNodeView({ data }: NodeProps<LotNode>) {
-  const { lot, focus, vertical } = data;
+  const { lot, focus, vertical, flashAtMs } = data;
   const recalled = lot.alert === 'RECALLED';
   const flagged = lot.alert === 'UNDER_INVESTIGATION';
   return (
     <div
       data-focus={focus || undefined}
       data-alert={lot.alert}
-      style={{ width: NODE_W, height: NODE_H }}
+      data-relation={lot.relation}
       className={cn(
         // Content starts below the 4 px top bar (focus / recalled) and fits 76 px with a 2 px border.
         'relative flex flex-col justify-start gap-[4px] overflow-hidden rounded-md border bg-bg-card px-[10px] pb-[4px] pt-[8px] shadow-1',
         focus ? 'border-2 border-fg' : flagged ? 'border-dashed border-saffron' : 'border-border',
+        // MI-23: impacted lots flash a saffron ring once, after the recall path has drawn.
+        flashAtMs !== null && 'ring-flash overflow-visible',
       )}
+      style={{
+        width: NODE_W,
+        height: NODE_H,
+        ...(flashAtMs !== null && ({ '--delay': `${String(flashAtMs)}ms` } as CSSProperties)),
+      }}
     >
       {(focus || recalled) && (
         <span
@@ -152,7 +161,12 @@ function QtyEdgeView({
         className={recall ? 'recall-edge' : undefined}
         style={
           recall
-            ? { stroke: 'var(--saffron)', strokeWidth: 2 }
+            ? {
+                stroke: 'var(--saffron)',
+                strokeWidth: 2,
+                // The recall path draws in sequence, 120 ms apart, from the focus outward.
+                animationDelay: `${String((data?.recallIndex ?? 0) * EDGE_GAP_MS)}ms`,
+              }
             : { stroke: 'var(--stone)', strokeWidth: 1.5 }
         }
       />
@@ -177,8 +191,12 @@ export interface LineageGraphCanvasProps {
   trace: LineageTraceDTO;
   direction?: Direction;
   onDirectionChange?: (d: Direction) => void;
-  /** Edge ids (`parent->child`) on the recall path; they animate. */
+  /** Edge ids (`parent->child`) on the recall path, in drawing order; they animate, 120 ms apart. */
   recallPath?: readonly string[];
+  /** Lot ids that flash a saffron ring once the recall path has drawn (MI-23). */
+  impacted?: ReadonlySet<string>;
+  /** Replaces the tiled contour pattern (Trace: seeded contour lines). */
+  background?: ReactNode;
   /** The overview minimap: only the full Trace page shows it (screen 09 checklist). */
   minimap?: boolean;
   /** Lowest zoom (fit included). Node text is 11–13 px, so 1 keeps it ≥ 11 px (lot detail). */
@@ -203,6 +221,8 @@ function Inner({
   direction: controlled,
   onDirectionChange,
   recallPath = [],
+  impacted,
+  background,
   minimap = true,
   minZoom = 0.2,
   bare = false,
@@ -214,17 +234,25 @@ function Inner({
   const direction = controlled ?? own;
   const [selected, setSelected] = useState<TraceNode | null>(null);
   const flow = useReactFlow();
+  // Screen 21: pan/zoom is direct; only "fit view" eases (400 ms), never under reduced motion.
+  const reduced = useReducedMotion();
 
   const { nodes, edges } = useMemo(() => {
     const f = filterTrace(trace, direction);
     const pos = layoutTrace(f.nodes, f.edges, vertical ? 'TB' : 'LR');
-    const recall = new Set(recallPath);
+    const order = new Map(recallPath.map((id, i) => [id, i]));
+    const flashAt = pathDrawDoneMs(recallPath.length);
     return {
       nodes: f.nodes.map<LotNode>((n) => ({
         id: n.lotId,
         type: 'lot',
         position: pos.get(n.lotId) ?? { x: 0, y: 0 },
-        data: { lot: n, focus: n.lotId === trace.focusLotId, vertical },
+        data: {
+          lot: n,
+          focus: n.lotId === trace.focusLotId,
+          vertical,
+          flashAtMs: impacted?.has(n.lotId) && n.lotId !== trace.focusLotId ? flashAt : null,
+        },
         draggable: false,
         connectable: false,
       })),
@@ -233,10 +261,14 @@ function Inner({
         source: e.parentLotId,
         target: e.childLotId,
         type: 'qty',
-        data: { qtyKg: e.qtyKg, recall: recall.has(edgeId(e)) },
+        data: {
+          qtyKg: e.qtyKg,
+          recall: order.has(edgeId(e)),
+          recallIndex: order.get(edgeId(e)) ?? 0,
+        },
       })),
     };
-  }, [trace, direction, recallPath, vertical]);
+  }, [trace, direction, recallPath, impacted, vertical]);
 
   const setDirection = (d: Direction) => {
     setOwn(d);
@@ -253,7 +285,7 @@ function Inner({
         className,
       )}
     >
-      <ContourPattern />
+      {background ?? <ContourPattern />}
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -296,7 +328,8 @@ function Inner({
             ))}
           </div>
         </Panel>
-        <Panel position="top-right" className="flex gap-[4px]">
+        {/* Phones: the direction control spans the top, so zoom sits bottom-left (minimap is bottom-right). */}
+        <Panel position={vertical ? 'bottom-left' : 'top-right'} className="flex gap-[4px]">
           <Button
             variant="secondary"
             size="icon"
@@ -317,7 +350,7 @@ function Inner({
             variant="secondary"
             size="icon"
             aria-label={t('fit')}
-            onClick={() => void flow.fitView()}
+            onClick={() => void flow.fitView({ duration: reduced ? 0 : 400 })}
           >
             <Maximize />
           </Button>

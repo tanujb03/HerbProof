@@ -11,6 +11,11 @@ export const LineageTraceInput = z.object({
   code,
   direction: z.enum(['UP', 'DOWN', 'BOTH']).default('BOTH'),
   depth: z.coerce.number().int().min(1).max(10).default(3),
+  /**
+   * IMPACT also brings in the recall impact set (screen 21): the focus's sister lots — other
+   * products of its ancestors — with their edges, so the recall path can reach them.
+   */
+  scope: z.enum(['LINEAGE', 'IMPACT']).default('LINEAGE'),
 });
 
 /** A node for React Flow. Another org's lot shows identity and alert only (SDD §4.4). */
@@ -28,6 +33,8 @@ export const LineageNodeDTO = z.object({
   alert: LotAlert,
   /** 0 = the focus; negative = upstream levels, positive = downstream levels. */
   level: z.number().int(),
+  /** How the lot relates to the focus (SISTER: another product of one of its ancestors). */
+  relation: z.enum(['FOCUS', 'UP', 'DOWN', 'SISTER']),
   /** Upstream: % of the focus that came from this lot; downstream: % of this lot that came from the focus. */
   contributionShare: z.string(),
 });
@@ -57,6 +64,8 @@ export const RecallImpactDTO = z.object({
       status: z.enum(LotStatus).nullable(),
       qtyKg: z.string().nullable(),
       alert: LotAlert,
+      /** % of this lot that came from the root's source lots (its furthest ancestors), 1 decimal. */
+      contributionShare: z.string(),
     }),
   ),
   counts: z.object({ lots: z.number().int(), orgs: z.number().int() }),
