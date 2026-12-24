@@ -373,6 +373,17 @@
 .ring-flash {
   position: relative;
 }
+/* MI-23 node entry: a node fades in from scale .9 just before its edge (--enter-delay). */
+.node-enter {
+  animation: hp-node-enter 240ms var(--ease-out) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+@keyframes hp-node-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
 .ring-flash::after {
   content: '';
   position: absolute;
@@ -538,6 +549,7 @@
     stroke-dashoffset: 0;
   }
   /* The recall path stays dashed, without the marching (screen 21). */
+  .node-enter,
   .recall-edge {
     animation: none !important;
   }
@@ -584,6 +596,7 @@
 [data-motion='reduce'] .activation-glow,
 [data-motion='reduce'] .skeleton-shimmer,
 [data-motion='reduce'] .cold-bar,
+[data-motion='reduce'] .node-enter,
 [data-motion='reduce'] .recall-edge {
   animation: none !important;
 }

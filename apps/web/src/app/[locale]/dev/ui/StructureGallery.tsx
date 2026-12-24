@@ -29,6 +29,7 @@ const lot = (
   lotId: id(n),
   code,
   botanicalName: 'Withania somnifera',
+  commonName: 'Ashwagandha',
   plantPart: 'ROOT' as const,
   form: level < 0 ? ('FRESH' as const) : ('POWDER' as const),
   holderName: level < 0 ? 'Asha Collectors' : 'Prakriti Botanicals',

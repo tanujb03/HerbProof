@@ -111,6 +111,18 @@ describe('lineage.trace', () => {
     expect([by[c.m.lotId], by[c.x.lotId], by[c.z.lotId]]).toEqual(['66.7', '66.7', '66.7']);
   });
 
+  it("nodes carry the material's first common name (screen 21: node line 2), else null", async () => {
+    const c = await chain();
+    expect((await trace(c.p, c.z.code, 'UP')).nodes.every((n) => n.commonName === null)).toBe(true);
+    await prisma.material.update({
+      where: { id: mat },
+      data: { commonNames: ['Ashwagandha', 'Winter cherry'] },
+    });
+    const t = await trace(c.p, c.z.code, 'UP');
+    expect(new Set(t.nodes.map((n) => n.commonName))).toEqual(new Set(['Ashwagandha']));
+    await prisma.material.update({ where: { id: mat }, data: { commonNames: [] } });
+  });
+
   it('depth limits the display (truncated) but not the shares', async () => {
     const c = await chain();
     const t = await trace(c.p, c.z.code, 'UP', 1);

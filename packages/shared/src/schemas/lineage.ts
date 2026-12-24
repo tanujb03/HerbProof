@@ -23,6 +23,8 @@ export const LineageNodeDTO = z.object({
   lotId: z.uuid(),
   code: z.string().nullable(),
   botanicalName: z.string(),
+  /** The material's first common name (screen 21: node line 2). */
+  commonName: z.string().nullable(),
   plantPart: z.enum(PlantPart),
   form: z.enum(Form),
   holderName: z.string(),

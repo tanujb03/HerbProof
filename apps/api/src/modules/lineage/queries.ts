@@ -120,7 +120,7 @@ export const lineageTrace = defineQuery({
     const lots = await db.lot.findMany({
       where: { id: { in: [...shown.keys()] } },
       include: {
-        material: { select: { botanicalName: true, plantPart: true } },
+        material: { select: { botanicalName: true, commonNames: true, plantPart: true } },
         holderOrg: { select: { name: true } },
         flags: { where: { status: 'OPEN' }, select: { id: true }, take: 1 },
       },
@@ -141,6 +141,7 @@ export const lineageTrace = defineQuery({
         lotId: l.id,
         code: l.code,
         botanicalName: l.material.botanicalName,
+        commonName: l.material.commonNames[0] ?? null,
         plantPart: l.material.plantPart,
         form: l.form,
         holderName: l.holderOrg.name,

@@ -214,7 +214,12 @@ function Trace({
                   key: 'onHand',
                   label: t('readouts.onHand'),
                   // MI-02: the impacted quantity rolls in.
-                  value: <NumberRoll value={formatKg(onHandG).replace(' kg', '')} />,
+                  value: (
+                    <>
+                      <NumberRoll value={formatKg(onHandG).replace(' kg', '')} />
+                      <span className="ml-[4px] text-[12px] text-fg-muted">kg</span>
+                    </>
+                  ),
                 },
               ]
             : undefined
@@ -244,7 +249,7 @@ function Trace({
             impacted={impacted}
             background={<ContourField seed={code} />}
             vertical={!wide}
-            className="h-[520px] max-md:h-[480px]"
+            maxHeight={wide ? 520 : 480}
           />
           {membership?.isSandbox && (
             <Dwell>
