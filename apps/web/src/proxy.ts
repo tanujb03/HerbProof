@@ -16,6 +16,8 @@ export default function proxy(request: NextRequest) {
     response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
     // A shared cache must never store (and replay) a visitor's locale cookie.
     response.headers.delete('set-cookie');
+    // next-intl picks the locale of a locale-less /p/… from these: cache one copy per language.
+    response.headers.set('Vary', 'Accept-Language, Cookie');
   }
   return response;
 }
