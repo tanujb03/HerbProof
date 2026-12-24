@@ -30,4 +30,14 @@ export const LOCALISED_NAMESPACES = [
   'qty',
   'massBalance',
   'disposition',
+  // Chapter 09c screens (lab, QA, trace, catalog, records, settings) are fully translated too.
+  'lab',
+  'qa',
+  'trace',
+  'lineage',
+  'catalog',
+  'records',
+  'settings',
+  'evalTable',
+  'dataTable',
 ] as const;

@@ -2151,3 +2151,889 @@ Written by Claude for the operations, transfers, samples, lab orders, results en
 ### Review note 09b (Claude, 24 Dec 2026)
 
 All 09b strings read; 20 Hindi and 31 Marathi fixed in the JSON files (the list above shows the original text). Glossary, reuse exactly: spec = विनिर्देश; operation = प्रक्रिया; result set = परिणाम सेट / निकाल संच; lab = लैब / लॅब (never प्रयोगशाळा); parameter = पैरामीटर / मापदंड; mass balance = वज़न का हिसाब / वजनाचा हिशोब; processor role = प्रोसेसिंग यूनिट / प्रक्रिया युनिट; QA manager = QA प्रबंधक / QA व्यवस्थापक; admin = एडमिन / अॅडमिन; invitation = आमंत्रण. Verdict words inside sentences are always the localised status labels, never English capitals.
+
+## Chapter 09c additions
+
+Written by Claude for the owner items, QA reviews/dossier, trace/recall, catalog/specs/sites, records, settings and the passport (24–25 Dec 2026), plus the P54 base strings of the lab, QA, trace, catalog, records and settings screens that had never been translated. The glossary of the 09b review note was used throughout. These namespaces are now enforced by `messages.test.ts`.
+
+### Hindi (`hi.json`, 438 new)
+
+- `status.review.AWAITING` — समीक्षा की प्रतीक्षा // reviewed: no
+- `qa.list.summary.label` — QA सारांश // reviewed: no
+- `qa.list.summary.awaiting` — समीक्षा की प्रतीक्षा // reviewed: no
+- `qa.list.summary.open` — खुली // reviewed: no
+- `qa.list.summary.decidedMonth` — इस महीने निर्णीत // reviewed: no
+- `qa.list.summary.failing` — विफल // reviewed: no
+- `qa.list.summary.pending` — निर्णय की प्रतीक्षा // reviewed: no
+- `qa.list.tabs.all` — सभी // reviewed: no
+- `qa.list.tabs.awaiting` — प्रतीक्षा में // reviewed: no
+- `qa.list.tabs.open` — खुली // reviewed: no
+- `qa.list.tabs.decided` — निर्णीत // reviewed: no
+- `qa.list.columns.action` — कार्य // reviewed: no
+- `qa.list.noCode` — — // reviewed: no
+- `qa.list.rail.label` — झलक // reviewed: no
+- `qa.list.rail.awaiting` — समीक्षा की प्रतीक्षा // reviewed: no
+- `qa.list.rail.underReview` — समीक्षा में // reviewed: no
+- `qa.list.rail.verdict` — निर्णय // reviewed: no
+- `qa.list.rail.spec` — विनिर्देश // reviewed: no
+- `qa.list.rail.order` — टेस्ट ऑर्डर // reviewed: no
+- `qa.list.rail.signed` — हस्ताक्षरित // reviewed: no
+- `qa.list.rail.decided` — निर्णय हुआ // reviewed: no
+- `qa.list.rail.outcome` — परिणाम // reviewed: no
+- `qa.list.rail.keys` — ↑ ↓ चुनें · Enter खोलता है // reviewed: no
+- `qa.list.rail.awaitingNote` — हस्ताक्षरित परिणाम आ गए हैं। इस लॉट पर निर्णय के लिए समीक्षा खोलें। // reviewed: no
+- `qa.list.rail.quarantineNote` — क्वारंटीन किया गया हिस्सा: इसे पूरा छोड़ा या अस्वीकार किया जाता है। // reviewed: no
+- `qa.list.rail.released` — छोड़ा गया // reviewed: no
+- `qa.list.rail.rejected` — अस्वीकृत // reviewed: no
+- `qa.list.opened` — {code} खोली गई। // reviewed: no
+- `qa.list.quarantineKind` — क्वारंटीन // reviewed: no
+- `qa.dossier.title` — समीक्षा {code} // reviewed: no
+- `qa.dossier.headerLine` — {lot} · {material} · {qty} समीक्षा में · {spec} v{v} // reviewed: no
+- `qa.dossier.cards.evidenceCount` — {count, plural, one {{n} फ़ाइल} other {{n} फ़ाइलें}} // reviewed: no
+- `qa.dossier.cards.noEvidence` — कोई साक्ष्य नहीं जुड़ा। // reviewed: no
+- `qa.dossier.cards.received` — {dispatched} kg में से {received} प्राप्त · {code} // reviewed: no
+- `qa.dossier.cards.labLine` — {order} · {lab} // reviewed: no
+- `qa.dossier.cards.resultSet` — परिणाम सेट v{v} // reviewed: no
+- `qa.dossier.cards.signedBy` — {name} द्वारा हस्ताक्षरित · {date} // reviewed: no
+- `qa.dossier.cards.submittedBy` — {name} द्वारा दर्ज // reviewed: no
+- `qa.dossier.cards.noOrigin` — कोई स्रोत लॉट दर्ज नहीं। // reviewed: no
+- `qa.dossier.cards.sample` — नमूना {code} · {qty} kg // reviewed: no
+- `qa.dossier.allConform` — हर पैरामीटर अनुरूप है। // reviewed: no
+- `qa.dossier.failingOnly` — केवल विफल दिखाएँ // reviewed: no
+- `qa.dossier.decideTitle` — {code} पर निर्णय लें? // reviewed: no
+- `qa.dossier.decideBody` — {lot} समाप्त हो जाएगा। ये लॉट बनेंगे: // reviewed: no
+- `qa.dossier.allocationLine` — {kind} · {qty} // reviewed: no
+- `qa.dossier.reasonLabel` — कारण // reviewed: no
+- `qa.dossier.confirmDecide` — निर्णय लें // reviewed: no
+- `qa.dossier.decision` — निर्णय // reviewed: no
+- `qa.dossier.decidedLine` — {date} को निर्णय हुआ // reviewed: no
+- `qa.dossier.children` — चाइल्ड लॉट // reviewed: no
+- `qa.dossier.openLot` — {code} खोलें // reviewed: no
+- `qa.dossier.raiseTitle` — {code} पर जाँच शुरू करें? // reviewed: no
+- `qa.dossier.raiseLabel` — क्यों // reviewed: no
+- `qa.dossier.raised` — जाँच शुरू हुई। {n} संगठनों को सूचना दी गई। // reviewed: no
+- `qa.dossier.reserved` — केवल मनुष्य के लिए: Copilot इसे तैयार कर सकता है, निर्णय कभी नहीं। // reviewed: no
+- `qa.quarantine.title` — क्वारंटीन लॉट // reviewed: no
+- `qa.quarantine.body` — छोड़ने पर पूरा लॉट फिर उपयोग में आता है; अस्वीकार करने पर समाप्त। दोनों के लिए कारण चाहिए। // reviewed: no
+- `qa.quarantine.releaseTitle` — {code} को क्वारंटीन से छोड़ें? // reviewed: no
+- `qa.quarantine.rejectTitle` — {code} अस्वीकार करें? // reviewed: no
+- `qa.quarantine.released` — {code} छोड़ा गया। // reviewed: no
+- `qa.quarantine.rejectedToast` — {code} अस्वीकार किया गया। // reviewed: no
+- `trace.titleCode` — ट्रेस {code} // reviewed: no
+- `trace.description` — यह लॉट कहाँ से आया, क्या बना, और संबंधित लॉट किसके पास हैं। // reviewed: no
+- `trace.readouts.lots` — प्रभावित लॉट // reviewed: no
+- `trace.readouts.orgs` — संगठन // reviewed: no
+- `trace.readouts.onHand` — आपका प्रभावित स्टॉक // reviewed: no
+- `trace.impact.card` — प्रभाव // reviewed: no
+- `trace.impact.notShown` — दूसरे संगठन के पास // reviewed: no
+- `trace.raise.reasonLabel` — क्यों // reviewed: no
+- `trace.raise.none` — किसी दूसरे संगठन के पास संबंधित लॉट नहीं: फ़्लैग करने को कुछ नहीं। // reviewed: no
+- `trace.raise.r15` — दूसरे संगठनों के रिकॉर्ड कभी नहीं बदलते: उन्हें फ़्लैग और सूचना मिलती है (R15)। // reviewed: no
+- `trace.recall.title` — {code} वापस मंगाएँ? // reviewed: no
+- `trace.recall.body` — {code} उसे देख सकने वाले हर संगठन के लिए वापस मंगाया गया चिह्नित होगा। जाँच कर रहे संगठनों को सूचना जाएगी। केवल मनुष्य के लिए। // reviewed: no
+- `trace.recall.reason` — कारण // reviewed: no
+- `trace.recall.done` — {code} वापस मंगाया गया। // reviewed: no
+- `trace.landing.description` — स्रोत, आगे क्या बना और वापसी कहाँ तक पहुँचेगी, यह देखने के लिए लॉट चुनें। // reviewed: no
+- `trace.landing.codeLabel` — लॉट कोड // reviewed: no
+- `trace.landing.go` — ट्रेस करें // reviewed: no
+- `trace.landing.flagged` — जाँच में या वापस मंगाए गए आपके लॉट // reviewed: no
+- `trace.landing.empty` — आपका कोई लॉट जाँच में नहीं है। // reviewed: no
+- `trace.dwell` — सब कुछ एक जड़ से शुरू होता है // reviewed: no
+- `catalog.materials.created` — {name} जोड़ा गया। // reviewed: no
+- `catalog.materials.empty` — अभी कोई सामग्री नहीं। // reviewed: no
+- `catalog.materials.dialog.part` — पौधे का भाग // reviewed: no
+- `catalog.materials.dialog.botanicalHint` — Genus species, जैसे Withania somnifera // reviewed: no
+- `catalog.materials.dialog.commonHint` — अल्पविराम से अलग करें // reviewed: no
+- `catalog.specs.list.spec` — विनिर्देश // reviewed: no
+- `catalog.specs.list.material` — सामग्री // reviewed: no
+- `catalog.specs.list.form` — रूप // reviewed: no
+- `catalog.specs.list.approved` — स्वीकृत // reviewed: no
+- `catalog.specs.list.latest` — नवीनतम // reviewed: no
+- `catalog.specs.list.none` — कोई नहीं // reviewed: no
+- `catalog.specs.empty` — अभी कोई विनिर्देश नहीं। // reviewed: no
+- `catalog.specs.newDialog.title` — नया विनिर्देश // reviewed: no
+- `catalog.specs.newDialog.name` — नाम // reviewed: no
+- `catalog.specs.newDialog.material` — सामग्री // reviewed: no
+- `catalog.specs.newDialog.form` — रूप // reviewed: no
+- `catalog.specs.newDialog.confirm` — विनिर्देश बनाएँ // reviewed: no
+- `catalog.specs.created` — {name} बनाया गया। // reviewed: no
+- `catalog.specs.versions` — संस्करण // reviewed: no
+- `catalog.specs.newDraft` — नया ड्राफ़्ट संस्करण // reviewed: no
+- `catalog.specs.draftCreated` — v{v} ड्राफ़्ट बना। // reviewed: no
+- `catalog.specs.saveDraft` — ड्राफ़्ट सहेजें // reviewed: no
+- `catalog.specs.saved` — ड्राफ़्ट सहेजा गया। // reviewed: no
+- `catalog.specs.approved` — v{v} स्वीकृत। // reviewed: no
+- `catalog.specs.approveTitle` — v{v} स्वीकृत करें? // reviewed: no
+- `catalog.specs.approveConfirm` — v{v} स्वीकृत करें // reviewed: no
+- `catalog.specs.approveCheck` — मैंने हर सीमा को उसके स्रोत से मिलाया है। // reviewed: no
+- `catalog.specs.retire` — सेवानिवृत्त करें // reviewed: no
+- `catalog.specs.retireTitle` — v{v} सेवानिवृत्त करें? // reviewed: no
+- `catalog.specs.retireBody` — जिन ऑर्डरों पर यह तय है, उनमें रहेगा; कोई नया ऑर्डर इसका उपयोग नहीं कर सकता। // reviewed: no
+- `catalog.specs.retired` — v{v} सेवानिवृत्त। // reviewed: no
+- `catalog.specs.compareTitle` — v{from} ↔ v{to} // reviewed: no
+- `catalog.specs.diff.added` — जोड़ा गया // reviewed: no
+- `catalog.specs.diff.removed` — हटाया गया // reviewed: no
+- `catalog.specs.diff.changed` — बदला गया // reviewed: no
+- `catalog.specs.diff.none` — कोई अंतर नहीं। // reviewed: no
+- `catalog.specs.diff.field` — {code} · {field} // reviewed: no
+- `catalog.specs.columns.method` — विधि // reviewed: no
+- `catalog.specs.limitMin` — न्यूनतम // reviewed: no
+- `catalog.specs.limitMax` — अधिकतम // reviewed: no
+- `catalog.specs.removeParameter` — {code} हटाएँ // reviewed: no
+- `catalog.specs.requirement.REQUIRED` — ज़रूरी // reviewed: no
+- `catalog.specs.requirement.OPTIONAL` — वैकल्पिक // reviewed: no
+- `catalog.specs.source` — स्रोत // reviewed: no
+- `catalog.specs.effectiveFrom` — से लागू // reviewed: no
+- `catalog.specs.readOnly` — स्वीकृत और सेवानिवृत्त संस्करण केवल पढ़ने के लिए हैं। सीमाएँ बदलने के लिए नया ड्राफ़्ट शुरू करें। // reviewed: no
+- `catalog.specs.noParameters` — अभी कोई पैरामीटर नहीं। // reviewed: no
+- `catalog.specs.approverOnly` — केवल QA प्रबंधक विनिर्देश स्वीकृत करता है। // reviewed: no
+- `catalog.sites.empty` — अभी कोई स्थल नहीं। // reviewed: no
+- `catalog.sites.edit` — संपादित करें // reviewed: no
+- `catalog.sites.created` — {name} जोड़ा गया। // reviewed: no
+- `catalog.sites.updated` — {name} सहेजा गया। // reviewed: no
+- `catalog.sites.dialog.title` — स्थल जोड़ें // reviewed: no
+- `catalog.sites.dialog.editTitle` — {name} संपादित करें // reviewed: no
+- `catalog.sites.dialog.name` — स्थल का नाम // reviewed: no
+- `catalog.sites.dialog.type` — प्रकार // reviewed: no
+- `catalog.sites.dialog.district` — ज़िला // reviewed: no
+- `catalog.sites.dialog.state` — राज्य या केंद्रशासित प्रदेश // reviewed: no
+- `catalog.sites.dialog.lat` — अक्षांश // reviewed: no
+- `catalog.sites.dialog.lng` — देशांतर // reviewed: no
+- `catalog.sites.dialog.coordsHint` — वैकल्पिक। निर्देशांक आपके संगठन से बाहर नहीं जाते। // reviewed: no
+- `catalog.sites.dialog.precision` — दूसरों को ऐसे दिखेगा // reviewed: no
+- `catalog.sites.dialog.confirm` — स्थल जोड़ें // reviewed: no
+- `catalog.sites.dialog.save` — सहेजें // reviewed: no
+- `catalog.sites.precision.DISTRICT` — ज़िला और राज्य // reviewed: no
+- `catalog.sites.precision.STATE` — केवल राज्य // reviewed: no
+- `catalog.sites.columns.shown` — ऐसे दिखता है // reviewed: no
+- `records.notifications.description` — आपके लॉट, ऑर्डर और साझेदारों के साथ क्या हुआ। // reviewed: no
+- `records.notifications.unread` — अपठित // reviewed: no
+- `records.notifications.marked` — सब पढ़ लिया। // reviewed: no
+- `records.copilotLog.soon` — हर Copilot रन यहाँ उसके हर कदम के साथ दिखेगा। // reviewed: no
+- `records.audit.filters.all` — सभी // reviewed: no
+- `records.audit.filters.anyone` — कोई भी // reviewed: no
+- `records.audit.filters.from` — से // reviewed: no
+- `records.audit.filters.to` — तक // reviewed: no
+- `records.audit.filters.commandHint` — जैसे lot.submit // reviewed: no
+- `records.audit.filters.clear` — फ़िल्टर हटाएँ // reviewed: no
+- `records.audit.export` — CSV निर्यात करें // reviewed: no
+- `records.audit.exported` — {n} घटनाएँ निर्यात हुईं। // reviewed: no
+- `records.audit.before` — पहले // reviewed: no
+- `records.audit.after` — बाद में // reviewed: no
+- `records.audit.request` — अनुरोध {id} // reviewed: no
+- `records.audit.system` — सिस्टम // reviewed: no
+- `records.audit.expand` — घटना {id} का बदलाव दिखाएँ // reviewed: no
+- `settings.description` — आपका संगठन, उसके लोग और साझेदार, और आपकी अपनी पसंद। // reviewed: no
+- `settings.org.kinds` — संगठन का प्रकार // reviewed: no
+- `settings.org.district` — ज़िला // reviewed: no
+- `settings.org.state` — राज्य या केंद्रशासित प्रदेश // reviewed: no
+- `settings.org.gstin` — GSTIN // reviewed: no
+- `settings.org.optional` — वैकल्पिक // reviewed: no
+- `settings.org.slug` — संगठन आईडी // reviewed: no
+- `settings.org.slugHint` — साझेदार इससे आपको अनुरोध भेजते हैं। // reviewed: no
+- `settings.org.adminOnly` — इन्हें केवल संगठन का एडमिन बदल सकता है। // reviewed: no
+- `settings.org.newTitle` — संगठन बनाएँ // reviewed: no
+- `settings.org.newConfirm` — संगठन बनाएँ // reviewed: no
+- `settings.org.created` — {name} बनाया गया। // reviewed: no
+- `settings.members.emailOptional` — वैकल्पिक: इसके बिना लिंक ख़ुद साझा करें। // reviewed: no
+- `settings.members.inviteLink` — यह लिंक साझा करें। यह एक बार चलता है और {date} को समाप्त होता है। // reviewed: no
+- `settings.members.copyLink` — लिंक कॉपी करें // reviewed: no
+- `settings.members.copied` — लिंक कॉपी हुआ। // reviewed: no
+- `settings.members.rolesTitle` — {name} की भूमिकाएँ // reviewed: no
+- `settings.members.saveRoles` — भूमिकाएँ सहेजें // reviewed: no
+- `settings.members.rolesSaved` — भूमिकाएँ सहेजी गईं। // reviewed: no
+- `settings.members.suspendTitle` — {name} को निलंबित करें? // reviewed: no
+- `settings.members.suspendBody` — वे तुरंत इस संगठन तक पहुँच खो देंगे। उनके पुराने रिकॉर्ड बने रहेंगे। // reviewed: no
+- `settings.members.suspended` — {name} निलंबित। // reviewed: no
+- `settings.members.you` — आप // reviewed: no
+- `settings.members.status.ACTIVE` — सक्रिय // reviewed: no
+- `settings.members.status.SUSPENDED` — निलंबित // reviewed: no
+- `settings.partners.requestTitle` — साझेदारी का अनुरोध // reviewed: no
+- `settings.partners.slug` — उनकी संगठन आईडी // reviewed: no
+- `settings.partners.slugHint` — उन्हें यह सेटिंग्स → संगठन में मिलती है। // reviewed: no
+- `settings.partners.confirm` — अनुरोध भेजें // reviewed: no
+- `settings.partners.requested` — {name} को अनुरोध भेजा गया। // reviewed: no
+- `settings.partners.accepted` — {name} अब साझेदार है। // reviewed: no
+- `settings.partners.declined` — अनुरोध अस्वीकार किया गया। // reviewed: no
+- `settings.partners.revoked` — {name} के साथ साझेदारी समाप्त। // reviewed: no
+- `settings.partners.empty` — यहाँ कुछ नहीं। // reviewed: no
+- `settings.partners.since` — {date} से // reviewed: no
+- `settings.profile.saved` — सहेजा गया। // reviewed: no
+- `settings.profile.tourRestarted` — टूर My Work पर फिर से शुरू होता है। // reviewed: no
+- `settings.profile.voiceHint` — Copilot से बात करने पर आपकी भाषा में बोलकर जवाब। // reviewed: no
+- `settings.profile.tour` — Follow-the-lot टूर // reviewed: no
+- `passport.banner.investigationSince` — {date} से जाँच जारी // reviewed: no
+- `passport.origin.none` — कोई स्रोत स्थान दर्ज नहीं। // reviewed: no
+- `passport.origin.harvest` — कटाई {years} // reviewed: no
+- `passport.process.kind.COLLECTED` — संग्रह ({count, plural, other {{n} लॉट}}) // reviewed: no
+- `passport.process.kind.MERGED` — मिलाया गया // reviewed: no
+- `passport.process.kind.PROCESSED` — प्रोसेस किया गया // reviewed: no
+- `passport.process.kind.SPLIT` — बाँटा गया // reviewed: no
+- `passport.process.kind.DISPOSED` — QA निर्णय // reviewed: no
+- `passport.process.kind.RECEIVED` — प्राप्त // reviewed: no
+- `passport.process.by` — {org} द्वारा // reviewed: no
+- `passport.tests.summary` — परीक्षण सारांश · कच्चे मान प्रकाशित नहीं होते // reviewed: no
+- `passport.tests.groups.HEAVY_METALS` — भारी धातुएँ (Pb, Cd, As, Hg) // reviewed: no
+- `passport.tests.groups.PHYSICAL` — भौतिक (राख, बाहरी पदार्थ, LOD) // reviewed: no
+- `passport.tests.groups.MICROBIAL` — सूक्ष्मजीव // reviewed: no
+- `passport.tests.groups.MARKERS` — मार्कर // reviewed: no
+- `passport.tests.groups.OTHER` — अन्य // reviewed: no
+- `passport.tests.labSigned` — लैब-हस्ताक्षरित // reviewed: no
+- `passport.tests.notTested` — इस लॉट पर जाँच नहीं हुई // reviewed: no
+- `passport.metaTitle` — {code} · लॉट पासपोर्ट // reviewed: no
+- `lab.samples.title` — नमूने // reviewed: no
+- `lab.samples.take` — नमूना लें // reviewed: no
+- `lab.samples.columns.sample` — नमूना // reviewed: no
+- `lab.samples.columns.lot` — किस लॉट से // reviewed: no
+- `lab.samples.columns.mass` — वज़न // reviewed: no
+- `lab.samples.columns.status` — स्थिति // reviewed: no
+- `lab.samples.viewOrder` — ऑर्डर देखें // reviewed: no
+- `lab.samples.send` — लैब को भेजें // reviewed: no
+- `lab.samples.mass` — नमूने का वज़न // reviewed: no
+- `lab.samples.after` — नमूने के बाद लॉट: {qty} // reviewed: no
+- `lab.samples.requestNow` — अभी टेस्ट माँगें // reviewed: no
+- `lab.samples.empty` — अभी कोई नमूना नहीं। किसी सक्रिय लॉट से लें। // reviewed: no
+- `lab.request.title` — टेस्ट माँगें // reviewed: no
+- `lab.request.lab` — लैब // reviewed: no
+- `lab.request.spec` — विनिर्देश संस्करण // reviewed: no
+- `lab.request.specHint` — केवल स्वीकृत संस्करण दिखाए गए हैं। // reviewed: no
+- `lab.request.submit` — टेस्ट माँगें // reviewed: no
+- `lab.request.requested` — {code} माँगा गया। // reviewed: no
+- `lab.orders.title` — लैब ऑर्डर // reviewed: no
+- `lab.orders.tabs.new` — नए // reviewed: no
+- `lab.orders.tabs.inProgress` — प्रगति में // reviewed: no
+- `lab.orders.tabs.returned` — लौटाए गए // reviewed: no
+- `lab.orders.tabs.signed` — हस्ताक्षरित // reviewed: no
+- `lab.orders.columns.order` — ऑर्डर // reviewed: no
+- `lab.orders.columns.lot` — लॉट // reviewed: no
+- `lab.orders.columns.from` — किससे // reviewed: no
+- `lab.orders.columns.status` — स्थिति // reviewed: no
+- `lab.orders.columns.date` — तारीख़ // reviewed: no
+- `lab.orders.accept` — स्वीकार करें // reviewed: no
+- `lab.orders.reject` — अस्वीकार करें // reviewed: no
+- `lab.orders.open` — खोलें // reviewed: no
+- `lab.orders.continue` — जारी रखें // reviewed: no
+- `lab.orders.rejectDialog.title` — यह ऑर्डर अस्वीकार करें? // reviewed: no
+- `lab.orders.rejectDialog.reason` — कारण // reviewed: no
+- `lab.orders.rejectDialog.hint` — कम से कम 10 अक्षर। // reviewed: no
+- `lab.orders.rejectDialog.confirm` — ऑर्डर अस्वीकार करें // reviewed: no
+- `lab.orders.empty` — यहाँ कोई टेस्ट ऑर्डर नहीं। // reviewed: no
+- `lab.results.title` — परिणाम दर्ज करें // reviewed: no
+- `lab.results.saveDraft` — ड्राफ़्ट सहेजें // reviewed: no
+- `lab.results.submit` — हस्ताक्षर के लिए भेजें // reviewed: no
+- `lab.results.columns.parameter` — पैरामीटर // reviewed: no
+- `lab.results.columns.limit` — सीमा // reviewed: no
+- `lab.results.columns.result` — परिणाम // reviewed: no
+- `lab.results.columns.unit` — इकाई // reviewed: no
+- `lab.results.columns.method` — विधि // reviewed: no
+- `lab.results.columns.notTested` — जाँच नहीं हुई // reviewed: no
+- `lab.results.notTestedReason` — जाँच क्यों नहीं हुई? // reviewed: no
+- `lab.results.loqHint` — LOQ से कम परिणाम के लिए <0.2 लिखें। // reviewed: no
+- `lab.results.coa` — विश्लेषण प्रमाणपत्र // reviewed: no
+- `lab.results.beforeSubmit` — भेजने से पहले // reviewed: no
+- `lab.results.missing` — {count, plural, other {{n} ज़रूरी पैरामीटर का कोई परिणाम नहीं।}} // reviewed: no
+- `lab.results.sod` — ये परिणाम आपने दर्ज किए हैं, इसलिए कोई और हस्ताक्षर करेगा। // reviewed: no
+- `lab.results.submitted` — हस्ताक्षर के लिए भेजा गया। // reviewed: no
+- `lab.signoff.title` — हस्ताक्षर // reviewed: no
+- `lab.signoff.submittedBy` — {name} द्वारा भेजा गया · {date} // reviewed: no
+- `lab.signoff.return` — तकनीशियन को लौटाएँ // reviewed: no
+- `lab.signoff.sign` — परिणाम सेट पर हस्ताक्षर करें // reviewed: no
+- `lab.signoff.sodTooltip` — यह परिणाम सेट आपने भेजा है; कोई दूसरा हस्ताक्षरकर्ता हस्ताक्षर करेगा (E_SOD_SIGNER_IS_SUBMITTER) // reviewed: no
+- `lab.signoff.diff` — v{version} के बाद बदलाव // reviewed: no
+- `lab.signoff.changed` — बदला // reviewed: no
+- `lab.signoff.dialog.statement` — मैंने हर पैरामीटर और संलग्न CoA की समीक्षा की है। // reviewed: no
+- `lab.signoff.dialog.confirm` — हस्ताक्षर करें // reviewed: no
+- `lab.signoff.returnDialog.title` — तकनीशियन को लौटाएँ? // reviewed: no
+- `lab.signoff.returnDialog.reason` — क्या ठीक करना है? // reviewed: no
+- `lab.signoff.returnDialog.confirm` — लौटाएँ // reviewed: no
+- `lab.signoff.signed` — परिणाम सेट हस्ताक्षरित। // reviewed: no
+- `lab.signoff.holdToSign` — हस्ताक्षर के लिए दबाकर रखें // reviewed: no
+- `qa.list.title` — QA समीक्षाएँ // reviewed: no
+- `qa.list.description` — निर्णय की प्रतीक्षा में हस्ताक्षरित परिणाम, और लिए गए निर्णय। // reviewed: no
+- `qa.list.columns.review` — समीक्षा // reviewed: no
+- `qa.list.columns.lot` — लॉट // reviewed: no
+- `qa.list.columns.underReview` — समीक्षा में // reviewed: no
+- `qa.list.columns.verdict` — निर्णय // reviewed: no
+- `qa.list.columns.status` — स्थिति // reviewed: no
+- `qa.list.openDossier` — डोज़ियर खोलें // reviewed: no
+- `qa.list.openReview` — समीक्षा खोलें // reviewed: no
+- `qa.list.r13` — जिसने लॉट बनाया या भेजा, वह उसके निपटान का निर्णय नहीं ले सकता। कोई दूसरा QA प्रबंधक निर्णय लेता है। // reviewed: no
+- `qa.list.empty` — कोई समीक्षा प्रतीक्षा में नहीं। // reviewed: no
+- `qa.dossier.traceLineage` — वंशावली ट्रेस करें // reviewed: no
+- `qa.dossier.raise` — जाँच शुरू करें // reviewed: no
+- `qa.dossier.cards.evidence` — साक्ष्य // reviewed: no
+- `qa.dossier.cards.lab` — लैब // reviewed: no
+- `qa.dossier.cards.origin` — उत्पत्ति // reviewed: no
+- `qa.dossier.verdict` — निर्णय // reviewed: no
+- `qa.dossier.fullEvaluation` — पूरा मूल्यांकन → // reviewed: no
+- `qa.dossier.decide` — निर्णय लें // reviewed: no
+- `qa.dossier.allocation` — निपटान // reviewed: no
+- `qa.dossier.effect` — तीन चाइल्ड लॉट बनते हैं (स्वीकृत, क्वारंटीन, अस्वीकृत); यह लॉट समाप्त हो जाता है। केवल मनुष्य के लिए। // reviewed: no
+- `qa.dossier.dossierHash` — डोज़ियर {hash} // reviewed: no
+- `qa.dossier.decided` — निर्णय दर्ज हुआ। // reviewed: no
+- `qa.quarantine.release` — क्वारंटीन से छोड़ें // reviewed: no
+- `qa.quarantine.reject` — क्वारंटीन लॉट अस्वीकार करें // reviewed: no
+- `qa.quarantine.needsNew` — छोड़ने के लिए क्वारंटीन निर्णय के बाद नया साक्ष्य या नए हस्ताक्षरित परिणाम चाहिए। // reviewed: no
+- `trace.title` — ट्रेस // reviewed: no
+- `trace.hud` — स्रोत ← फ़ोकस → आगे · गहराई {n} // reviewed: no
+- `trace.impact.title` — प्रभाव · {lots, plural, other {{n} लॉट}} · {orgs, plural, other {{m} संगठन}} // reviewed: no
+- `trace.impact.columns.lot` — लॉट // reviewed: no
+- `trace.impact.columns.holder` — धारक // reviewed: no
+- `trace.impact.columns.onHand` — मौजूद // reviewed: no
+- `trace.impact.columns.alert` — चेतावनी // reviewed: no
+- `trace.impact.columns.contribution` — योगदान // reviewed: no
+- `trace.impact.export` — प्रभाव CSV निर्यात करें // reviewed: no
+- `trace.raise.action` — {count, plural, other {{n} लॉट पर जाँच शुरू करें}} // reviewed: no
+- `trace.raise.what` — जाँच शुरू करने पर क्या होता है // reviewed: no
+- `trace.raise.whatBody` — दूसरे संगठन के पास हर संबंधित लॉट फ़्लैग होता है और उसके धारक को सूचना जाती है। रिकॉर्ड नहीं बदलते। // reviewed: no
+- `trace.raise.aside` — फ़्लैग, बदलाव नहीं ↑ // reviewed: no
+- `trace.raise.confirmTitle` — जाँच शुरू करें? // reviewed: no
+- `trace.raise.confirmBody` — इन संगठनों को सूचना जाएगी: // reviewed: no
+- `trace.raise.confirm` — जाँच शुरू करें // reviewed: no
+- `trace.raise.raised` — जाँच शुरू हुई। {n} संगठनों को सूचना दी गई। // reviewed: no
+- `trace.recall.action` — वापस मंगाएँ // reviewed: no
+- `trace.recall.onlyHolder` — लॉट केवल उसका धारक संगठन वापस मंगा सकता है। // reviewed: no
+- `trace.fitView` — पूरा दिखाएँ // reviewed: no
+- `catalog.materials.title` — सूची // reviewed: no
+- `catalog.materials.description` — सामग्रियाँ जिनके साथ आपका संगठन काम करता है। // reviewed: no
+- `catalog.materials.add` — + सामग्री // reviewed: no
+- `catalog.materials.columns.material` — सामग्री // reviewed: no
+- `catalog.materials.columns.part` — भाग // reviewed: no
+- `catalog.materials.columns.lots` — लॉट // reviewed: no
+- `catalog.materials.dialog.title` — सामग्री जोड़ें // reviewed: no
+- `catalog.materials.dialog.common` — सामान्य नाम // reviewed: no
+- `catalog.materials.dialog.botanical` — वानस्पतिक नाम // reviewed: no
+- `catalog.materials.dialog.parts` — अनुमत पौधे के भाग // reviewed: no
+- `catalog.materials.dialog.confirm` — सामग्री जोड़ें // reviewed: no
+- `catalog.specs.title` — विनिर्देश // reviewed: no
+- `catalog.specs.description` — वे सीमाएँ जिन पर लॉट की जाँच होती है। // reviewed: no
+- `catalog.specs.new` — नया विनिर्देश // reviewed: no
+- `catalog.specs.version.DRAFT` — ड्राफ़्ट // reviewed: no
+- `catalog.specs.version.APPROVED` — स्वीकृत // reviewed: no
+- `catalog.specs.version.RETIRED` — सेवानिवृत्त // reviewed: no
+- `catalog.specs.compare` — v{from} ↔ v{to} तुलना करें // reviewed: no
+- `catalog.specs.approve` — स्वीकृत करें // reviewed: no
+- `catalog.specs.demo` — डेमो मान — आधिकारिक फ़ार्माकोपिया सीमाएँ नहीं // reviewed: no
+- `catalog.specs.columns.parameter` — पैरामीटर // reviewed: no
+- `catalog.specs.columns.code` — कोड // reviewed: no
+- `catalog.specs.columns.rule` — नियम // reviewed: no
+- `catalog.specs.columns.limit` — सीमा // reviewed: no
+- `catalog.specs.columns.unit` — इकाई // reviewed: no
+- `catalog.specs.columns.required` — ज़रूरी // reviewed: no
+- `catalog.specs.rule.MAX` — MAX // reviewed: no
+- `catalog.specs.rule.MIN` — MIN // reviewed: no
+- `catalog.specs.rule.RANGE` — RANGE // reviewed: no
+- `catalog.specs.rule.REPORT_ONLY` — REPORT // reviewed: no
+- `catalog.specs.addParameter` — + पैरामीटर // reviewed: no
+- `catalog.specs.approveNote` — स्वीकृत करने पर पिछला संस्करण सेवानिवृत्त होता है। ऑर्डर अपना तय संस्करण रखते हैं। // reviewed: no
+- `catalog.sites.title` — स्थल // reviewed: no
+- `catalog.sites.description` — जहाँ आपके लॉट संग्रहित, उगाए या प्रोसेस किए जाते हैं। // reviewed: no
+- `catalog.sites.add` — स्थल जोड़ें // reviewed: no
+- `catalog.sites.columns.site` — स्थल // reviewed: no
+- `catalog.sites.columns.type` — प्रकार // reviewed: no
+- `catalog.sites.columns.region` — ज़िला / राज्य // reviewed: no
+- `catalog.sites.privacy` — स्थल केवल ज़िला और राज्य दिखाते हैं। // reviewed: no
+- `records.notifications.title` — सूचनाएँ // reviewed: no
+- `records.notifications.markAllRead` — सब पढ़ा हुआ करें // reviewed: no
+- `records.notifications.empty` — आपने सब देख लिया है। // reviewed: no
+- `records.copilotLog.title` — Copilot लॉग // reviewed: no
+- `records.copilotLog.description` — Copilot ने आपके लिए जो सुना, योजना बनाई और किया। // reviewed: no
+- `records.copilotLog.step.heard` — सुना // reviewed: no
+- `records.copilotLog.step.plan` — योजना // reviewed: no
+- `records.copilotLog.step.confirmShown` — पुष्टि दिखाई // reviewed: no
+- `records.copilotLog.step.confirmed` — पुष्टि हुई // reviewed: no
+- `records.copilotLog.step.refused` — मना किया // reviewed: no
+- `records.copilotLog.step.prepared` — तैयार किया // reviewed: no
+- `records.copilotLog.tokenHidden` — पुष्टि टोकन कभी नहीं दिखाए जाते। // reviewed: no
+- `records.copilotLog.empty` — अभी कोई Copilot रन नहीं। // reviewed: no
+- `records.audit.title` — ऑडिट // reviewed: no
+- `records.audit.description` — आपके संगठन में हर बदलाव, किसने और कैसे किया। // reviewed: no
+- `records.audit.filters.actor` — कर्ता // reviewed: no
+- `records.audit.filters.command` — कमांड // reviewed: no
+- `records.audit.filters.via` — माध्यम // reviewed: no
+- `records.audit.filters.dates` — तारीख़ सीमा // reviewed: no
+- `records.audit.via.UI` — APP // reviewed: no
+- `records.audit.via.COPILOT` — COPILOT // reviewed: no
+- `records.audit.via.SYSTEM` — SYSTEM // reviewed: no
+- `records.audit.columns.time` — समय // reviewed: no
+- `records.audit.columns.actor` — कर्ता // reviewed: no
+- `records.audit.columns.command` — कमांड // reviewed: no
+- `records.audit.columns.entity` — रिकॉर्ड // reviewed: no
+- `records.audit.columns.via` — माध्यम // reviewed: no
+- `records.audit.empty` — इन फ़िल्टरों से कोई घटना नहीं मिली। // reviewed: no
+- `settings.title` — सेटिंग्स // reviewed: no
+- `settings.tabs.org` — संगठन // reviewed: no
+- `settings.tabs.members` — सदस्य // reviewed: no
+- `settings.tabs.partners` — साझेदार // reviewed: no
+- `settings.tabs.profile` — प्रोफ़ाइल // reviewed: no
+- `settings.org.name` — संगठन का नाम // reviewed: no
+- `settings.org.kind` — प्रकार // reviewed: no
+- `settings.org.save` — सहेजें // reviewed: no
+- `settings.org.saved` — सहेजा गया। // reviewed: no
+- `settings.org.danger` — ख़तरे का क्षेत्र // reviewed: no
+- `settings.org.typeToConfirm` — पुष्टि के लिए {name} लिखें। // reviewed: no
+- `settings.members.invite` — सदस्य आमंत्रित करें // reviewed: no
+- `settings.members.editRoles` — भूमिकाएँ बदलें // reviewed: no
+- `settings.members.suspend` — निलंबित करें // reviewed: no
+- `settings.members.columns.name` — नाम // reviewed: no
+- `settings.members.columns.email` — ईमेल // reviewed: no
+- `settings.members.columns.roles` — भूमिकाएँ // reviewed: no
+- `settings.members.columns.status` — स्थिति // reviewed: no
+- `settings.members.inviteDialog.title` — सदस्य आमंत्रित करें // reviewed: no
+- `settings.members.inviteDialog.email` — ईमेल // reviewed: no
+- `settings.members.inviteDialog.roles` — भूमिकाएँ // reviewed: no
+- `settings.members.inviteDialog.confirm` — आमंत्रण भेजें // reviewed: no
+- `settings.members.invited` — {email} को आमंत्रण भेजा गया। // reviewed: no
+- `settings.partners.request` — साझेदारी का अनुरोध // reviewed: no
+- `settings.partners.incoming` — आपको आए अनुरोध // reviewed: no
+- `settings.partners.outgoing` — आपके अनुरोध // reviewed: no
+- `settings.partners.active` — साझेदार // reviewed: no
+- `settings.partners.accept` — स्वीकार करें // reviewed: no
+- `settings.partners.decline` — अस्वीकार करें // reviewed: no
+- `settings.partners.revoke` — समाप्त करें // reviewed: no
+- `settings.profile.appearance` — रूप // reviewed: no
+- `settings.profile.language` — भाषा // reviewed: no
+- `settings.profile.voice` — Copilot के बोले गए जवाब // reviewed: no
+- `settings.profile.restartTour` — Follow-the-lot टूर फिर से शुरू करें // reviewed: no
+- `settings.profile.voiceNote` — आवाज़ आपके ब्राउज़र के स्पीच इंजन से चलती है। जहाँ डिवाइस पर पहचान उपलब्ध नहीं है, वहाँ ऑडियो ब्राउज़र निर्माता प्रोसेस करता है। // reviewed: no
+
+### Marathi (`mr.json`, 438 new)
+
+- `status.review.AWAITING` — पुनरावलोकनाच्या प्रतीक्षेत // reviewed: no
+- `qa.list.summary.label` — QA सारांश // reviewed: no
+- `qa.list.summary.awaiting` — पुनरावलोकनाच्या प्रतीक्षेत // reviewed: no
+- `qa.list.summary.open` — खुली // reviewed: no
+- `qa.list.summary.decidedMonth` — या महिन्यात निर्णय // reviewed: no
+- `qa.list.summary.failing` — अयशस्वी // reviewed: no
+- `qa.list.summary.pending` — निर्णयाच्या प्रतीक्षेत // reviewed: no
+- `qa.list.tabs.all` — सर्व // reviewed: no
+- `qa.list.tabs.awaiting` — प्रतीक्षेत // reviewed: no
+- `qa.list.tabs.open` — खुली // reviewed: no
+- `qa.list.tabs.decided` — निर्णय झालेली // reviewed: no
+- `qa.list.columns.action` — कृती // reviewed: no
+- `qa.list.noCode` — — // reviewed: no
+- `qa.list.rail.label` — झलक // reviewed: no
+- `qa.list.rail.awaiting` — पुनरावलोकनाच्या प्रतीक्षेत // reviewed: no
+- `qa.list.rail.underReview` — पुनरावलोकनाखाली // reviewed: no
+- `qa.list.rail.verdict` — निर्णय // reviewed: no
+- `qa.list.rail.spec` — विनिर्देश // reviewed: no
+- `qa.list.rail.order` — चाचणी ऑर्डर // reviewed: no
+- `qa.list.rail.signed` — स्वाक्षरी // reviewed: no
+- `qa.list.rail.decided` — निर्णय झाला // reviewed: no
+- `qa.list.rail.outcome` — परिणाम // reviewed: no
+- `qa.list.rail.keys` — ↑ ↓ निवडा · Enter उघडते // reviewed: no
+- `qa.list.rail.awaitingNote` — स्वाक्षरी झालेले निकाल आले आहेत. या लॉटवर निर्णयासाठी पुनरावलोकन उघडा. // reviewed: no
+- `qa.list.rail.quarantineNote` — क्वारंटीन केलेला भाग: तो पूर्णपणे सोडला किंवा नाकारला जातो. // reviewed: no
+- `qa.list.rail.released` — सोडला // reviewed: no
+- `qa.list.rail.rejected` — नाकारला // reviewed: no
+- `qa.list.opened` — {code} उघडले. // reviewed: no
+- `qa.list.quarantineKind` — क्वारंटीन // reviewed: no
+- `qa.dossier.title` — पुनरावलोकन {code} // reviewed: no
+- `qa.dossier.headerLine` — {lot} · {material} · {qty} पुनरावलोकनाखाली · {spec} v{v} // reviewed: no
+- `qa.dossier.cards.evidenceCount` — {count, plural, one {{n} फाइल} other {{n} फाइल्स}} // reviewed: no
+- `qa.dossier.cards.noEvidence` — कोणताही पुरावा जोडलेला नाही. // reviewed: no
+- `qa.dossier.cards.received` — {dispatched} kg पैकी {received} मिळाले · {code} // reviewed: no
+- `qa.dossier.cards.labLine` — {order} · {lab} // reviewed: no
+- `qa.dossier.cards.resultSet` — निकाल संच v{v} // reviewed: no
+- `qa.dossier.cards.signedBy` — {name} यांची स्वाक्षरी · {date} // reviewed: no
+- `qa.dossier.cards.submittedBy` — {name} यांनी नोंदवले // reviewed: no
+- `qa.dossier.cards.noOrigin` — कोणताही स्रोत लॉट नोंदलेला नाही. // reviewed: no
+- `qa.dossier.cards.sample` — नमुना {code} · {qty} kg // reviewed: no
+- `qa.dossier.allConform` — प्रत्येक मापदंड अनुरूप आहे. // reviewed: no
+- `qa.dossier.failingOnly` — फक्त अयशस्वी दाखवा // reviewed: no
+- `qa.dossier.decideTitle` — {code} वर निर्णय घ्यायचा? // reviewed: no
+- `qa.dossier.decideBody` — {lot} संपेल. हे लॉट तयार होतील: // reviewed: no
+- `qa.dossier.allocationLine` — {kind} · {qty} // reviewed: no
+- `qa.dossier.reasonLabel` — कारण // reviewed: no
+- `qa.dossier.confirmDecide` — निर्णय घ्या // reviewed: no
+- `qa.dossier.decision` — निर्णय // reviewed: no
+- `qa.dossier.decidedLine` — {date} रोजी निर्णय // reviewed: no
+- `qa.dossier.children` — चाइल्ड लॉट // reviewed: no
+- `qa.dossier.openLot` — {code} उघडा // reviewed: no
+- `qa.dossier.raiseTitle` — {code} वर तपास सुरू करायचा? // reviewed: no
+- `qa.dossier.raiseLabel` — का // reviewed: no
+- `qa.dossier.raised` — तपास सुरू झाला. {n} संस्थांना सूचना दिली. // reviewed: no
+- `qa.dossier.reserved` — फक्त माणसासाठी: Copilot हे तयार करू शकतो, निर्णय कधीच नाही. // reviewed: no
+- `qa.quarantine.title` — क्वारंटीन लॉट // reviewed: no
+- `qa.quarantine.body` — सोडल्यास संपूर्ण लॉट पुन्हा वापरात येतो; नाकारल्यास संपतो. दोन्हीसाठी कारण हवे. // reviewed: no
+- `qa.quarantine.releaseTitle` — {code} क्वारंटीनमधून सोडायचा? // reviewed: no
+- `qa.quarantine.rejectTitle` — {code} नाकारायचा? // reviewed: no
+- `qa.quarantine.released` — {code} सोडला. // reviewed: no
+- `qa.quarantine.rejectedToast` — {code} नाकारला. // reviewed: no
+- `trace.titleCode` — ट्रेस {code} // reviewed: no
+- `trace.description` — हा लॉट कुठून आला, त्याचे काय झाले आणि संबंधित लॉट कोणाकडे आहेत. // reviewed: no
+- `trace.readouts.lots` — प्रभावित लॉट // reviewed: no
+- `trace.readouts.orgs` — संस्था // reviewed: no
+- `trace.readouts.onHand` — तुमचा प्रभावित साठा // reviewed: no
+- `trace.impact.card` — प्रभाव // reviewed: no
+- `trace.impact.notShown` — दुसऱ्या संस्थेकडे // reviewed: no
+- `trace.raise.reasonLabel` — का // reviewed: no
+- `trace.raise.none` — कोणत्याही दुसऱ्या संस्थेकडे संबंधित लॉट नाही: फ्लॅग करण्यासारखे काही नाही. // reviewed: no
+- `trace.raise.r15` — दुसऱ्या संस्थांच्या नोंदी कधीही बदलत नाहीत: त्यांना फ्लॅग आणि सूचना मिळते (R15). // reviewed: no
+- `trace.recall.title` — {code} परत मागवायचा? // reviewed: no
+- `trace.recall.body` — {code} तो पाहू शकणाऱ्या प्रत्येक संस्थेसाठी परत मागवलेला म्हणून चिन्हांकित होईल. तपास करणाऱ्या संस्थांना सूचना जाईल. फक्त माणसासाठी. // reviewed: no
+- `trace.recall.reason` — कारण // reviewed: no
+- `trace.recall.done` — {code} परत मागवला. // reviewed: no
+- `trace.landing.description` — स्रोत, पुढे काय झाले आणि परत मागवणे कुठपर्यंत पोहोचेल हे पाहण्यासाठी लॉट निवडा. // reviewed: no
+- `trace.landing.codeLabel` — लॉट कोड // reviewed: no
+- `trace.landing.go` — ट्रेस करा // reviewed: no
+- `trace.landing.flagged` — तपासाधीन किंवा परत मागवलेले तुमचे लॉट // reviewed: no
+- `trace.landing.empty` — तुमचा कोणताही लॉट तपासाधीन नाही. // reviewed: no
+- `trace.dwell` — सगळे एका मुळापासून सुरू होते // reviewed: no
+- `catalog.materials.created` — {name} जोडले. // reviewed: no
+- `catalog.materials.empty` — अजून कोणतेही साहित्य नाही. // reviewed: no
+- `catalog.materials.dialog.part` — वनस्पतीचा भाग // reviewed: no
+- `catalog.materials.dialog.botanicalHint` — Genus species, उदा. Withania somnifera // reviewed: no
+- `catalog.materials.dialog.commonHint` — स्वल्पविरामाने वेगळे करा // reviewed: no
+- `catalog.specs.list.spec` — विनिर्देश // reviewed: no
+- `catalog.specs.list.material` — साहित्य // reviewed: no
+- `catalog.specs.list.form` — स्वरूप // reviewed: no
+- `catalog.specs.list.approved` — मंजूर // reviewed: no
+- `catalog.specs.list.latest` — नवीनतम // reviewed: no
+- `catalog.specs.list.none` — काहीही नाही // reviewed: no
+- `catalog.specs.empty` — अजून कोणतेही विनिर्देश नाहीत. // reviewed: no
+- `catalog.specs.newDialog.title` — नवीन विनिर्देश // reviewed: no
+- `catalog.specs.newDialog.name` — नाव // reviewed: no
+- `catalog.specs.newDialog.material` — साहित्य // reviewed: no
+- `catalog.specs.newDialog.form` — स्वरूप // reviewed: no
+- `catalog.specs.newDialog.confirm` — विनिर्देश तयार करा // reviewed: no
+- `catalog.specs.created` — {name} तयार केले. // reviewed: no
+- `catalog.specs.versions` — आवृत्त्या // reviewed: no
+- `catalog.specs.newDraft` — नवीन मसुदा आवृत्ती // reviewed: no
+- `catalog.specs.draftCreated` — v{v} मसुदा तयार झाला. // reviewed: no
+- `catalog.specs.saveDraft` — मसुदा जतन करा // reviewed: no
+- `catalog.specs.saved` — मसुदा जतन केला. // reviewed: no
+- `catalog.specs.approved` — v{v} मंजूर. // reviewed: no
+- `catalog.specs.approveTitle` — v{v} मंजूर करायची? // reviewed: no
+- `catalog.specs.approveConfirm` — v{v} मंजूर करा // reviewed: no
+- `catalog.specs.approveCheck` — मी प्रत्येक मर्यादा तिच्या स्रोताशी पडताळली आहे. // reviewed: no
+- `catalog.specs.retire` — निवृत्त करा // reviewed: no
+- `catalog.specs.retireTitle` — v{v} निवृत्त करायची? // reviewed: no
+- `catalog.specs.retireBody` — ज्या ऑर्डरवर ती निश्चित आहे तिथे राहील; नवीन ऑर्डर ती वापरू शकत नाही. // reviewed: no
+- `catalog.specs.retired` — v{v} निवृत्त. // reviewed: no
+- `catalog.specs.compareTitle` — v{from} ↔ v{to} // reviewed: no
+- `catalog.specs.diff.added` — जोडले // reviewed: no
+- `catalog.specs.diff.removed` — काढले // reviewed: no
+- `catalog.specs.diff.changed` — बदलले // reviewed: no
+- `catalog.specs.diff.none` — कोणताही फरक नाही. // reviewed: no
+- `catalog.specs.diff.field` — {code} · {field} // reviewed: no
+- `catalog.specs.columns.method` — पद्धत // reviewed: no
+- `catalog.specs.limitMin` — किमान // reviewed: no
+- `catalog.specs.limitMax` — कमाल // reviewed: no
+- `catalog.specs.removeParameter` — {code} काढा // reviewed: no
+- `catalog.specs.requirement.REQUIRED` — आवश्यक // reviewed: no
+- `catalog.specs.requirement.OPTIONAL` — ऐच्छिक // reviewed: no
+- `catalog.specs.source` — स्रोत // reviewed: no
+- `catalog.specs.effectiveFrom` — पासून लागू // reviewed: no
+- `catalog.specs.readOnly` — मंजूर आणि निवृत्त आवृत्त्या फक्त वाचण्यासाठी आहेत. मर्यादा बदलण्यासाठी नवीन मसुदा सुरू करा. // reviewed: no
+- `catalog.specs.noParameters` — अजून कोणतेही मापदंड नाहीत. // reviewed: no
+- `catalog.specs.approverOnly` — फक्त QA व्यवस्थापक विनिर्देश मंजूर करतो. // reviewed: no
+- `catalog.sites.empty` — अजून कोणतीही ठिकाणे नाहीत. // reviewed: no
+- `catalog.sites.edit` — संपादित करा // reviewed: no
+- `catalog.sites.created` — {name} जोडले. // reviewed: no
+- `catalog.sites.updated` — {name} जतन केले. // reviewed: no
+- `catalog.sites.dialog.title` — ठिकाण जोडा // reviewed: no
+- `catalog.sites.dialog.editTitle` — {name} संपादित करा // reviewed: no
+- `catalog.sites.dialog.name` — ठिकाणाचे नाव // reviewed: no
+- `catalog.sites.dialog.type` — प्रकार // reviewed: no
+- `catalog.sites.dialog.district` — जिल्हा // reviewed: no
+- `catalog.sites.dialog.state` — राज्य किंवा केंद्रशासित प्रदेश // reviewed: no
+- `catalog.sites.dialog.lat` — अक्षांश // reviewed: no
+- `catalog.sites.dialog.lng` — रेखांश // reviewed: no
+- `catalog.sites.dialog.coordsHint` — ऐच्छिक. निर्देशांक तुमच्या संस्थेबाहेर जात नाहीत. // reviewed: no
+- `catalog.sites.dialog.precision` — इतरांना असे दिसेल // reviewed: no
+- `catalog.sites.dialog.confirm` — ठिकाण जोडा // reviewed: no
+- `catalog.sites.dialog.save` — जतन करा // reviewed: no
+- `catalog.sites.precision.DISTRICT` — जिल्हा आणि राज्य // reviewed: no
+- `catalog.sites.precision.STATE` — फक्त राज्य // reviewed: no
+- `catalog.sites.columns.shown` — असे दिसते // reviewed: no
+- `records.notifications.description` — तुमच्या लॉट, ऑर्डर आणि भागीदारांचे काय झाले. // reviewed: no
+- `records.notifications.unread` — न वाचलेले // reviewed: no
+- `records.notifications.marked` — सगळे वाचले. // reviewed: no
+- `records.copilotLog.soon` — प्रत्येक Copilot रन त्याच्या प्रत्येक पायरीसह इथे दिसेल. // reviewed: no
+- `records.audit.filters.all` — सर्व // reviewed: no
+- `records.audit.filters.anyone` — कोणीही // reviewed: no
+- `records.audit.filters.from` — पासून // reviewed: no
+- `records.audit.filters.to` — पर्यंत // reviewed: no
+- `records.audit.filters.commandHint` — उदा. lot.submit // reviewed: no
+- `records.audit.filters.clear` — फिल्टर काढा // reviewed: no
+- `records.audit.export` — CSV निर्यात करा // reviewed: no
+- `records.audit.exported` — {n} नोंदी निर्यात झाल्या. // reviewed: no
+- `records.audit.before` — आधी // reviewed: no
+- `records.audit.after` — नंतर // reviewed: no
+- `records.audit.request` — विनंती {id} // reviewed: no
+- `records.audit.system` — सिस्टम // reviewed: no
+- `records.audit.expand` — नोंद {id} मधील बदल दाखवा // reviewed: no
+- `settings.description` — तुमची संस्था, तिचे लोक आणि भागीदार, आणि तुमच्या स्वतःच्या पसंती. // reviewed: no
+- `settings.org.kinds` — संस्थेचा प्रकार // reviewed: no
+- `settings.org.district` — जिल्हा // reviewed: no
+- `settings.org.state` — राज्य किंवा केंद्रशासित प्रदेश // reviewed: no
+- `settings.org.gstin` — GSTIN // reviewed: no
+- `settings.org.optional` — ऐच्छिक // reviewed: no
+- `settings.org.slug` — संस्था आयडी // reviewed: no
+- `settings.org.slugHint` — भागीदार याने तुम्हाला विनंती पाठवतात. // reviewed: no
+- `settings.org.adminOnly` — हे फक्त संस्थेचा अॅडमिन बदलू शकतो. // reviewed: no
+- `settings.org.newTitle` — संस्था तयार करा // reviewed: no
+- `settings.org.newConfirm` — संस्था तयार करा // reviewed: no
+- `settings.org.created` — {name} तयार झाली. // reviewed: no
+- `settings.members.emailOptional` — ऐच्छिक: याशिवाय लिंक स्वतः शेअर करा. // reviewed: no
+- `settings.members.inviteLink` — ही लिंक शेअर करा. ती एकदाच चालते आणि {date} रोजी संपते. // reviewed: no
+- `settings.members.copyLink` — लिंक कॉपी करा // reviewed: no
+- `settings.members.copied` — लिंक कॉपी झाली. // reviewed: no
+- `settings.members.rolesTitle` — {name} यांच्या भूमिका // reviewed: no
+- `settings.members.saveRoles` — भूमिका जतन करा // reviewed: no
+- `settings.members.rolesSaved` — भूमिका जतन झाल्या. // reviewed: no
+- `settings.members.suspendTitle` — {name} यांना निलंबित करायचे? // reviewed: no
+- `settings.members.suspendBody` — त्यांचा या संस्थेतील प्रवेश लगेच बंद होईल. त्यांच्या जुन्या नोंदी राहतील. // reviewed: no
+- `settings.members.suspended` — {name} निलंबित. // reviewed: no
+- `settings.members.you` — तुम्ही // reviewed: no
+- `settings.members.status.ACTIVE` — सक्रिय // reviewed: no
+- `settings.members.status.SUSPENDED` — निलंबित // reviewed: no
+- `settings.partners.requestTitle` — भागीदारीची विनंती // reviewed: no
+- `settings.partners.slug` — त्यांचा संस्था आयडी // reviewed: no
+- `settings.partners.slugHint` — त्यांना तो सेटिंग्ज → संस्था मध्ये मिळतो. // reviewed: no
+- `settings.partners.confirm` — विनंती पाठवा // reviewed: no
+- `settings.partners.requested` — {name} यांना विनंती पाठवली. // reviewed: no
+- `settings.partners.accepted` — {name} आता भागीदार आहे. // reviewed: no
+- `settings.partners.declined` — विनंती नाकारली. // reviewed: no
+- `settings.partners.revoked` — {name} सोबतची भागीदारी संपली. // reviewed: no
+- `settings.partners.empty` — इथे काही नाही. // reviewed: no
+- `settings.partners.since` — {date} पासून // reviewed: no
+- `settings.profile.saved` — जतन केले. // reviewed: no
+- `settings.profile.tourRestarted` — टूर My Work वर पुन्हा सुरू होते. // reviewed: no
+- `settings.profile.voiceHint` — Copilot शी बोलल्यावर तुमच्या भाषेत बोलून उत्तरे. // reviewed: no
+- `settings.profile.tour` — Follow-the-lot टूर // reviewed: no
+- `passport.banner.investigationSince` — {date} पासून चौकशी सुरू // reviewed: no
+- `passport.origin.none` — कोणतेही स्रोत ठिकाण नोंदलेले नाही. // reviewed: no
+- `passport.origin.harvest` — कापणी {years} // reviewed: no
+- `passport.process.kind.COLLECTED` — संकलन ({count, plural, other {{n} लॉट}}) // reviewed: no
+- `passport.process.kind.MERGED` — एकत्र केले // reviewed: no
+- `passport.process.kind.PROCESSED` — प्रक्रिया केली // reviewed: no
+- `passport.process.kind.SPLIT` — विभागले // reviewed: no
+- `passport.process.kind.DISPOSED` — QA निर्णय // reviewed: no
+- `passport.process.kind.RECEIVED` — मिळाले // reviewed: no
+- `passport.process.by` — {org} यांनी // reviewed: no
+- `passport.tests.summary` — चाचणी सारांश · कच्ची मूल्ये प्रकाशित केली जात नाहीत // reviewed: no
+- `passport.tests.groups.HEAVY_METALS` — जड धातू (Pb, Cd, As, Hg) // reviewed: no
+- `passport.tests.groups.PHYSICAL` — भौतिक (राख, बाह्य पदार्थ, LOD) // reviewed: no
+- `passport.tests.groups.MICROBIAL` — सूक्ष्मजीव // reviewed: no
+- `passport.tests.groups.MARKERS` — मार्कर // reviewed: no
+- `passport.tests.groups.OTHER` — इतर // reviewed: no
+- `passport.tests.labSigned` — लॅब-स्वाक्षरीत // reviewed: no
+- `passport.tests.notTested` — या लॉटवर चाचणी झाली नाही // reviewed: no
+- `passport.metaTitle` — {code} · लॉट पासपोर्ट // reviewed: no
+- `lab.samples.title` — नमुने // reviewed: no
+- `lab.samples.take` — नमुना घ्या // reviewed: no
+- `lab.samples.columns.sample` — नमुना // reviewed: no
+- `lab.samples.columns.lot` — कोणत्या लॉटमधून // reviewed: no
+- `lab.samples.columns.mass` — वजन // reviewed: no
+- `lab.samples.columns.status` — स्थिती // reviewed: no
+- `lab.samples.viewOrder` — ऑर्डर पाहा // reviewed: no
+- `lab.samples.send` — लॅबला पाठवा // reviewed: no
+- `lab.samples.mass` — नमुन्याचे वजन // reviewed: no
+- `lab.samples.after` — नमुन्यानंतर लॉट: {qty} // reviewed: no
+- `lab.samples.requestNow` — आता चाचणी मागवा // reviewed: no
+- `lab.samples.empty` — अजून कोणताही नमुना नाही. सक्रिय लॉटमधून घ्या. // reviewed: no
+- `lab.request.title` — चाचणी मागवा // reviewed: no
+- `lab.request.lab` — लॅब // reviewed: no
+- `lab.request.spec` — विनिर्देश आवृत्ती // reviewed: no
+- `lab.request.specHint` — फक्त मंजूर आवृत्त्या दाखवल्या आहेत. // reviewed: no
+- `lab.request.submit` — चाचणी मागवा // reviewed: no
+- `lab.request.requested` — {code} मागवली. // reviewed: no
+- `lab.orders.title` — लॅब ऑर्डर // reviewed: no
+- `lab.orders.tabs.new` — नवीन // reviewed: no
+- `lab.orders.tabs.inProgress` — प्रगतीत // reviewed: no
+- `lab.orders.tabs.returned` — परत केलेल्या // reviewed: no
+- `lab.orders.tabs.signed` — स्वाक्षरी झालेल्या // reviewed: no
+- `lab.orders.columns.order` — ऑर्डर // reviewed: no
+- `lab.orders.columns.lot` — लॉट // reviewed: no
+- `lab.orders.columns.from` — कडून // reviewed: no
+- `lab.orders.columns.status` — स्थिती // reviewed: no
+- `lab.orders.columns.date` — तारीख // reviewed: no
+- `lab.orders.accept` — स्वीकारा // reviewed: no
+- `lab.orders.reject` — नाकारा // reviewed: no
+- `lab.orders.open` — उघडा // reviewed: no
+- `lab.orders.continue` — सुरू ठेवा // reviewed: no
+- `lab.orders.rejectDialog.title` — ही ऑर्डर नाकारायची? // reviewed: no
+- `lab.orders.rejectDialog.reason` — कारण // reviewed: no
+- `lab.orders.rejectDialog.hint` — किमान 10 अक्षरे. // reviewed: no
+- `lab.orders.rejectDialog.confirm` — ऑर्डर नाकारा // reviewed: no
+- `lab.orders.empty` — इथे कोणतीही चाचणी ऑर्डर नाही. // reviewed: no
+- `lab.results.title` — निकाल नोंद // reviewed: no
+- `lab.results.saveDraft` — मसुदा जतन करा // reviewed: no
+- `lab.results.submit` — स्वाक्षरीसाठी पाठवा // reviewed: no
+- `lab.results.columns.parameter` — मापदंड // reviewed: no
+- `lab.results.columns.limit` — मर्यादा // reviewed: no
+- `lab.results.columns.result` — निकाल // reviewed: no
+- `lab.results.columns.unit` — एकक // reviewed: no
+- `lab.results.columns.method` — पद्धत // reviewed: no
+- `lab.results.columns.notTested` — चाचणी नाही // reviewed: no
+- `lab.results.notTestedReason` — चाचणी का झाली नाही? // reviewed: no
+- `lab.results.loqHint` — LOQ पेक्षा कमी निकालासाठी <0.2 लिहा. // reviewed: no
+- `lab.results.coa` — विश्लेषण प्रमाणपत्र // reviewed: no
+- `lab.results.beforeSubmit` — पाठवण्यापूर्वी // reviewed: no
+- `lab.results.missing` — {count, plural, other {{n} आवश्यक मापदंडांचा निकाल नाही.}} // reviewed: no
+- `lab.results.sod` — हे निकाल तुम्ही नोंदवले, म्हणून दुसरे कोणीतरी स्वाक्षरी करेल. // reviewed: no
+- `lab.results.submitted` — स्वाक्षरीसाठी पाठवले. // reviewed: no
+- `lab.signoff.title` — स्वाक्षरी // reviewed: no
+- `lab.signoff.submittedBy` — {name} यांनी पाठवले · {date} // reviewed: no
+- `lab.signoff.return` — तंत्रज्ञाकडे परत पाठवा // reviewed: no
+- `lab.signoff.sign` — निकाल संचावर स्वाक्षरी करा // reviewed: no
+- `lab.signoff.sodTooltip` — हा निकाल संच तुम्ही पाठवला; दुसरा स्वाक्षरीकर्ता स्वाक्षरी करेल (E_SOD_SIGNER_IS_SUBMITTER) // reviewed: no
+- `lab.signoff.diff` — v{version} नंतरचे बदल // reviewed: no
+- `lab.signoff.changed` — बदलले // reviewed: no
+- `lab.signoff.dialog.statement` — मी प्रत्येक मापदंड आणि जोडलेले CoA तपासले आहे. // reviewed: no
+- `lab.signoff.dialog.confirm` — स्वाक्षरी करा // reviewed: no
+- `lab.signoff.returnDialog.title` — तंत्रज्ञाकडे परत पाठवायचे? // reviewed: no
+- `lab.signoff.returnDialog.reason` — काय दुरुस्त करायचे? // reviewed: no
+- `lab.signoff.returnDialog.confirm` — परत पाठवा // reviewed: no
+- `lab.signoff.signed` — निकाल संचावर स्वाक्षरी झाली. // reviewed: no
+- `lab.signoff.holdToSign` — स्वाक्षरीसाठी दाबून ठेवा // reviewed: no
+- `qa.list.title` — QA पुनरावलोकने // reviewed: no
+- `qa.list.description` — निर्णयाच्या प्रतीक्षेतील स्वाक्षरी झालेले निकाल, आणि घेतलेले निर्णय. // reviewed: no
+- `qa.list.columns.review` — पुनरावलोकन // reviewed: no
+- `qa.list.columns.lot` — लॉट // reviewed: no
+- `qa.list.columns.underReview` — पुनरावलोकनाखाली // reviewed: no
+- `qa.list.columns.verdict` — निर्णय // reviewed: no
+- `qa.list.columns.status` — स्थिती // reviewed: no
+- `qa.list.openDossier` — दस्तऐवज उघडा // reviewed: no
+- `qa.list.openReview` — पुनरावलोकन उघडा // reviewed: no
+- `qa.list.r13` — ज्याने लॉट तयार केला किंवा पाठवला तो त्याच्या निपटाऱ्याचा निर्णय घेऊ शकत नाही. दुसरा QA व्यवस्थापक निर्णय घेतो. // reviewed: no
+- `qa.list.empty` — कोणतेही पुनरावलोकन प्रतीक्षेत नाही. // reviewed: no
+- `qa.dossier.traceLineage` — वंशावळ शोधा // reviewed: no
+- `qa.dossier.raise` — तपास सुरू करा // reviewed: no
+- `qa.dossier.cards.evidence` — पुरावे // reviewed: no
+- `qa.dossier.cards.lab` — लॅब // reviewed: no
+- `qa.dossier.cards.origin` — मूळ // reviewed: no
+- `qa.dossier.verdict` — निर्णय // reviewed: no
+- `qa.dossier.fullEvaluation` — संपूर्ण मूल्यमापन → // reviewed: no
+- `qa.dossier.decide` — निर्णय घ्या // reviewed: no
+- `qa.dossier.allocation` — निपटारा // reviewed: no
+- `qa.dossier.effect` — तीन चाइल्ड लॉट तयार होतात (स्वीकृत, क्वारंटीन, नाकारलेला); हा लॉट संपतो. फक्त माणसासाठी. // reviewed: no
+- `qa.dossier.dossierHash` — दस्तऐवज {hash} // reviewed: no
+- `qa.dossier.decided` — निर्णय नोंदवला. // reviewed: no
+- `qa.quarantine.release` — क्वारंटीनमधून सोडा // reviewed: no
+- `qa.quarantine.reject` — क्वारंटीन लॉट नाकारा // reviewed: no
+- `qa.quarantine.needsNew` — सोडण्यासाठी क्वारंटीन निर्णयानंतर नवीन पुरावा किंवा नवीन स्वाक्षरी झालेले निकाल हवेत. // reviewed: no
+- `trace.title` — ट्रेस // reviewed: no
+- `trace.hud` — स्रोत ← फोकस → पुढे · खोली {n} // reviewed: no
+- `trace.impact.title` — प्रभाव · {lots, plural, other {{n} लॉट}} · {orgs, plural, other {{m} संस्था}} // reviewed: no
+- `trace.impact.columns.lot` — लॉट // reviewed: no
+- `trace.impact.columns.holder` — धारक // reviewed: no
+- `trace.impact.columns.onHand` — उपलब्ध // reviewed: no
+- `trace.impact.columns.alert` — इशारा // reviewed: no
+- `trace.impact.columns.contribution` — योगदान // reviewed: no
+- `trace.impact.export` — प्रभाव CSV निर्यात करा // reviewed: no
+- `trace.raise.action` — {count, plural, other {{n} लॉटवर तपास सुरू करा}} // reviewed: no
+- `trace.raise.what` — तपास सुरू केल्यावर काय होते // reviewed: no
+- `trace.raise.whatBody` — दुसऱ्या संस्थेकडील प्रत्येक संबंधित लॉट फ्लॅग होतो आणि त्याच्या धारकाला सूचना जाते. नोंदी बदलत नाहीत. // reviewed: no
+- `trace.raise.aside` — फ्लॅग, बदल नाही ↑ // reviewed: no
+- `trace.raise.confirmTitle` — तपास सुरू करायचा? // reviewed: no
+- `trace.raise.confirmBody` — या संस्थांना सूचना जाईल: // reviewed: no
+- `trace.raise.confirm` — तपास सुरू करा // reviewed: no
+- `trace.raise.raised` — तपास सुरू झाला. {n} संस्थांना सूचना दिली. // reviewed: no
+- `trace.recall.action` — परत मागवा // reviewed: no
+- `trace.recall.onlyHolder` — लॉट फक्त त्याची धारक संस्था परत मागवू शकते. // reviewed: no
+- `trace.fitView` — पूर्ण दाखवा // reviewed: no
+- `catalog.materials.title` — सूची // reviewed: no
+- `catalog.materials.description` — तुमची संस्था वापरत असलेली साहित्ये. // reviewed: no
+- `catalog.materials.add` — + साहित्य // reviewed: no
+- `catalog.materials.columns.material` — साहित्य // reviewed: no
+- `catalog.materials.columns.part` — भाग // reviewed: no
+- `catalog.materials.columns.lots` — लॉट // reviewed: no
+- `catalog.materials.dialog.title` — साहित्य जोडा // reviewed: no
+- `catalog.materials.dialog.common` — सामान्य नाव // reviewed: no
+- `catalog.materials.dialog.botanical` — वनस्पती नाव // reviewed: no
+- `catalog.materials.dialog.parts` — परवानगी असलेले वनस्पती भाग // reviewed: no
+- `catalog.materials.dialog.confirm` — साहित्य जोडा // reviewed: no
+- `catalog.specs.title` — विनिर्देश // reviewed: no
+- `catalog.specs.description` — ज्या मर्यादांवर लॉटची चाचणी होते. // reviewed: no
+- `catalog.specs.new` — नवीन विनिर्देश // reviewed: no
+- `catalog.specs.version.DRAFT` — मसुदा // reviewed: no
+- `catalog.specs.version.APPROVED` — मंजूर // reviewed: no
+- `catalog.specs.version.RETIRED` — निवृत्त // reviewed: no
+- `catalog.specs.compare` — v{from} ↔ v{to} तुलना करा // reviewed: no
+- `catalog.specs.approve` — मंजूर करा // reviewed: no
+- `catalog.specs.demo` — डेमो मूल्ये — अधिकृत फार्माकोपिया मर्यादा नाहीत // reviewed: no
+- `catalog.specs.columns.parameter` — मापदंड // reviewed: no
+- `catalog.specs.columns.code` — कोड // reviewed: no
+- `catalog.specs.columns.rule` — नियम // reviewed: no
+- `catalog.specs.columns.limit` — मर्यादा // reviewed: no
+- `catalog.specs.columns.unit` — एकक // reviewed: no
+- `catalog.specs.columns.required` — आवश्यक // reviewed: no
+- `catalog.specs.rule.MAX` — MAX // reviewed: no
+- `catalog.specs.rule.MIN` — MIN // reviewed: no
+- `catalog.specs.rule.RANGE` — RANGE // reviewed: no
+- `catalog.specs.rule.REPORT_ONLY` — REPORT // reviewed: no
+- `catalog.specs.addParameter` — + मापदंड // reviewed: no
+- `catalog.specs.approveNote` — मंजूर केल्यावर मागील आवृत्ती निवृत्त होते. ऑर्डर त्यांची निश्चित आवृत्ती ठेवतात. // reviewed: no
+- `catalog.sites.title` — ठिकाणे // reviewed: no
+- `catalog.sites.description` — जिथे तुमचे लॉट गोळा केले, पिकवले किंवा प्रक्रिया केले जातात. // reviewed: no
+- `catalog.sites.add` — ठिकाण जोडा // reviewed: no
+- `catalog.sites.columns.site` — ठिकाण // reviewed: no
+- `catalog.sites.columns.type` — प्रकार // reviewed: no
+- `catalog.sites.columns.region` — जिल्हा / राज्य // reviewed: no
+- `catalog.sites.privacy` — ठिकाणे फक्त जिल्हा आणि राज्य दाखवतात. // reviewed: no
+- `records.notifications.title` — सूचना // reviewed: no
+- `records.notifications.markAllRead` — सर्व वाचले म्हणून चिन्हांकित करा // reviewed: no
+- `records.notifications.empty` — तुम्ही सगळे पाहिले आहे. // reviewed: no
+- `records.copilotLog.title` — Copilot लॉग // reviewed: no
+- `records.copilotLog.description` — Copilot ने तुमच्यासाठी काय ऐकले, कोणती योजना केली आणि काय केले. // reviewed: no
+- `records.copilotLog.step.heard` — ऐकले // reviewed: no
+- `records.copilotLog.step.plan` — योजना // reviewed: no
+- `records.copilotLog.step.confirmShown` — पुष्टी दाखवली // reviewed: no
+- `records.copilotLog.step.confirmed` — पुष्टी झाली // reviewed: no
+- `records.copilotLog.step.refused` — नकार दिला // reviewed: no
+- `records.copilotLog.step.prepared` — तयार केले // reviewed: no
+- `records.copilotLog.tokenHidden` — पुष्टी टोकन कधीही दाखवले जात नाहीत. // reviewed: no
+- `records.copilotLog.empty` — अजून कोणताही Copilot रन नाही. // reviewed: no
+- `records.audit.title` — ऑडिट // reviewed: no
+- `records.audit.description` — तुमच्या संस्थेतील प्रत्येक बदल, कोणी आणि कसा केला. // reviewed: no
+- `records.audit.filters.actor` — कर्ता // reviewed: no
+- `records.audit.filters.command` — आदेश // reviewed: no
+- `records.audit.filters.via` — माध्यम // reviewed: no
+- `records.audit.filters.dates` — तारखांचा कालावधी // reviewed: no
+- `records.audit.via.UI` — APP // reviewed: no
+- `records.audit.via.COPILOT` — COPILOT // reviewed: no
+- `records.audit.via.SYSTEM` — SYSTEM // reviewed: no
+- `records.audit.columns.time` — वेळ // reviewed: no
+- `records.audit.columns.actor` — कर्ता // reviewed: no
+- `records.audit.columns.command` — आदेश // reviewed: no
+- `records.audit.columns.entity` — नोंद // reviewed: no
+- `records.audit.columns.via` — माध्यम // reviewed: no
+- `records.audit.empty` — या फिल्टरनुसार कोणतीही नोंद नाही. // reviewed: no
+- `settings.title` — सेटिंग्ज // reviewed: no
+- `settings.tabs.org` — संस्था // reviewed: no
+- `settings.tabs.members` — सदस्य // reviewed: no
+- `settings.tabs.partners` — भागीदार // reviewed: no
+- `settings.tabs.profile` — प्रोफाइल // reviewed: no
+- `settings.org.name` — संस्थेचे नाव // reviewed: no
+- `settings.org.kind` — प्रकार // reviewed: no
+- `settings.org.save` — जतन करा // reviewed: no
+- `settings.org.saved` — जतन केले. // reviewed: no
+- `settings.org.danger` — धोक्याचे क्षेत्र // reviewed: no
+- `settings.org.typeToConfirm` — पुष्टीसाठी {name} लिहा. // reviewed: no
+- `settings.members.invite` — सदस्याला आमंत्रित करा // reviewed: no
+- `settings.members.editRoles` — भूमिका बदला // reviewed: no
+- `settings.members.suspend` — निलंबित करा // reviewed: no
+- `settings.members.columns.name` — नाव // reviewed: no
+- `settings.members.columns.email` — ईमेल // reviewed: no
+- `settings.members.columns.roles` — भूमिका // reviewed: no
+- `settings.members.columns.status` — स्थिती // reviewed: no
+- `settings.members.inviteDialog.title` — सदस्याला आमंत्रित करा // reviewed: no
+- `settings.members.inviteDialog.email` — ईमेल // reviewed: no
+- `settings.members.inviteDialog.roles` — भूमिका // reviewed: no
+- `settings.members.inviteDialog.confirm` — आमंत्रण पाठवा // reviewed: no
+- `settings.members.invited` — {email} यांना आमंत्रण पाठवले. // reviewed: no
+- `settings.partners.request` — भागीदारीची विनंती // reviewed: no
+- `settings.partners.incoming` — तुम्हाला आलेल्या विनंत्या // reviewed: no
+- `settings.partners.outgoing` — तुमच्या विनंत्या // reviewed: no
+- `settings.partners.active` — भागीदार // reviewed: no
+- `settings.partners.accept` — स्वीकारा // reviewed: no
+- `settings.partners.decline` — नाकारा // reviewed: no
+- `settings.partners.revoke` — संपवा // reviewed: no
+- `settings.profile.appearance` — रूप // reviewed: no
+- `settings.profile.language` — भाषा // reviewed: no
+- `settings.profile.voice` — Copilot ची बोललेली उत्तरे // reviewed: no
+- `settings.profile.restartTour` — Follow-the-lot टूर पुन्हा सुरू करा // reviewed: no
+- `settings.profile.voiceNote` — आवाज तुमच्या ब्राउझरच्या स्पीच इंजिनवर चालतो. जिथे डिव्हाइसवर ओळख उपलब्ध नाही, तिथे ऑडिओ ब्राउझर निर्माता प्रक्रिया करतो. // reviewed: no
