@@ -339,6 +339,15 @@
       "body": "डेमो डेटासह सँडबॉक्समध्ये HerbProof वापरून पाहा, किंवा तुमच्या वर्कस्पेसमध्ये साइन इन करा.",
       "sandbox": "सँडबॉक्समध्ये जा",
       "home": "साइटवर परत जा"
+    },
+    "kicker": {
+      "inventory": "साठा",
+      "inTheLab": "लॅबमध्ये",
+      "movement": "वाहतूक",
+      "processing": "प्रक्रिया",
+      "quality": "गुणवत्ता",
+      "qualityRecall": "गुणवत्ता · परत मागवणे",
+      "organisation": "संस्था"
     }
   },
   "mywork": {
@@ -380,6 +389,12 @@
       "title": "सध्या तुमच्यासाठी काही काम नाही.",
       "recordHarvest": "कापणी नोंदवा",
       "viewOrders": "सर्व ऑर्डर पाहा"
+    },
+    "header": {
+      "held": "ताब्यात",
+      "flagged": "चिन्हांकित",
+      "dueToday": "आज देय",
+      "lots": "{count, plural, one {{n} लॉट} other {{n} लॉट}}"
     }
   },
   "lots": {
@@ -458,7 +473,25 @@
       "countMore": "{n}+ लॉट",
       "sortBy": "{column} नुसार क्रम लावा",
       "csvName": "herbproof-lots",
-      "exported": "{count, plural, one {{n} ओळ निर्यात झाली.} other {{n} ओळी निर्यात झाल्या.}}"
+      "exported": "{count, plural, one {{n} ओळ निर्यात झाली.} other {{n} ओळी निर्यात झाल्या.}}",
+      "summary": {
+        "label": "तुमच्या संस्थेची बेरीज",
+        "onHand": "हातात",
+        "active": "सक्रिय",
+        "inTransit": "वाटेत",
+        "flagged": "चिन्हांकित"
+      },
+      "rail": {
+        "label": "लॉट पूर्वावलोकन",
+        "open": "लॉट उघडा →",
+        "quantity": "प्रमाण",
+        "form": "स्वरूप",
+        "origin": "मूळ",
+        "holder": "धारक",
+        "updated": "अद्ययावत",
+        "events": "अलीकडील घटना",
+        "keys": "↑ ↓ ने निवडा · Enter ने उघडा"
+      }
     },
     "create": {
       "titleNew": "नवीन लॉट",
@@ -661,8 +694,8 @@
         "sample_send": "नमुना पाठवला",
         "qa_openReview": "QA पुनरावलोकन उघडले",
         "qa_decide": "QA निर्णय",
-        "qa_releaseQuarantine": "क्वारंटाईनमधून मुक्त",
-        "qa_rejectQuarantine": "क्वारंटाईननंतर नाकारला",
+        "qa_releaseQuarantine": "क्वारंटीनमधून मुक्त",
+        "qa_rejectQuarantine": "क्वारंटीननंतर नाकारला",
         "investigation_raise": "चौकशी सुरू",
         "investigation_clear": "चौकशी बंद",
         "passport_publish": "पासपोर्ट प्रकाशित",
@@ -670,8 +703,8 @@
         "evidence_upload": "फाइल जोडली",
         "evidence_supersede": "फाइल बदलली"
       },
-      "lineageEmpty": "अद्याप पालक किंवा अपत्य लॉट नाहीत.",
-      "custodyEmpty": "हा लॉट संस्थांमध्ये फिरलेला नाही.",
+      "lineageEmpty": "याआधीचे किंवा यानंतरचे लॉट अद्याप नाहीत.",
+      "custodyEmpty": "हा लॉट एका संस्थेकडून दुसऱ्या संस्थेकडे गेलेला नाही.",
       "custodyOrigin": "{org} यांनी घोषित",
       "noLedger": "प्रमाणाचा हिशोब लॉट ज्या संस्थेकडे आहे तिलाच दिसतो.",
       "openOrder": "ऑर्डर उघडा",
@@ -971,7 +1004,7 @@
       "confirm": "खात्री करा"
     },
     "orgTypes": {
-      "COLLECTOR_GROUP": "संकलक गट",
+      "COLLECTOR_GROUP": "संग्राहक गट",
       "AGGREGATOR": "ॲग्रीगेटर",
       "PROCESSOR": "प्रक्रिया युनिट",
       "LAB": "लॅब",

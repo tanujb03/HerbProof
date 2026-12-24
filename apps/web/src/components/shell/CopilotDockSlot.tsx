@@ -2,15 +2,26 @@
 
 // The Copilot's floating bar slot (screen 30 §2 layout; behaviour arrives in P77): bottom-centre,
 // 680 px max, 56 px pill on bg-card. ⌘J focuses the input. Nothing is sent yet.
+// Shell §5 (v1.4): centred on the content area, not the window (it starts after the sidebar), and
+// pages end with 112 px of bottom padding (phones: bar + bottom nav + 16 px) so nothing hides behind it.
 import { Maximize2, Mic } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { cn } from '@/lib/utils';
+
 export const COPILOT_INPUT_ID = 'copilot-input';
 
-export function CopilotDockSlot() {
+export function CopilotDockSlot({ sidebarCollapsed = false }: { sidebarCollapsed?: boolean }) {
   const t = useTranslations('copilot.bar');
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[76px] z-40 flex justify-center px-[16px] md:bottom-[20px]">
+    <div
+      className={cn(
+        'pointer-events-none fixed inset-x-0 bottom-[76px] z-40 flex justify-center px-[16px] md:bottom-[20px]',
+        sidebarCollapsed
+          ? 'md:left-[var(--layout-sidebar-collapsed)]'
+          : 'md:left-[var(--layout-sidebar)]',
+      )}
+    >
       <form
         role="search"
         aria-label={t('label')}

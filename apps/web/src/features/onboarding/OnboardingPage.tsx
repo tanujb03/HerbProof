@@ -526,7 +526,7 @@ function TeamStep({ roles, onDone }: { roles: Role[]; onDone: () => void }) {
           {t('team.sent', { count: links.length, n: String(links.length) })}
         </p>
         <p className="text-text-sm text-fg-muted">{t('team.linksNote')}</p>
-        <ul className="flex flex-col divide-y divide-divider rounded-md border border-border">
+        <ul className="flex flex-col divide-y divide-divider border-y border-divider">
           {links.map((l) => (
             <li key={l.url} className="flex items-center gap-[8px] px-[12px] py-[8px]">
               <span className="min-w-0 flex-1 truncate text-text-sm text-fg">{l.email}</span>

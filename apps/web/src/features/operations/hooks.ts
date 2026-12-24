@@ -7,6 +7,7 @@ import type { CommandName } from '@/lib/api/registry';
 
 const ledger = [
   'lot.list',
+  'lot.summary',
   'lot.get',
   'lot.records',
   'lot.history',

@@ -347,6 +347,7 @@ const MATRIX: Record<string, Entry> = {
   'lot.list': own('lists lots the active org holds', () => ({ q: 'LOT-ISO' })),
   'lot.get': deny((f) => ({ lotId: f.lot1.id }), true),
   'lot.history': deny((f) => ({ lotId: f.lot1.id }), true),
+  'lot.summary': own('totals of the active org’s own lots only'),
   'lot.records': deny((f) => ({ lotId: f.lot1.id }), true),
   // Evidence
   'evidence.upload': deny((f) => ({

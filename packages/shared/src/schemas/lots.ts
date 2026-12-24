@@ -318,6 +318,16 @@ export const LotHistoryOutput = z.object({
 
 export type LotDTO = z.infer<typeof LotDTO>;
 
+// ── lot.summary (screens 06, 07 header/summary readouts; v1.4 density pass) ──
+export const LotSummaryOutput = z.object({
+  /** Sum of on-hand grams across submitted lots the org holds (not DRAFT, not DEPLETED). */
+  onHandG: z.string(),
+  active: z.number().int(),
+  inTransit: z.number().int(),
+  /** Held lots with an OPEN investigation flag (not recalled). */
+  flagged: z.number().int(),
+});
+
 // ── lot.records (screen 09 tabs + readout strip + lot MassBalanceBar; P62) ──
 export const LotRecordsInput = z.object({ lotId: z.uuid() });
 const G = z.string(); // integer grams as a string

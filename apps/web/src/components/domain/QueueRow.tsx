@@ -55,6 +55,8 @@ export interface QueueRowProps {
   kind: QueueKind;
   code: string | null;
   title: string;
+  /** Botanical name, shown in italics after the common-name title (screen 06). */
+  botanical?: string | null;
   subtitle?: string | null;
   status: string;
   age: string;
@@ -67,6 +69,7 @@ export function QueueRow({
   kind,
   code,
   title,
+  botanical,
   subtitle,
   status,
   age,
@@ -100,7 +103,12 @@ export function QueueRow({
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-text-sm font-medium text-fg">{title}</span>
+          <span className="block truncate text-text-sm text-fg">
+            <span className="font-medium">{title}</span>
+            {botanical && botanical !== title && (
+              <i className="ml-[6px] text-text-xs text-fg-muted">{botanical}</i>
+            )}
+          </span>
           {subtitle && (
             <span className="block truncate text-text-xs text-fg-muted">{subtitle}</span>
           )}

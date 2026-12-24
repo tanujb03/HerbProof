@@ -37,6 +37,10 @@ export interface DataTableProps<T> {
   getRowId: (row: T) => string;
   caption: string;
   onRowClick?: (row: T) => void;
+  /** Master-detail: click / ↑ ↓ select via onRowClick, Enter or a double-click opens. */
+  onRowOpen?: (row: T) => void;
+  /** Hide columns by id (e.g. Holder and Origin while the preview rail is open). */
+  hiddenColumns?: readonly string[];
   selectedId?: string | null;
   /** Rows checked for a bulk action (kept separate from the single `selectedId`). */
   selectedIds?: ReadonlySet<string>;
@@ -54,6 +58,8 @@ export function DataTable<T>({
   getRowId,
   caption,
   onRowClick,
+  onRowOpen,
+  hiddenColumns,
   selectedId,
   selectedIds,
   loading = false,
@@ -71,6 +77,9 @@ export function DataTable<T>({
     columns,
     getRowId: (row) => getRowId(row),
     getCoreRowModel: getCoreRowModel(),
+    state: {
+      columnVisibility: Object.fromEntries((hiddenColumns ?? []).map((id) => [id, false])),
+    },
   });
 
   if (loading)
@@ -82,10 +91,24 @@ export function DataTable<T>({
 
   const rows = table.getRowModel().rows;
   const activate = (row: T) => () => onRowClick?.(row);
-  const onKey = (row: T) => (e: KeyboardEvent) => {
+  const onKey = (row: T) => (e: KeyboardEvent<HTMLTableRowElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      onRowClick?.(row);
+      (onRowOpen ?? onRowClick)?.(row);
+    } else if (onRowOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      // Master-detail: arrows move the focus and the selection to the next / previous row.
+      e.preventDefault();
+      const next = (
+        e.key === 'ArrowDown'
+          ? e.currentTarget.nextElementSibling
+          : e.currentTarget.previousElementSibling
+      ) as HTMLTableRowElement | null;
+      const idx = next?.dataset.index;
+      if (next && idx !== undefined) {
+        next.focus();
+        const r = rows[Number(idx)];
+        if (r) onRowClick?.(r.original);
+      }
     }
   };
 
@@ -123,7 +146,7 @@ export function DataTable<T>({
                 <td colSpan={columns.length}>{empty}</td>
               </tr>
             ) : (
-              rows.map((row) => {
+              rows.map((row, index) => {
                 const selected =
                   (selectedId != null && row.id === selectedId) ||
                   (selectedIds?.has(row.id) ?? false);
@@ -132,6 +155,14 @@ export function DataTable<T>({
                     key={row.id}
                     aria-selected={onRowClick ? selected : undefined}
                     data-selected={selected || undefined}
+                    data-index={index}
+                    onDoubleClick={
+                      onRowOpen
+                        ? () => {
+                            onRowOpen(row.original);
+                          }
+                        : undefined
+                    }
                     tabIndex={onRowClick ? 0 : undefined}
                     onClick={onRowClick ? activate(row.original) : undefined}
                     onKeyDown={onRowClick ? onKey(row.original) : undefined}

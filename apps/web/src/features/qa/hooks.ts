@@ -11,6 +11,7 @@ const decided = [
   'lot.get',
   'lot.records',
   'lot.list',
+  'lot.summary',
   'lot.history',
   'lineage.trace',
   'mywork.queue',

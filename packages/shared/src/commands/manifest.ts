@@ -847,6 +847,17 @@ export const MANIFEST: { commands: readonly ManifestEntry[]; queries: readonly M
       }
     },
     {
+      "name": "lot.summary",
+      "tier": "READ",
+      "scope": "ORG",
+      "roles": "ANY_MEMBER",
+      "describe": {
+        "en": "Totals for the lots your organisation holds: kg on hand, active, in transit, flagged",
+        "hi": "आपके संगठन के पास के लॉट का योग: हाथ में किलो, सक्रिय, रास्ते में, चिह्नित",
+        "mr": "तुमच्या संस्थेकडील लॉटची बेरीज: हातातील किलो, सक्रिय, वाटेत, चिन्हांकित"
+      }
+    },
+    {
       "name": "material.search",
       "tier": "READ",
       "scope": "ORG",

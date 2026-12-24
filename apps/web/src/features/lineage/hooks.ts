@@ -11,6 +11,7 @@ const flags = [
   'lot.get',
   'lot.records',
   'lot.list',
+  'lot.summary',
   'mywork.queue',
   'notification.list',
 ] as const;

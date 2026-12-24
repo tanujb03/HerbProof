@@ -339,6 +339,15 @@
       "body": "Try HerbProof in the sandbox with synthetic data, or sign in to your workspace.",
       "sandbox": "Enter the sandbox",
       "home": "Back to the site"
+    },
+    "kicker": {
+      "inventory": "INVENTORY",
+      "inTheLab": "IN THE LAB",
+      "movement": "MOVEMENT",
+      "processing": "PROCESSING",
+      "quality": "QUALITY",
+      "qualityRecall": "QUALITY · RECALL",
+      "organisation": "ORGANISATION"
     }
   },
   "mywork": {
@@ -380,6 +389,12 @@
       "title": "Nothing needs you right now.",
       "recordHarvest": "Record a harvest",
       "viewOrders": "View all orders"
+    },
+    "header": {
+      "held": "HELD",
+      "flagged": "FLAGGED",
+      "dueToday": "DUE TODAY",
+      "lots": "{count, plural, one {{n} lot} other {{n} lots}}"
     }
   },
   "lots": {
@@ -458,7 +473,25 @@
       "countMore": "{n}+ lots",
       "sortBy": "Sort by {column}",
       "csvName": "herbproof-lots",
-      "exported": "{count, plural, one {{n} row exported.} other {{n} rows exported.}}"
+      "exported": "{count, plural, one {{n} row exported.} other {{n} rows exported.}}",
+      "summary": {
+        "label": "Totals for your organisation",
+        "onHand": "ON HAND",
+        "active": "ACTIVE",
+        "inTransit": "IN TRANSIT",
+        "flagged": "FLAGGED"
+      },
+      "rail": {
+        "label": "Lot preview",
+        "open": "Open lot →",
+        "quantity": "QUANTITY",
+        "form": "FORM",
+        "origin": "ORIGIN",
+        "holder": "HOLDER",
+        "updated": "UPDATED",
+        "events": "Latest events",
+        "keys": "↑ ↓ to move · Enter to open"
+      }
     },
     "create": {
       "titleNew": "New lot",

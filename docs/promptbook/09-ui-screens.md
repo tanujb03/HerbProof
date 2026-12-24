@@ -188,7 +188,7 @@ Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every it
 | Data | `GET /api/q/mywork.queue` → `{ sections: [{ key, count, items: [{ kind, code, title, subtitle, status, dueAt?, href }] }] }` |
 
 ##### 1. Layout
-- Header: kicker `MY WORK` · title "Good morning, Meera" (time-based: morning < 12, afternoon < 17, evening) · description: "{n} things need you today."
+- Header (shell §5: thumbnail, tick rule, header readouts HELD kg / FLAGGED lots / DUE TODAY): kicker `[ MY WORK ]` · title "Good morning, Meera" (time-based: morning < 12, afternoon < 17, evening) · description: "{n} things need you today."
 - **Readout strip** (4 readouts in a row, bordered card, dividers between): role-dependent counts, each Readout `lg` with a label. Clicking one scrolls to its section.
 - **Sections**: one card per section in role order. Card header: title text-lg + count pill + "View all →" link. Body: up to 5 rows (52 px each): kind icon 18 · code as SpecimenChip/mono · title text-sm 500 · subtitle text-xs `#55574F` · StatusBadge · age in mono 11 (`3h`, `2d`) · `chevron-right`.
 
@@ -211,6 +211,7 @@ EmptyState with sketch: "Nothing needs you right now." + a role-specific action 
 Skeleton: the readout strip (4 blocks) + 2 section cards with 3 skeleton rows each.
 
 ##### 4. Verification checklist
+- [ ] Header has thumbnail, bracket kicker and tick rule; rows show the common name first, botanical italic second; dates never wrap.
 - [ ] Greeting by time; readout strip with role counts.
 - [ ] Sections exactly per role table; max 5 rows; View all links.
 - [ ] Investigation banner logic; empty and skeleton states.
@@ -242,7 +243,7 @@ Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every it
 | Data | `GET /api/q/lot.list?status=&material=&site=&alert=&q=&cursor=&sort=` → `{items: LotRowDTO[], nextCursor}` |
 
 ##### 1. Header
-Title "Lots" · description "Everything your organisation holds or has held." · actions: primary "New lot" (`plus`) → `/app/lots/new`; secondary "Export CSV" (current filters, client-side from loaded pages; max 500 rows).
+Shell §5 header with kicker `[ INVENTORY ]` and tick rule. Title "Lots" · description "Everything your organisation holds or has held." · actions: primary "New lot" (`plus`) → `/app/lots/new`; secondary "Export CSV" (current filters, client-side from loaded pages; max 500 rows).
 
 ##### 2. Filter bar (sticky under the header, 48 px)
 - Search input 280 px ("Code, material or site").
@@ -263,8 +264,14 @@ Title "Lots" · description "Everything your organisation holds or has held." ·
 | Holder | 180 | org name (own org shows "You") |
 | Origin | 160 | `SOURCE · Nashik` or `DERIVED · 3 inputs` (mono 11) |
 | Updated | 120, right | relative time mono 11, title attribute = absolute |
-- Row click → `/app/lots/[code]`. Sort by Updated (default desc), Quantity, Code.
+- Row click: see §3b. Sort by Updated (default desc), Quantity, Code.
 - Selection checkboxes (left) enable bulk actions in a floating bar at the bottom: "Merge selected" (only if ≥ 2 ACTIVE lots of the same material) and "Request test".
+
+##### 3b. Density (v1.4)
+- **Summary strip** between the header and the filter bar: 4 readouts for the whole org, not the current page: ON HAND (kg), ACTIVE, IN TRANSIT, FLAGGED (saffron value when > 0). Clicking a count applies that filter.
+- **Master-detail** at ≥ 1280 px: the table (flex 3) with a sticky **preview rail** (320-360 px) on the right. The first row is selected by default; click or ↑/↓ selects (MI-09), Enter or a double-click opens the lot. The rail shows: thumbnail 48 + code mono 20 + StatusBadge, a one-line provenance sentence, 5 mono key/value rows (quantity, form, origin, holder, updated), the last 3 timeline events, and "Open lot →". With the rail open, hide Holder and Origin from the table.
+- < 1280 px: no rail; a row click opens the lot.
+- The full botanical name must be readable (no truncation at 1440): it wraps under the common name, and the part/form chip goes on its own line or into the rail.
 
 ##### 4. States
 - Empty (no lots at all): sketch + "No lots yet. Record your first harvest." [New lot].
@@ -276,7 +283,8 @@ Rows become cards: SpecimenChip + StatusBadge on row 1, material on row 2, qty +
 
 ##### 6. Verification checklist
 - [ ] Filters exactly as listed, URL-synced, DEPLETED hidden by default.
-- [ ] Seven columns with formats above; investigation dot and RECALLED badge.
+- [ ] Summary strip, preview rail with keyboard selection, tick rule and kicker.
+- [ ] Seven columns (five with the rail open) with formats above; investigation dot and RECALLED badge.
 - [ ] Bulk bar rules; CSV export; empty/filtered/loading states; mobile cards.
 
 ##### Motion (v1.4)
@@ -358,7 +366,7 @@ Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every it
 | Data | `lot.get`, `lot.history`, `lineage.trace(depth=2)`, `qa.list?lot=`, `testOrder.list?lot=` |
 
 ##### Layout
-1. **Header**: kicker = material (common · botanical · part · form, mono 11 uppercase); a 28 px resin swatch (with flag dot when flagged) + code in Geist Mono 28/500 + StatusBadge (a decided lot shows its disposition summary, e.g. "Rejected 150 kg · quarantined 29.5 kg"); a one-line holder + provenance sentence. Actions on the right: Trace, Request test, Publish passport, ⋯ (Recall [RESERVED, holder QA only], Amend declaration, Copy link).
+1. **Header**: kicker = material (common · botanical · part · form, mono 11 uppercase); the 64 px specimen thumbnail (shell §5, with flag dot when flagged) + code in Geist Mono 28/500 + StatusBadge (a decided lot shows its disposition summary, e.g. "Rejected 150 kg · quarantined 29.5 kg"); a one-line holder + provenance sentence. Actions on the right: Trace, Request test, Publish passport, ⋯ (Recall [RESERVED, holder QA only], Amend declaration, Copy link).
 2. **Alert banner** when an investigation flag is OPEN: inv tokens, dashed saffron, pulse dot, text "Investigation open. Raised by {org/you} on {date} after {reason}. {n} lots in {m} organisations flagged." + "Open trace →". Recalled lots show a solid saffron banner "Recalled on {date} by {org}" instead.
 3. **Readout strip** (card, 5 readouts): On hand, Received (or Declared), Damaged in transit, Sampled, Origin (`SOURCE · site` or `DERIVED · n inputs`).
 4. **MassBalanceBar** for the lot's own ledger: IN = received/declared; segments = children by disposition, damage, samples; status pill.
@@ -377,7 +385,8 @@ Ids refer to the micro-interaction catalogue in design-system.md §5.3. Every it
 Loading: header skeleton + strip skeleton + tab skeleton. Not found → in-app 404 state. Foreign org without share → 403 state. DRAFT lots redirect to `/app/lots/[code]/edit`.
 
 ##### Verification checklist
-- [ ] Header with swatch, mono code 28 px, disposition-aware StatusBadge and the 4 actions
+- [ ] Lineage mini-graph text is at least 11 px at every width (show fewer nodes instead of zooming out); the minimap appears only on the full Trace page.
+- [ ] Header with 64 px thumbnail, mono code 28 px, disposition-aware StatusBadge and the 4 actions
 - [ ] Investigation banner logic (open flag) and recalled banner
 - [ ] 5-readout strip and lot-level MassBalanceBar
 - [ ] 7 URL-synced tabs with counts

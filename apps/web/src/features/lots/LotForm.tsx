@@ -16,6 +16,7 @@ import { QtyInput } from '@/components/domain/QtyInput';
 import { FadeUp } from '@/components/motion/FadeUp';
 import { NumberRoll } from '@/components/motion/NumberRoll';
 import { SaveReadout } from '@/components/motion/SaveReadout';
+import { PageHeader } from '@/components/shell/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -108,6 +109,7 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
   const tSite = useTranslations('siteType');
   const tCommon = useTranslations('common');
   const tErr = useTranslations('errors');
+  const tShell = useTranslations('shell');
   const locale = useLocale();
   const router = useRouter();
   const qc = useQueryClient();
@@ -252,25 +254,26 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
   const materialName = material ? materialLabel(material) : null;
 
   return (
-    <div className="pb-[96px]">
-      <header className="mb-[20px] flex flex-wrap items-baseline gap-x-[16px] gap-y-[4px]">
-        <h1 className="text-text-xl font-semibold text-fg">
-          {lotId ? t('titleEdit') : t('titleNew')}
-        </h1>
-        {autosave.state === 'idle' && !lotId ? (
-          <span className="font-mono text-[11px] text-fg-muted">{t('autosave.idle')}</span>
-        ) : (
-          <SaveReadout
-            state={autosave.state}
-            savingLabel={t('autosave.saving')}
-            savedLabel={t('autosave.saved', {
-              time: autosave.savedAt ? formatClock(autosave.savedAt) : '',
-            })}
-            failedLabel={t('autosave.failed')}
-            onRetry={() => void autosave.flush()}
-          />
-        )}
-      </header>
+    <div>
+      <PageHeader
+        kicker={tShell('kicker.inventory')}
+        title={lotId ? t('titleEdit') : t('titleNew')}
+        description={
+          autosave.state === 'idle' && !lotId ? (
+            <span className="font-mono text-[11px]">{t('autosave.idle')}</span>
+          ) : (
+            <SaveReadout
+              state={autosave.state}
+              savingLabel={t('autosave.saving')}
+              savedLabel={t('autosave.saved', {
+                time: autosave.savedAt ? formatClock(autosave.savedAt) : '',
+              })}
+              failedLabel={t('autosave.failed')}
+              onRetry={() => void autosave.flush()}
+            />
+          )
+        }
+      />
 
       {showErrors && (missing.length > 0 || !v.form || futureDate) && (
         <div
@@ -670,10 +673,11 @@ export function LotForm({ initialValues, initialLot, initialMaterial }: LotFormP
         </aside>
       </div>
 
-      {/* Sticky footer (under 768 px it sits at the end of the form: the bottom nav and the Copilot bar
-          own the bottom of a phone screen) */}
-      <div className="fixed inset-x-0 bottom-0 z-[15] border-t border-divider bg-bg-card lg:left-[var(--layout-sidebar)] max-md:static max-md:mt-[24px] max-md:rounded-md max-md:border">
-        <div className="mx-auto flex h-[64px] max-w-[var(--layout-content-max)] items-center gap-[8px] px-[16px] md:px-[24px]">
+      {/* Sticky action bar (shell §5): it rides above the Copilot bar (bottom 20 + 56 px + 12 px gap),
+          never under it. Under 768 px it sits at the end of the form: the bottom nav and the Copilot
+          bar own the bottom of a phone screen. */}
+      <div className="z-[15] mt-[24px] rounded-md border border-border bg-bg-card shadow-2 md:sticky md:bottom-[88px]">
+        <div className="flex h-[64px] items-center gap-[8px] px-[16px]">
           <Button
             variant="ghost"
             className="text-bad-fg"
@@ -893,7 +897,8 @@ function EvidenceDrop({
         </p>
       ))}
       {items.length > 0 && (
-        <ul className="flex flex-col divide-y divide-divider rounded-md border border-border">
+        // One card level (shell §5): a divided list, no second bordered box inside the form card.
+        <ul className="flex flex-col divide-y divide-divider border-y border-divider">
           {items
             .filter((i) => !i.superseded)
             .map((i) => (

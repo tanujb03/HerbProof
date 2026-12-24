@@ -173,6 +173,12 @@ export interface LineageGraphCanvasProps {
   onDirectionChange?: (d: Direction) => void;
   /** Edge ids (`parent->child`) on the recall path; they animate. */
   recallPath?: readonly string[];
+  /** The overview minimap: only the full Trace page shows it (screen 09 checklist). */
+  minimap?: boolean;
+  /** Lowest zoom (fit included). Node text is 11–13 px, so 1 keeps it ≥ 11 px (lot detail). */
+  minZoom?: number;
+  /** No border/radius: for a graph that sits inside a card (one card level, shell §5). */
+  bare?: boolean;
   className?: string;
 }
 
@@ -189,6 +195,9 @@ function Inner({
   direction: controlled,
   onDirectionChange,
   recallPath = [],
+  minimap = true,
+  minZoom = 0.2,
+  bare = false,
   className,
 }: LineageGraphCanvasProps) {
   const t = useTranslations('lineage');
@@ -230,7 +239,8 @@ function Inner({
       role="region"
       aria-label={t('label')}
       className={cn(
-        'relative h-[480px] w-full overflow-hidden rounded-md border border-border bg-bg-canvas',
+        'relative h-[480px] w-full overflow-hidden bg-bg-canvas',
+        !bare && 'rounded-md border border-border',
         className,
       )}
     >
@@ -241,7 +251,8 @@ function Inner({
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         fitView
-        minZoom={0.2}
+        fitViewOptions={{ minZoom }}
+        minZoom={minZoom}
         maxZoom={1.5}
         nodesDraggable={false}
         nodesConnectable={false}
@@ -302,17 +313,19 @@ function Inner({
             <Maximize />
           </Button>
         </Panel>
-        <MiniMap
-          ariaLabel={t('minimap')}
-          position="bottom-right"
-          pannable
-          zoomable
-          style={{ width: 160, height: 100 }}
-          className="!m-[12px] overflow-hidden rounded-sm border border-border !bg-bg-card"
-          nodeColor="var(--bg-hover)"
-          nodeStrokeColor="var(--border)"
-          maskColor="var(--contour)"
-        />
+        {minimap && (
+          <MiniMap
+            ariaLabel={t('minimap')}
+            position="bottom-right"
+            pannable
+            zoomable
+            style={{ width: 160, height: 100 }}
+            className="!m-[12px] overflow-hidden rounded-sm border border-border !bg-bg-card"
+            nodeColor="var(--bg-hover)"
+            nodeStrokeColor="var(--border)"
+            maskColor="var(--contour)"
+          />
+        )}
       </ReactFlow>
 
       <Sheet

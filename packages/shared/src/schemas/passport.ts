@@ -126,6 +126,8 @@ export const MyWorkItem = z.object({
   id: z.uuid(),
   code: z.string().nullable(),
   title: z.string(),
+  /** Lot-related rows: the botanical name, shown in italics after the common-name title. */
+  botanicalName: z.string().nullable().optional(),
   subtitle: z.string().nullable(),
   status: z.string(),
   at: z.string(),

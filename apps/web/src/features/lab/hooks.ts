@@ -26,6 +26,7 @@ export const labInvalidations = {
     'lot.get',
     'lot.records',
     'lot.list',
+    'lot.summary',
     'lot.history',
     'mywork.queue',
   ],

@@ -28,10 +28,11 @@ import { FormField } from '@/components/domain/FormField';
 import { LineageGraph } from '@/components/domain/LineageGraph';
 import { MassBalanceBar } from '@/components/domain/MassBalanceBar';
 import { ReadoutStrip } from '@/components/domain/ReadoutStrip';
+import { SpecimenThumb } from '@/components/domain/SpecimenThumb';
 import { StatusBadge } from '@/components/domain/StatusBadge';
+import { TickRule } from '@/components/domain/TickRule';
 import { Timeline } from '@/components/domain/Timeline';
 import { FadeUp } from '@/components/motion/FadeUp';
-import { Pulse } from '@/components/motion/Pulse';
 import { Scramble } from '@/components/motion/Scramble';
 import { useBreadcrumbs } from '@/components/shell/breadcrumbs';
 import { useActiveMembership } from '@/components/shell/useActiveMembership';
@@ -134,7 +135,8 @@ function Detail({ lot }: { lot: Lot }) {
   const records = useApiQuery('lot.records', { lotId: lot.id });
   const trace = useApiQuery(
     'lineage.trace',
-    { code: lot.code ?? '', direction: 'BOTH', depth: 2 },
+    // Overview mini graph: show fewer nodes rather than zooming text below 11 px (screen 09).
+    { code: lot.code ?? '', direction: 'BOTH', depth: 1 },
     { enabled: lot.code !== null },
   );
   const rec = records.data;
@@ -225,112 +227,105 @@ function Detail({ lot }: { lot: Lot }) {
       )}
 
       {/* Header */}
-      <header className="flex flex-col gap-[12px] lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <p className="mb-[8px] truncate font-mono text-[11px] tracking-[0.08em] text-fg-muted">
-            {kicker}
-          </p>
-          <div className="flex flex-wrap items-center gap-[12px]">
-            <span
-              aria-hidden
-              className={cn(
-                'relative size-[28px] shrink-0 rounded-sm',
-                lot.alert === 'RECALLED'
-                  ? 'bg-saffron'
-                  : 'bg-[image:var(--resin-highlight),var(--resin-gradient)]',
-              )}
-            >
-              {lot.alert === 'UNDER_INVESTIGATION' && (
-                <>
-                  <span className="absolute -right-[4px] -top-[4px] size-[8px] rounded-pill bg-saffron" />
-                  <Pulse className="absolute -right-[4px] -top-[4px] size-[8px] rounded-pill bg-saffron" />
-                </>
-              )}
-            </span>
-            <h1 className="font-mono text-[28px] font-medium leading-[32px] text-fg tnum">
-              <Scramble text={lot.code ?? lot.id.slice(0, 8)} />
-            </h1>
-            {dispositionText ? (
-              <span className="inline-flex items-center gap-[8px]">
-                <StatusBadge kind="review" value="DECIDED" />
-                <span className="text-text-sm text-fg">{dispositionText}</span>
-              </span>
-            ) : (
-              <StatusBadge kind="lot" value={lot.status} />
-            )}
-            {lot.alert !== 'NONE' && <StatusBadge kind="alert" value={lot.alert} />}
+      <div>
+        <header className="flex flex-col gap-[12px] lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex min-w-0 items-start gap-[16px]">
+            <SpecimenThumb
+              flagged={lot.alert === 'UNDER_INVESTIGATION'}
+              recalled={lot.alert === 'RECALLED'}
+            />
+            <div className="min-w-0">
+              <p className="mb-[8px] truncate font-mono text-[11px] tracking-[0.08em] text-fg-muted">
+                {kicker}
+              </p>
+              <div className="flex flex-wrap items-center gap-[12px]">
+                <h1 className="font-mono text-[28px] font-medium leading-[32px] text-fg tnum">
+                  <Scramble text={lot.code ?? lot.id.slice(0, 8)} />
+                </h1>
+                {dispositionText ? (
+                  <span className="inline-flex items-center gap-[8px]">
+                    <StatusBadge kind="review" value="DECIDED" />
+                    <span className="text-text-sm text-fg">{dispositionText}</span>
+                  </span>
+                ) : (
+                  <StatusBadge kind="lot" value={lot.status} />
+                )}
+                {lot.alert !== 'NONE' && <StatusBadge kind="alert" value={lot.alert} />}
+              </div>
+              <p className="mt-[8px] text-text-sm text-fg-muted">{provenance}</p>
+            </div>
           </div>
-          <p className="mt-[8px] text-text-sm text-fg-muted">{provenance}</p>
-        </div>
-        {(own || isHolder) && (
-          <div className="flex shrink-0 flex-wrap items-center gap-[8px]">
-            {lot.code && (
-              <Button asChild variant="secondary">
-                <Link href={`/app/trace/${encodeURIComponent(lot.code)}`}>
-                  <Network aria-hidden />
-                  {t('actions.trace')}
-                </Link>
-              </Button>
-            )}
-            {canRequestTest && lot.code && (
-              <Button asChild variant="secondary">
-                <Link href={`/app/samples?request=${encodeURIComponent(lot.code)}`}>
-                  <TestTube2 aria-hidden />
-                  {t('actions.requestTest')}
-                </Link>
-              </Button>
-            )}
-            {canPublish && (
-              <Button
-                onClick={() => {
-                  setPublishOpen(true);
-                }}
-              >
-                {t('actions.publishPassport')}
-              </Button>
-            )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={t('actions.more')}>
-                  <MoreHorizontal aria-hidden />
+          {(own || isHolder) && (
+            <div className="flex shrink-0 flex-wrap items-center gap-[8px]">
+              {lot.code && (
+                <Button asChild variant="secondary">
+                  <Link href={`/app/trace/${encodeURIComponent(lot.code)}`}>
+                    <Network aria-hidden />
+                    {t('actions.trace')}
+                  </Link>
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {canRecall && lot.code && (
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={`/app/trace/${encodeURIComponent(lot.code)}?recall=1`}
-                      title={t('recallHint')}
-                    >
-                      {t('actions.recall')}
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                {canAmend && (
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      setAmendOpen(true);
-                    }}
-                  >
-                    {t('actions.amend')}
-                  </DropdownMenuItem>
-                )}
-                {(canRecall || canAmend) && <DropdownMenuSeparator />}
-                <DropdownMenuItem
-                  onSelect={() => {
-                    void navigator.clipboard
-                      .writeText(window.location.href)
-                      .then(() => notify.success(t('actions.linkCopied')));
+              )}
+              {canRequestTest && lot.code && (
+                <Button asChild variant="secondary">
+                  <Link href={`/app/samples?request=${encodeURIComponent(lot.code)}`}>
+                    <TestTube2 aria-hidden />
+                    {t('actions.requestTest')}
+                  </Link>
+                </Button>
+              )}
+              {canPublish && (
+                <Button
+                  onClick={() => {
+                    setPublishOpen(true);
                   }}
                 >
-                  <Link2 aria-hidden className="size-[14px]" />
-                  {t('actions.copyLink')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )}
-      </header>
+                  {t('actions.publishPassport')}
+                </Button>
+              )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label={t('actions.more')}>
+                    <MoreHorizontal aria-hidden />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {canRecall && lot.code && (
+                    <DropdownMenuItem asChild>
+                      <Link
+                        href={`/app/trace/${encodeURIComponent(lot.code)}?recall=1`}
+                        title={t('recallHint')}
+                      >
+                        {t('actions.recall')}
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  {canAmend && (
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setAmendOpen(true);
+                      }}
+                    >
+                      {t('actions.amend')}
+                    </DropdownMenuItem>
+                  )}
+                  {(canRecall || canAmend) && <DropdownMenuSeparator />}
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      void navigator.clipboard
+                        .writeText(window.location.href)
+                        .then(() => notify.success(t('actions.linkCopied')));
+                    }}
+                  >
+                    <Link2 aria-hidden className="size-[14px]" />
+                    {t('actions.copyLink')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
+        </header>
+        <TickRule className="mt-[14px]" />
+      </div>
 
       {/* Alert banner */}
       {lot.alert === 'RECALLED' ? (
@@ -400,9 +395,8 @@ function Detail({ lot }: { lot: Lot }) {
 
       {/* The lot's own ledger */}
       {ledger ? (
-        <Card className="p-[16px] sm:p-[16px]">
-          <MassBalanceBar inG={BigInt(ledger.inG)} outputs={ledgerLines(ledger)} />
-        </Card>
+        // MassBalanceBar draws its own frame: no card around it (one card level, shell §5).
+        <MassBalanceBar inG={BigInt(ledger.inG)} outputs={ledgerLines(ledger)} />
       ) : rec ? (
         <p className="text-text-xs text-fg-muted">{t('noLedger')}</p>
       ) : null}
@@ -482,8 +476,9 @@ function OverviewTab({
         {lot.code === null ? null : trace.isPending ? (
           <SkeletonBlock className="h-[300px] w-full" />
         ) : trace.data && trace.data.nodes.length > 1 ? (
-          <div className="h-[300px]">
-            <LineageGraph trace={trace.data} className="h-full" />
+          // Mini graph: one level each way at zoom ≥ 1 (node text ≥ 11 px), no minimap, no second frame.
+          <div className="-mx-[16px] h-[300px] border-y border-divider sm:-mx-[20px]">
+            <LineageGraph trace={trace.data} className="h-full" bare minimap={false} minZoom={1} />
           </div>
         ) : (
           <EmptyState sketch="empty-root" title={t('lineageEmpty')} />
@@ -538,7 +533,7 @@ function LineageTab({ code }: { code: string | null }) {
     <QueryBoundary query={trace} skeleton={<SkeletonBlock className="h-[520px] w-full" />}>
       {trace.data && trace.data.nodes.length > 1 ? (
         <div className="h-[560px]">
-          <LineageGraph trace={trace.data} className="h-full" />
+          <LineageGraph trace={trace.data} className="h-full" minimap={false} />
         </div>
       ) : (
         <EmptyState sketch="empty-root" title={t('lineageEmpty')} />

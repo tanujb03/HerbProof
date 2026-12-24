@@ -11,8 +11,9 @@ import { useEffect, useState } from 'react';
 import { AlertBanner } from '@/components/domain/AlertBanner';
 import { QueueRow } from '@/components/domain/QueueRow';
 import { ReadoutStrip } from '@/components/domain/ReadoutStrip';
+import { SpecimenThumb } from '@/components/domain/SpecimenThumb';
 import { FadeUp } from '@/components/motion/FadeUp';
-import { PageHeader } from '@/components/shell/PageHeader';
+import { PageHeader, type HeaderReadout } from '@/components/shell/PageHeader';
 import { useActiveMembership } from '@/components/shell/useActiveMembership';
 import { EmptyState } from '@/components/states/EmptyState';
 import { QueryBoundary } from '@/components/states/QueryBoundary';
@@ -20,10 +21,11 @@ import { SkeletonBlock } from '@/components/states/Skeletons';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { useMyWork } from '@/features/notifications/hooks';
+import { useApiQuery } from '@/lib/api/hooks';
 import { formatAge, formatDate, formatStamp } from '@/lib/format/date';
+import { formatKg } from '@/lib/format/qty';
 import { Link } from '@/lib/i18n/navigation';
-
-import type { Role } from '@herbproof/shared';
+import { todayInIndia, type Role } from '@herbproof/shared';
 
 const greetingKey = (h: number) => (h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening');
 const istHour = () =>
@@ -101,11 +103,36 @@ export function MyWorkPage() {
     t.has(`sections.${key}` as never) ? t(`sections.${key}` as never) : key;
   const banner = q.data?.investigationBanner ?? null;
   const strip = (q.data?.sections ?? []).slice(0, 4);
+  // Header readouts (shell §5): real data only.
+  const summary = useApiQuery('lot.summary', {});
+  const today = todayInIndia();
+  const dueToday = (q.data?.sections ?? [])
+    .flatMap((s) => s.items)
+    .filter((i) => i.dueAt !== null && todayInIndia(new Date(i.dueAt)) === today).length;
+  const readouts: HeaderReadout[] = [
+    ...(summary.data
+      ? [
+          { key: 'held', label: t('header.held'), value: formatKg(summary.data.onHandG) },
+          {
+            key: 'flagged',
+            label: t('header.flagged'),
+            value: t('header.lots', {
+              count: summary.data.flagged,
+              n: String(summary.data.flagged),
+            }),
+            alert: summary.data.flagged > 0,
+          },
+        ]
+      : []),
+    ...(q.data ? [{ key: 'due', label: t('header.dueToday'), value: String(dueToday) }] : []),
+  ];
 
   return (
     <>
       <PageHeader
         kicker={t('kicker')}
+        thumbnail={<SpecimenThumb flagged={banner !== null} />}
+        readouts={readouts}
         title={t(`greeting.${greetingKey(istHour())}`, { name: first })}
         description={q.data ? t('summary', { count: total, n: String(total) }) : undefined}
       />
@@ -183,6 +210,7 @@ export function MyWorkPage() {
                         kind={item.kind}
                         code={item.code}
                         title={item.title}
+                        botanical={item.botanicalName ?? null}
                         subtitle={item.subtitle}
                         status={item.status}
                         age={formatAge(item.at)}

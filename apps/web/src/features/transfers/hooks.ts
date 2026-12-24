@@ -9,6 +9,7 @@ const custody = [
   'transfer.list',
   'transfer.get',
   'lot.list',
+  'lot.summary',
   'lot.get',
   'lot.records',
   'lot.history',

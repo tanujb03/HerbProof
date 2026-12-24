@@ -51,9 +51,15 @@
 28 px, full content width, striped background (`.synthetic-stripes`), mono 11 `#55574F`: "SANDBOX · You are **Processor** at Aggregator & Processing Co. · Synthetic data" + right-aligned links "Switch role" · "Reset". Not dismissible.
 
 ## 5. Page header pattern (every app page)
-- Optional kicker (mono 11 uppercase `#55574F`), then title `text-xl` 600, then a description text-sm `#55574F` (max 1 line).
+- **Kicker** (every page, v1.4): a 6 px lime-dark dot with a 3 px lime halo, then the label in square brackets, mono 11 uppercase `fg-muted`: `[ INVENTORY ]`. Lots = INVENTORY, Samples / Lab orders / Results / Sign-off = IN THE LAB, Transfers = MOVEMENT, Operations = PROCESSING, QA = QUALITY, Trace = QUALITY · RECALL, Settings = ORGANISATION. Lot detail keeps its material line instead.
+- Then title 24/30 600 (-0.02em), then a description text-sm `fg-muted` (max 1 line).
+- **Specimen thumbnail** (My Work, Lot detail, Trace, Passport only): a 64 px resin block, radius 10, left of the title: resin gradient, dark root strokes, a 2 px lime scanner line at 38%, a soft top-left highlight and a warm drop shadow. Flag dot (10 px saffron + pulse) at the top-right when the lot is flagged. MI-10 tilt on hover. 48 px on mobile.
+- **Header readouts** (My Work, Trace): up to 3 inline mono readouts (label 10, value 15/500) at the right, before the actions. Real data only; hide a readout whose query doesn't exist.
+- **Tick rule** (every page): 14 px under the header, a 1 px `border` line with 5 px ticks every 48 px and a 56 × 3 px lime segment at the left end.
 - Right side: page actions (max 1 primary + 2 secondary; overflow into a `more-horizontal` menu).
-- 24 px below the header: content.
+- 24 px below the tick rule: content.
+- **Copilot bar clearance:** the bar is centred on the *content area* (not the window), and every page ends with 112 px of bottom padding (mobile: bar + bottom nav + 16 px), so nothing can end up unreachable behind it. A page's own sticky action bar sits above the Copilot bar, never under it.
+- **One card level:** never put a bordered card directly inside another bordered card.
 
 ## 6. Keyboard
 `⌘K` palette · `⌘J` Copilot · `g l` Lots · `g w` My Work · `g t` Trace · `?` shortcuts dialog · `[` collapse sidebar.

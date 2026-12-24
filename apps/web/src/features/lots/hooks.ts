@@ -6,11 +6,18 @@ import { useApiQuery, useCommand, type Invalidation } from '@/lib/api/hooks';
 import type { CommandName, Queries } from '@/lib/api/registry';
 
 export const lotInvalidations = {
-  'lot.createDraft': ['lot.list', 'mywork.queue'],
-  'lot.updateDraft': ['lot.get', 'lot.records', 'lot.list'],
-  'lot.discardDraft': ['lot.list', 'lot.get', 'lot.records', 'mywork.queue'],
-  'lot.submit': ['lot.list', 'lot.get', 'lot.records', 'lot.history', 'mywork.queue'],
-  'lot.amend': ['lot.get', 'lot.records', 'lot.history', 'lot.list'],
+  'lot.createDraft': ['lot.list', 'lot.summary', 'mywork.queue'],
+  'lot.updateDraft': ['lot.get', 'lot.records', 'lot.list', 'lot.summary'],
+  'lot.discardDraft': ['lot.list', 'lot.summary', 'lot.get', 'lot.records', 'mywork.queue'],
+  'lot.submit': [
+    'lot.list',
+    'lot.summary',
+    'lot.get',
+    'lot.records',
+    'lot.history',
+    'mywork.queue',
+  ],
+  'lot.amend': ['lot.get', 'lot.records', 'lot.history', 'lot.list', 'lot.summary'],
 } as const satisfies Partial<Record<CommandName, Invalidation>>;
 
 export const useLotList = (input: Queries['lot.list']['input']) => useApiQuery('lot.list', input);

@@ -128,6 +128,13 @@ describe('merge', () => {
       inputCounts: Record<string, number>;
     };
     expect(list.inputCounts[child.id]).toBe(2);
+    // lot.summary: the merged child is the only active lot; the consumed inputs no longer count.
+    const sum = (await runQuery('lot.summary', {}, ctxOf(a))).data as {
+      onHandG: string;
+      active: number;
+      flagged: number;
+    };
+    expect(sum).toMatchObject({ onHandG: '100000', active: 1, flagged: 0 });
     // lot.records: the consumed input's own ledger balances (declared 60 kg → merged 60 kg, 0 on hand).
     const rec = (await runQuery('lot.records', { lotId: x.id }, ctxOf(a))).data as {
       ledger: {

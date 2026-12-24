@@ -8,7 +8,7 @@
 | Data | `GET /api/q/mywork.queue` → `{ sections: [{ key, count, items: [{ kind, code, title, subtitle, status, dueAt?, href }] }] }` |
 
 ## 1. Layout
-- Header: kicker `MY WORK` · title "Good morning, Meera" (time-based: morning < 12, afternoon < 17, evening) · description: "{n} things need you today."
+- Header (shell §5: thumbnail, tick rule, header readouts HELD kg / FLAGGED lots / DUE TODAY): kicker `[ MY WORK ]` · title "Good morning, Meera" (time-based: morning < 12, afternoon < 17, evening) · description: "{n} things need you today."
 - **Readout strip** (4 readouts in a row, bordered card, dividers between): role-dependent counts, each Readout `lg` with a label. Clicking one scrolls to its section.
 - **Sections**: one card per section in role order. Card header: title text-lg + count pill + "View all →" link. Body: up to 5 rows (52 px each): kind icon 18 · code as SpecimenChip/mono · title text-sm 500 · subtitle text-xs `#55574F` · StatusBadge · age in mono 11 (`3h`, `2d`) · `chevron-right`.
 
@@ -31,6 +31,7 @@ EmptyState with sketch: "Nothing needs you right now." + a role-specific action 
 Skeleton: the readout strip (4 blocks) + 2 section cards with 3 skeleton rows each.
 
 ## 4. Verification checklist
+- [ ] Header has thumbnail, bracket kicker and tick rule; rows show the common name first, botanical italic second; dates never wrap.
 - [ ] Greeting by time; readout strip with role counts.
 - [ ] Sections exactly per role table; max 5 rows; View all links.
 - [ ] Investigation banner logic; empty and skeleton states.

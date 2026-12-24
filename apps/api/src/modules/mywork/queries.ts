@@ -20,7 +20,13 @@ interface Section {
 const TAKE = 5;
 const iso = (d: Date) => d.toISOString();
 
-const lotSelect = { material: { select: { botanicalName: true } } } as const;
+const lotSelect = { material: { select: { botanicalName: true, commonNames: true } } } as const;
+
+/** Screen 06: rows show the common name first and the botanical name (italic) second. */
+const named = (m: { botanicalName: string; commonNames: string[] }) => ({
+  title: m.commonNames[0] ?? m.botanicalName,
+  botanicalName: m.botanicalName,
+});
 
 const SECTIONS: Record<string, Section> = {
   draftLots: {
@@ -37,7 +43,7 @@ const SECTIONS: Record<string, Section> = {
           kind: 'LOT' as const,
           id: l.id,
           code: l.code,
-          title: l.material.botanicalName,
+          ...named(l.material),
           subtitle: `${gramsToKgString(l.qtyG)} kg`,
           status: l.status,
           at: iso(l.updatedAt),
@@ -66,7 +72,7 @@ const SECTIONS: Record<string, Section> = {
           kind: 'TRANSFER' as const,
           id: t.id,
           code: t.code,
-          title: t.lot.material.botanicalName,
+          ...named(t.lot.material),
           subtitle: t.fromOrg.name,
           status: t.status,
           at: iso(t.dispatchedAt),
@@ -98,7 +104,7 @@ const SECTIONS: Record<string, Section> = {
           kind: 'LOT' as const,
           id: l.id,
           code: l.code,
-          title: l.material.botanicalName,
+          ...named(l.material),
           subtitle: `${gramsToKgString(l.qtyG)} kg`,
           status: l.status,
           at: iso(l.submittedAt ?? l.updatedAt),
@@ -127,7 +133,7 @@ const SECTIONS: Record<string, Section> = {
           kind: 'LOT' as const,
           id: l.id,
           code: l.code,
-          title: l.material.botanicalName,
+          ...named(l.material),
           subtitle: `${gramsToKgString(l.qtyG)} kg`,
           status: l.status,
           at: iso(l.updatedAt),
@@ -156,7 +162,7 @@ const SECTIONS: Record<string, Section> = {
           kind: 'SAMPLE' as const,
           id: s.id,
           code: s.code,
-          title: s.lot.material.botanicalName,
+          ...named(s.lot.material),
           subtitle: `${gramsToKgString(s.qtyG)} kg · ${s.lot.code ?? ''}`,
           status: s.status,
           at: iso(s.takenAt),
@@ -242,7 +248,7 @@ const SECTIONS: Record<string, Section> = {
           kind: 'QA_REVIEW' as const,
           id: r.id,
           code: r.code,
-          title: r.lot.material.botanicalName,
+          ...named(r.lot.material),
           subtitle: `${r.lot.code ?? ''} · ${gramsToKgString(r.qtyUnderReviewG)} kg`,
           status: r.status,
           at: iso(r.lot.updatedAt),
@@ -272,7 +278,7 @@ const SECTIONS: Record<string, Section> = {
           kind: 'LOT' as const,
           id: l.id,
           code: l.code,
-          title: l.material.botanicalName,
+          ...named(l.material),
           subtitle: `${gramsToKgString(l.qtyG)} kg`,
           status: l.status,
           at: iso(l.updatedAt),
@@ -349,7 +355,7 @@ const SECTIONS: Record<string, Section> = {
           kind: 'LOT' as const,
           id: l.id,
           code: l.code,
-          title: l.material.botanicalName,
+          ...named(l.material),
           subtitle: `${gramsToKgString(l.qtyG)} kg · ${rootOf.get(l.id) ?? ''}`,
           status: l.status,
           at: iso(l.updatedAt),
@@ -373,7 +379,7 @@ const SECTIONS: Record<string, Section> = {
           kind: 'LOT' as const,
           id: l.id,
           code: l.code,
-          title: l.material.botanicalName,
+          ...named(l.material),
           subtitle: `${gramsToKgString(l.qtyG)} kg`,
           status: l.status,
           at: iso(l.updatedAt),
@@ -491,7 +497,7 @@ async function orders(db: Db, where: Prisma.TestOrderWhereInput, other: 'lab' | 
       kind: 'TEST_ORDER' as const,
       id: o.id,
       code: o.code,
-      title: o.sample.lot.material.botanicalName,
+      ...named(o.sample.lot.material),
       subtitle: other === 'lab' ? o.labOrg.name : o.requestingOrg.name,
       status: o.status,
       at: iso(o.sample.takenAt),
@@ -519,7 +525,7 @@ async function resultSets(db: Db, where: Prisma.ResultSetWhereInput) {
       kind: 'RESULT_SET' as const,
       id: r.id,
       code: r.testOrder.code,
-      title: r.testOrder.sample.lot.material.botanicalName,
+      ...named(r.testOrder.sample.lot.material),
       subtitle: `v${String(r.version)}`,
       status: r.status,
       at: iso(r.submittedAt ?? r.signedAt ?? new Date(0)),

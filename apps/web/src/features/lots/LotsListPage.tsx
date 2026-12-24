@@ -9,10 +9,11 @@ import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 import { ArrowDown, Download, Plus, X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { DataTable } from '@/components/domain/DataTable';
 import { MaterialCombobox } from '@/components/domain/MaterialCombobox';
+import { ReadoutStrip } from '@/components/domain/ReadoutStrip';
 import { SpecimenChip } from '@/components/domain/SpecimenChip';
 import { StatusBadge } from '@/components/domain/StatusBadge';
 import { NumberRoll } from '@/components/motion/NumberRoll';
@@ -34,6 +35,7 @@ import {
 } from '@/components/ui/select';
 import { useSites } from '@/features/catalog/hooks';
 import { apiQuery, type ApiError } from '@/lib/api/client';
+import { useApiQuery } from '@/lib/api/hooks';
 import { keyOf } from '@/lib/api/queryKeys';
 import { downloadText, toCsv } from '@/lib/csv';
 import { formatAge, formatStamp } from '@/lib/format/date';
@@ -52,6 +54,7 @@ import {
   type LotFilters,
   type LotSort,
 } from './filters';
+import { LotPreviewRail } from './LotPreviewRail';
 
 import type { Queries } from '@/lib/api/registry';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -77,6 +80,22 @@ function useUrlFilters(): [LotFilters, (next: LotFilters) => void] {
   return [filters, set];
 }
 
+/** `(min-width: Npx)` as a live boolean (false on the server and during hydration). */
+function useMinWidth(px: number): boolean {
+  const query = `(min-width: ${String(px)}px)`;
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(query);
+      m.addEventListener('change', cb);
+      return () => {
+        m.removeEventListener('change', cb);
+      };
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
 function sortRows(rows: readonly LotView[], sort: LotSort, dir: 'asc' | 'desc'): LotView[] {
   const sign = dir === 'asc' ? 1 : -1;
   const cmp = (a: LotView, b: LotView): number => {
@@ -96,6 +115,10 @@ export function LotsListPage() {
   const tPart = useTranslations('lots.part');
   const tForm = useTranslations('lots.form');
   const tTable = useTranslations('dataTable');
+  const tShell = useTranslations('shell');
+  const summary = useApiQuery('lot.summary', {});
+  const wide = useMinWidth(1280);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const router = useRouter();
   const { membership, ready } = useActiveMembership();
   const [filters, setFilters] = useUrlFilters();
@@ -142,6 +165,9 @@ export function LotsListPage() {
     () => sortRows(loaded, filters.sort, filters.dir),
     [loaded, filters.sort, filters.dir],
   );
+
+  // Preview rail: the selected row, else the first one.
+  const preview = rows.find((r) => r.id === previewId) ?? rows[0] ?? null;
 
   // Selection follows the loaded rows (a filter change drops rows that are gone).
   const selectedRows = rows.filter((r) => selected.has(r.id));
@@ -255,14 +281,11 @@ export function LotsListPage() {
       id: 'material',
       header: () => t('list.columns.material'),
       cell: ({ row }) => (
-        <span className="flex min-w-0 items-center gap-[8px]">
-          <span className="min-w-0">
-            <span className="block truncate font-medium">{materialName(row.original)}</span>
-            <i className="block truncate text-text-xs text-fg-muted">
-              {row.original.material.botanicalName}
-            </i>
-          </span>
-          <span className="shrink-0 rounded-xs border border-border px-[6px] py-px text-text-2xs text-fg-muted">
+        // The full botanical name stays readable (wraps); the part/form chip gets its own line.
+        <span className="flex min-w-0 flex-col items-start gap-[2px] py-[6px]">
+          <span className="font-medium">{materialName(row.original)}</span>
+          <i className="text-text-xs text-fg-muted">{row.original.material.botanicalName}</i>
+          <span className="whitespace-nowrap rounded-xs border border-border px-[6px] py-px text-text-2xs text-fg-muted">
             {tPart(row.original.material.plantPart)} · {tForm(row.original.form)}
           </span>
         </span>
@@ -414,6 +437,7 @@ export function LotsListPage() {
   return (
     <>
       <PageHeader
+        kicker={tShell('kicker.inventory')}
         title={t('list.title')}
         description={t('list.description')}
         actions={
@@ -435,6 +459,54 @@ export function LotsListPage() {
           </>
         }
       />
+
+      {/* Summary strip: whole-org totals; a count applies its filter. */}
+      {summary.data && (
+        <ReadoutStrip
+          className="mb-[12px]"
+          size="md"
+          label={t('list.summary.label')}
+          items={[
+            {
+              key: 'onHand',
+              label: t('list.summary.onHand'),
+              value: formatKg(summary.data.onHandG).replace(' kg', ''),
+              unit: 'kg',
+              animate: 'roll',
+            },
+            {
+              key: 'active',
+              label: t('list.summary.active'),
+              value: String(summary.data.active),
+              animate: 'roll',
+              onSelect: () => {
+                setFilters({ ...filters, status: ['ACTIVE'], alert: null });
+              },
+            },
+            {
+              key: 'inTransit',
+              label: t('list.summary.inTransit'),
+              value: String(summary.data.inTransit),
+              animate: 'roll',
+              onSelect: () => {
+                setFilters({ ...filters, status: ['IN_TRANSIT'], alert: null });
+              },
+            },
+            {
+              key: 'flagged',
+              label: t('list.summary.flagged'),
+              value: (
+                <span className={summary.data.flagged > 0 ? 'text-bad-fg' : undefined}>
+                  {String(summary.data.flagged)}
+                </span>
+              ),
+              onSelect: () => {
+                setFilters({ ...filters, alert: 'UNDER_INVESTIGATION' });
+              },
+            },
+          ]}
+        />
+      )}
 
       {/* Filter bar (sticky under the top bar) */}
       <div className="sticky top-[56px] z-[5] -mx-[16px] mb-[12px] border-b border-divider bg-bg-canvas/95 px-[16px] py-[8px] backdrop-blur-[2px] md:-mx-[24px] md:px-[24px]">
@@ -574,20 +646,43 @@ export function LotsListPage() {
           )
         ) : (
           <>
-            <DataTable
-              className="max-md:hidden"
-              caption={t('list.title')}
-              data={rows}
-              columns={columns}
-              getRowId={(l) => l.id}
-              selectedIds={selected}
-              onRowClick={(l) => {
-                router.push(lotHref(l));
-              }}
-              hasMore={q.hasNextPage}
-              onLoadMore={() => void q.fetchNextPage()}
-              loadingMore={q.isFetchingNextPage}
-            />
+            <div className="flex items-start gap-[16px] max-md:hidden">
+              <DataTable
+                className="min-w-0 flex-[3]"
+                caption={t('list.title')}
+                data={rows}
+                columns={columns}
+                getRowId={(l) => l.id}
+                selectedIds={selected}
+                // ≥ 1280: click / ↑ ↓ select for the preview rail, Enter or double-click opens.
+                selectedId={wide ? (preview?.id ?? null) : null}
+                hiddenColumns={wide ? ['holder', 'origin'] : []}
+                onRowClick={(l) => {
+                  if (wide) setPreviewId(l.id);
+                  else router.push(lotHref(l));
+                }}
+                onRowOpen={
+                  wide
+                    ? (l) => {
+                        router.push(lotHref(l));
+                      }
+                    : undefined
+                }
+                hasMore={q.hasNextPage}
+                onLoadMore={() => void q.fetchNextPage()}
+                loadingMore={q.isFetchingNextPage}
+              />
+              {wide && preview && (
+                <div className="w-[340px] shrink-0">
+                  <LotPreviewRail
+                    lot={preview}
+                    href={lotHref(preview)}
+                    holder={holder(preview)}
+                    origin={origin(preview)}
+                  />
+                </div>
+              )}
+            </div>
             <ul className="flex flex-col gap-[8px] md:hidden">
               {rows.map((l) => (
                 <li key={l.id}>

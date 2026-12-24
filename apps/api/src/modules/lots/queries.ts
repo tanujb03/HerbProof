@@ -1,4 +1,6 @@
 // Lot queries (SDD §12.4): lot.list, lot.get, lot.history.
+import { z } from 'zod';
+
 import {
   LotDetailDTO,
   LotGetInput,
@@ -8,6 +10,7 @@ import {
   LotListOutput,
   LotRecordsInput,
   LotRecordsOutput,
+  LotSummaryOutput,
 } from '@herbproof/shared';
 
 import { canSeeLot } from '../../core/authz/policies.js';
@@ -17,7 +20,6 @@ import { AppError } from '../../core/errors/AppError.js';
 import { lotInclude, toLotView } from './dto.js';
 
 import type { Prisma } from '../../generated/prisma/client.js';
-import type { z } from 'zod';
 
 // ── Cursor: opaque base64url of { updatedAt, id }; ordering (updated_at desc, id desc) is stable. ──
 function encodeCursor(updatedAt: Date, id: string): string {
@@ -368,6 +370,32 @@ export const lotRecords = defineQuery({
         })),
       })),
     };
+  },
+  copilot: { expose: true },
+});
+
+export const lotSummary = defineQuery({
+  name: 'lot.summary',
+  roles: 'ANY_MEMBER',
+  input: z.object({}),
+  output: LotSummaryOutput,
+  describe: {
+    en: 'Totals for the lots your organisation holds: kg on hand, active, in transit, flagged',
+    hi: 'आपके संगठन के पास के लॉट का योग: हाथ में किलो, सक्रिय, रास्ते में, चिह्नित',
+    mr: 'तुमच्या संस्थेकडील लॉटची बेरीज: हातातील किलो, सक्रिय, वाटेत, चिन्हांकित',
+  },
+  handler: async (ctx, _input, db) => {
+    const held = { holderOrgId: ctx.orgId };
+    const [sum, active, inTransit, flagged] = await Promise.all([
+      db.lot.aggregate({
+        where: { ...held, status: { notIn: ['DRAFT', 'DEPLETED'] } },
+        _sum: { qtyG: true },
+      }),
+      db.lot.count({ where: { ...held, status: 'ACTIVE' } }),
+      db.lot.count({ where: { ...held, status: 'IN_TRANSIT' } }),
+      db.lot.count({ where: { ...held, recalledAt: null, flags: { some: { status: 'OPEN' } } } }),
+    ]);
+    return { onHandG: (sum._sum.qtyG ?? 0n).toString(), active, inTransit, flagged };
   },
   copilot: { expose: true },
 });

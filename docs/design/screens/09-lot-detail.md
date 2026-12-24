@@ -9,7 +9,7 @@
 | Data | `lot.get`, `lot.history`, `lineage.trace(depth=2)`, `qa.list?lot=`, `testOrder.list?lot=` |
 
 ## Layout
-1. **Header**: kicker = material (common · botanical · part · form, mono 11 uppercase); a 28 px resin swatch (with flag dot when flagged) + code in Geist Mono 28/500 + StatusBadge (a decided lot shows its disposition summary, e.g. "Rejected 150 kg · quarantined 29.5 kg"); a one-line holder + provenance sentence. Actions on the right: Trace, Request test, Publish passport, ⋯ (Recall [RESERVED, holder QA only], Amend declaration, Copy link).
+1. **Header**: kicker = material (common · botanical · part · form, mono 11 uppercase); the 64 px specimen thumbnail (shell §5, with flag dot when flagged) + code in Geist Mono 28/500 + StatusBadge (a decided lot shows its disposition summary, e.g. "Rejected 150 kg · quarantined 29.5 kg"); a one-line holder + provenance sentence. Actions on the right: Trace, Request test, Publish passport, ⋯ (Recall [RESERVED, holder QA only], Amend declaration, Copy link).
 2. **Alert banner** when an investigation flag is OPEN: inv tokens, dashed saffron, pulse dot, text "Investigation open. Raised by {org/you} on {date} after {reason}. {n} lots in {m} organisations flagged." + "Open trace →". Recalled lots show a solid saffron banner "Recalled on {date} by {org}" instead.
 3. **Readout strip** (card, 5 readouts): On hand, Received (or Declared), Damaged in transit, Sampled, Origin (`SOURCE · site` or `DERIVED · n inputs`).
 4. **MassBalanceBar** for the lot's own ledger: IN = received/declared; segments = children by disposition, damage, samples; status pill.
@@ -28,7 +28,8 @@
 Loading: header skeleton + strip skeleton + tab skeleton. Not found → in-app 404 state. Foreign org without share → 403 state. DRAFT lots redirect to `/app/lots/[code]/edit`.
 
 ## Verification checklist
-- [ ] Header with swatch, mono code 28 px, disposition-aware StatusBadge and the 4 actions
+- [ ] Lineage mini-graph text is at least 11 px at every width (show fewer nodes instead of zooming out); the minimap appears only on the full Trace page.
+- [ ] Header with 64 px thumbnail, mono code 28 px, disposition-aware StatusBadge and the 4 actions
 - [ ] Investigation banner logic (open flag) and recalled banner
 - [ ] 5-readout strip and lot-level MassBalanceBar
 - [ ] 7 URL-synced tabs with counts

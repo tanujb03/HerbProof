@@ -146,13 +146,13 @@ function ShellInner({ children }: { children: ReactNode }) {
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto w-full max-w-[var(--layout-content-max)] flex-1 px-[16px] pb-[160px] pt-[24px] focus:outline-none md:px-[24px]"
+            className="mx-auto w-full max-w-[var(--layout-content-max)] flex-1 px-[16px] pb-[148px] pt-[24px] focus:outline-none md:px-[24px] md:pb-[112px]"
           >
             {children}
           </main>
         </div>
       </div>
-      <CopilotDockSlot />
+      <CopilotDockSlot sidebarCollapsed={shell.collapsed} />
       <BottomNav
         onCopilot={() => document.getElementById(COPILOT_INPUT_ID)?.focus()}
         onMore={() => {
