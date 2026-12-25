@@ -236,4 +236,11 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
     primitive: 'VerdictStamp + SignatureStroke',
     reduced: 'stamp appears, no movement',
   },
+  {
+    id: 'MI-34',
+    name: 'Passport reveal',
+    surface: 'Show',
+    primitive: 'CSS only: .passport-specimen / .passport-card / .passport-qr + DrawTick (passport)',
+    reduced: 'static',
+  },
 ];

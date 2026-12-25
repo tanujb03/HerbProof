@@ -960,7 +960,8 @@
         "DISPOSED": "QA निर्णय",
         "RECEIVED": "मिळाले"
       },
-      "by": "{org} यांनी"
+      "by": "{org} यांनी",
+      "repeat": "{step} ({count, plural, other {{n} लॉट}})"
     },
     "tests": {
       "title": "चाचण्या",

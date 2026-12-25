@@ -2,7 +2,8 @@
 // Serif for the caption, Unbounded for the wordmark), never in /app.
 import { AuthShell } from '@/components/auth/AuthShell';
 
-import { showcaseFontVariables } from '../../fonts';
+import { AppProviders } from '../../AppProviders';
+import { showcaseFontVariables } from '../../fonts-showcase';
 
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -12,7 +13,9 @@ export const metadata: Metadata = { robots: { index: false } };
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className={`${showcaseFontVariables} font-stacks`}>
-      <AuthShell>{children}</AuthShell>
+      <AppProviders>
+        <AuthShell>{children}</AuthShell>
+      </AppProviders>
     </div>
   );
 }

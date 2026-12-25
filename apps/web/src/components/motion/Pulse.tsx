@@ -4,9 +4,9 @@
 // (.investigation-pulse in tokens.css), with a per-instance phase so a list of flagged lots doesn't
 // throb in sync. The phase comes from useId, so server and client agree. Reduced motion → a static
 // ring.
+// Plain class joining, not cn(): 'investigation-pulse' never conflicts with a caller's classes, and
+// the public passport (which shows this dot) then ships no tailwind-merge.
 import { useId, type ComponentProps } from 'react';
-
-import { cn } from '@/lib/utils';
 
 export const PULSE_MS = 1600;
 
@@ -21,7 +21,7 @@ export function Pulse({ className, style, ...props }: ComponentProps<'span'>) {
   const id = useId();
   return (
     <span
-      className={cn('investigation-pulse', className)}
+      className={className ? `investigation-pulse ${className}` : 'investigation-pulse'}
       style={
         { ...style, '--pulse-delay': `-${pulsePhase(id)}ms` } as ComponentProps<'span'>['style']
       }

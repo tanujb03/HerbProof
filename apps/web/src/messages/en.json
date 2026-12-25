@@ -1646,7 +1646,8 @@
         "DISPOSED": "QA decision",
         "RECEIVED": "Received"
       },
-      "by": "by {org}"
+      "by": "by {org}",
+      "repeat": "{step} ({count, plural, one {{n} lot} other {{n} lots}})"
     },
     "tests": {
       "title": "Tests",

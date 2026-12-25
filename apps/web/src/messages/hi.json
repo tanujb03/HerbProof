@@ -960,7 +960,8 @@
         "DISPOSED": "QA निर्णय",
         "RECEIVED": "प्राप्त"
       },
-      "by": "{org} द्वारा"
+      "by": "{org} द्वारा",
+      "repeat": "{step} ({count, plural, other {{n} लॉट}})"
     },
     "tests": {
       "title": "परीक्षण",

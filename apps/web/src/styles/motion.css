@@ -489,6 +489,39 @@
     border-color var(--dur-3) var(--ease-in-out) !important;
 }
 
+/* MI-34 Passport reveal (public passport only): CSS, once per load, no JS. The content is in the
+   HTML from the start; the cards start at opacity .01, not 0, so they stay largest-paint candidates
+   and the reveal never delays LCP. */
+.passport-specimen {
+  animation: hp-specimen-in 900ms var(--ease-out) backwards;
+}
+@keyframes hp-specimen-in {
+  from {
+    transform: perspective(320px) rotateY(20deg);
+  }
+}
+.passport-card {
+  animation: hp-card-up 400ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 4) * 80ms);
+}
+@keyframes hp-card-up {
+  from {
+    opacity: 0.01;
+    transform: translateY(8px);
+  }
+}
+.passport-qr {
+  animation: hp-qr-sweep 500ms var(--ease-out) backwards;
+}
+@keyframes hp-qr-sweep {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 0);
+  }
+  to {
+    clip-path: polygon(0 0, 200% 0, 0 200%);
+  }
+}
+
 /* MI-33 Verdict stamp: the signature line draws (300 ms), then the stamp lands (300 ms). At rest
    the stamp sits rotated −2°. Only when the page plays it (right after the server confirmed). */
 .verdict-stamp {
@@ -550,6 +583,9 @@
   }
   /* The recall path stays dashed, without the marching (screen 21). */
   .node-enter,
+  .passport-specimen,
+  .passport-card,
+  .passport-qr,
   .recall-edge {
     animation: none !important;
   }
@@ -597,6 +633,9 @@
 [data-motion='reduce'] .skeleton-shimmer,
 [data-motion='reduce'] .cold-bar,
 [data-motion='reduce'] .node-enter,
+[data-motion='reduce'] .passport-specimen,
+[data-motion='reduce'] .passport-card,
+[data-motion='reduce'] .passport-qr,
 [data-motion='reduce'] .recall-edge {
   animation: none !important;
 }

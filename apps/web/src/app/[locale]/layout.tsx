@@ -1,12 +1,11 @@
 import { notFound } from 'next/navigation';
-import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 
 import { routing } from '@/lib/i18n/config';
 import { themeScript } from '@/lib/theme/themeScript';
 
 import { appFontVariables } from '../fonts';
-import { Providers } from '../providers';
 
 import type { Metadata } from 'next';
 import '../globals.css';
@@ -31,11 +30,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         {/* A fixed local script (no user input): it applies the saved theme before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>
-        <NextIntlClientProvider>
-          <Providers>{children}</Providers>
-        </NextIntlClientProvider>
-      </body>
+      {/* No providers here: each route group mounts what it needs (AppProviders for the app,
+          auth, showcase and dev routes; the public passport only its locale). */}
+      <body>{children}</body>
     </html>
   );
 }

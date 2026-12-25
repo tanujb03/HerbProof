@@ -7,19 +7,25 @@
 // parameter group (result + evidence badges, never values), the disclaimer, and two actions.
 // The only client JS is "Copy link". Light by default; dark follows `hp.theme` (root theme script).
 // The QR stays dark on paper in both themes: inverted codes fail on many phone scanners.
-import { CircleCheck, Radar, TriangleAlert } from 'lucide-react';
+// 10a: the specimen thumbnail sits left of the code (64 px, 48 on phones); consecutive identical
+// process steps collapse into one line; MI-34 (CSS only) reveals the specimen, cards and QR.
+import { Radar, TriangleAlert } from 'lucide-react';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
+import { SpecimenThumb } from '@/components/domain/SpecimenThumb';
 import { familyClasses, familyIcon, type StatusFamily } from '@/components/domain/status';
+import { DrawTick } from '@/components/motion/DrawTick';
 import { CopyLink } from '@/features/passport/CopyLink';
+import { collapseProcess } from '@/features/passport/process';
 import { qrPath } from '@/features/passport/qr';
 import { formatDate } from '@/lib/format/date';
-import { Link } from '@/lib/i18n/navigation';
+import { getPathname } from '@/lib/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { PassportDTO } from '@herbproof/shared';
 
 import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
 
 export const revalidate = 0;
 
@@ -64,6 +70,7 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
   const p = await load(slug);
   if (!p) notFound();
   const t = await getTranslations('passport');
+  const locale = await getLocale();
   const tPart = await getTranslations('lots.part');
   const tForm = await getTranslations('lots.form');
   const tVerdict = await getTranslations('status.verdict');
@@ -96,6 +103,9 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
     x.district ? t('origin.region', { district: x.district, state: x.state }) : x.state,
   );
   const wild = Number(p.origin.wildPct);
+  const steps = collapseProcess(p.process);
+  // MI-34: cards fade up 80 ms apart (the CSS caps the stagger at five).
+  const card = (i: number) => ({ '--i': i }) as CSSProperties;
 
   return (
     <main className="min-h-screen bg-bg-canvas pb-[48px] text-fg">
@@ -119,9 +129,16 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
               <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-cream/70">
                 {kicker}
               </p>
-              <h1 className="break-words font-display text-[34px] font-semibold leading-none tracking-[-0.02em] sm:text-[64px]">
-                {p.lot.code ?? '—'}
-              </h1>
+              <div className="flex min-w-0 items-center gap-[16px]">
+                <SpecimenThumb
+                  flagged={p.lot.alert === 'UNDER_INVESTIGATION'}
+                  recalled={p.lot.alert === 'RECALLED'}
+                  className="passport-specimen"
+                />
+                <h1 className="min-w-0 break-words font-display text-[34px] font-semibold leading-none tracking-[-0.02em] sm:text-[64px]">
+                  {p.lot.code ?? '—'}
+                </h1>
+              </div>
               <p className="text-[14px] text-cream/70">
                 {t('band.line', {
                   holder: p.lot.holderName,
@@ -135,7 +152,7 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
               aria-label={t('band.qr')}
               viewBox={`-2 -2 ${String(qr.size + 4)} ${String(qr.size + 4)}`}
               shapeRendering="crispEdges"
-              className="size-[120px] shrink-0 rounded-md bg-cream text-ink"
+              className="passport-qr size-[120px] shrink-0 rounded-md bg-cream text-ink"
             >
               <path d={qr.d} fill="currentColor" />
             </svg>
@@ -145,52 +162,66 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
 
       <div className="mx-auto -mt-[24px] flex max-w-[960px] flex-col gap-[24px] px-[24px]">
         {banner && (
-          <div
-            role="status"
-            className={cn(
-              'flex flex-wrap items-center gap-[16px] rounded-md px-[20px] py-[16px]',
-              banner === 'investigation' && 'border border-dashed border-saffron bg-inv-bg',
-              banner === 'recalled' && 'border border-bad-border bg-bad-bg',
-              banner === 'verified' && 'border border-ok-border bg-ok-bg',
-            )}
-          >
-            {banner === 'investigation' ? (
-              <Radar aria-hidden className="size-[20px] text-bad-fg" />
-            ) : banner === 'recalled' ? (
-              <TriangleAlert aria-hidden className="size-[20px] text-bad-fg" />
-            ) : (
-              <CircleCheck aria-hidden className="size-[20px] text-ok-fg" />
-            )}
-            <div className="flex-1">
-              <p
-                className={cn(
-                  'font-semibold',
-                  banner === 'verified' ? 'text-ok-fg' : 'text-bad-fg',
-                )}
-              >
-                {banner === 'investigation'
-                  ? p.lot.alertSince
-                    ? t('banner.investigationSince', { date: formatDate(p.lot.alertSince) })
-                    : t('banner.investigation')
-                  : banner === 'recalled'
-                    ? t('banner.recalled')
-                    : t('banner.verified')}
-              </p>
-              <p className="text-[13px] text-fg-muted">
-                {banner === 'investigation'
-                  ? t('banner.investigationBody')
-                  : banner === 'recalled'
-                    ? t('banner.recalledBody', {
-                        date: p.lot.alertSince ? formatDate(p.lot.alertSince) : '—',
-                      })
-                    : t('banner.verifiedBody')}
-              </p>
+          // The status tints are translucent in the night lab: a canvas backing keeps the olive band
+          // from showing through where the banner overlaps it.
+          <div className="rounded-md bg-bg-canvas">
+            <div
+              role="status"
+              style={card(0)}
+              className={cn(
+                'passport-card flex flex-wrap items-center gap-[16px] rounded-md px-[20px] py-[16px]',
+                banner === 'investigation' && 'border border-dashed border-saffron bg-inv-bg',
+                banner === 'recalled' && 'border border-bad-border bg-bad-bg',
+                banner === 'verified' && 'border border-ok-border bg-ok-bg',
+              )}
+            >
+              {banner === 'investigation' ? (
+                <Radar aria-hidden className="size-[20px] text-bad-fg" />
+              ) : banner === 'recalled' ? (
+                <TriangleAlert aria-hidden className="size-[20px] text-bad-fg" />
+              ) : (
+                // MI-34: the verified badge draws its tick (MI-15, larger).
+                <span
+                  aria-hidden
+                  className="grid size-[24px] shrink-0 place-items-center rounded-pill border-2 border-ok-fg"
+                >
+                  <DrawTick className="size-[14px]" />
+                </span>
+              )}
+              <div className="flex-1">
+                <p
+                  className={cn(
+                    'font-semibold',
+                    banner === 'verified' ? 'text-ok-fg' : 'text-bad-fg',
+                  )}
+                >
+                  {banner === 'investigation'
+                    ? p.lot.alertSince
+                      ? t('banner.investigationSince', { date: formatDate(p.lot.alertSince) })
+                      : t('banner.investigation')
+                    : banner === 'recalled'
+                      ? t('banner.recalled')
+                      : t('banner.verified')}
+                </p>
+                <p className="text-[13px] text-fg-muted">
+                  {banner === 'investigation'
+                    ? t('banner.investigationBody')
+                    : banner === 'recalled'
+                      ? t('banner.recalledBody', {
+                          date: p.lot.alertSince ? formatDate(p.lot.alertSince) : '—',
+                        })
+                      : t('banner.verifiedBody')}
+                </p>
+              </div>
             </div>
           </div>
         )}
 
         <div className="grid gap-[16px] md:grid-cols-2">
-          <section className="flex flex-col gap-[12px] rounded-md border border-border bg-bg-card p-[20px]">
+          <section
+            style={card(1)}
+            className="passport-card flex flex-col gap-[12px] rounded-md border border-border bg-bg-card p-[20px]"
+          >
             <h2 className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">
               {t('origin.title')}
             </h2>
@@ -212,7 +243,10 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
                 ` · ${t('origin.harvest', { years: p.origin.harvestYears.join(', ') })}`}
             </p>
           </section>
-          <section className="flex flex-col gap-[12px] rounded-md border border-border bg-bg-card p-[20px]">
+          <section
+            style={card(2)}
+            className="passport-card flex flex-col gap-[12px] rounded-md border border-border bg-bg-card p-[20px]"
+          >
             <h2 className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">
               {t('process.title')}
             </h2>
@@ -220,11 +254,17 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
               <p className="text-[14px] text-fg-muted">{t('process.none')}</p>
             ) : (
               <ol className="list-decimal pl-[18px] text-[14px] leading-[26px]">
-                {p.process.map((s, i) => (
+                {steps.map((s, i) => (
                   <li key={i}>
                     {s.kind === 'COLLECTED'
                       ? t('process.kind.COLLECTED', { count: s.count, n: String(s.count) })
-                      : t(`process.kind.${s.kind}`)}
+                      : s.repeat > 1
+                        ? t('process.repeat', {
+                            step: t(`process.kind.${s.kind}`),
+                            count: s.repeat,
+                            n: String(s.repeat),
+                          })
+                        : t(`process.kind.${s.kind}`)}
                     {s.steps.length > 0 && `: ${s.steps.map((x) => tStep(x)).join(' · ')}`}
                     {s.orgName && (
                       <span className="text-fg-muted">
@@ -239,7 +279,10 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
           </section>
         </div>
 
-        <section className="flex flex-col gap-[12px] rounded-md border border-border bg-bg-card p-[20px]">
+        <section
+          style={card(3)}
+          className="passport-card flex flex-col gap-[12px] rounded-md border border-border bg-bg-card p-[20px]"
+        >
           <h2 className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">
             {t('tests.summary')}
           </h2>
@@ -280,7 +323,7 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
                       </td>
                       <td className="px-[12px]">
                         {x.evidence ? (
-                          <span className="rounded-sm bg-ok-bg px-[6px] py-[2px] font-mono text-[11px] text-ok-fg">
+                          <span className="whitespace-nowrap rounded-sm bg-ok-bg px-[6px] py-[2px] font-mono text-[11px] text-ok-fg">
                             {t('tests.labSigned')}
                           </span>
                         ) : (
@@ -297,12 +340,14 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
 
         <p className="max-w-[72ch] text-[12px] leading-[18px] text-fg-muted">{t('disclaimer')}</p>
         <div className="flex flex-wrap gap-[12px]">
-          <Link
-            href="/"
+          {/* A plain link (the landing is a full page load anyway): next-intl's Link needs the client
+              i18n provider, which the public layout doesn't mount. */}
+          <a
+            href={getPathname({ href: '/', locale })}
             className="inline-flex h-[36px] items-center rounded-md border border-border bg-bg-card px-[14px] text-[14px] font-medium hover:bg-bg-subtle"
           >
             {t('actions.about')}
-          </Link>
+          </a>
           <CopyLink label={t('actions.copy')} done={t('actions.copied')} />
         </div>
       </div>

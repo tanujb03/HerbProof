@@ -38,9 +38,9 @@ afterEach(() => {
 });
 
 describe('catalogue', () => {
-  it('lists MI-01 … MI-33 once each, in order, each with a primitive and a fallback', () => {
+  it('lists MI-01 … MI-34 once each, in order, each with a primitive and a fallback', () => {
     expect(CATALOGUE.map((e) => e.id)).toEqual(
-      Array.from({ length: 33 }, (_, i) => `MI-${String(i + 1).padStart(2, '0')}`),
+      Array.from({ length: 34 }, (_, i) => `MI-${String(i + 1).padStart(2, '0')}`),
     );
     for (const e of CATALOGUE) {
       expect(e.primitive.length).toBeGreaterThan(0);
