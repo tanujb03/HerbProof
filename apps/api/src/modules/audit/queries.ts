@@ -46,6 +46,9 @@ export const auditList = defineQuery({
     const where: Prisma.Sql[] = [Prisma.sql`org_id = ${ctx.orgId}::uuid`];
     if (input.actorId) where.push(Prisma.sql`actor_user_id = ${input.actorId}::uuid`);
     if (input.command) where.push(Prisma.sql`command = ${input.command}`);
+    // Sandbox housekeeping (role switches, story checkpoints) drowns the real events: hidden unless
+    // asked for, or unless the command filter names one.
+    else if (!input.includeSandbox) where.push(Prisma.sql`command NOT LIKE 'sandbox.%'`);
     if (input.via) where.push(Prisma.sql`via = ${input.via}::"Via"`);
     if (input.from) where.push(Prisma.sql`created_at >= ${istDay(input.from)}`);
     if (input.to) where.push(Prisma.sql`created_at < ${istDay(input.to, 1)}`);

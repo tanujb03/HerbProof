@@ -17,6 +17,9 @@ function Toaster(props: ToasterProps) {
     <Sonner
       theme={resolved}
       position="bottom-right"
+      // Above the Copilot bar when it is on the page (--toast-bottom, globals.css), on every width.
+      offset={{ bottom: 'var(--toast-bottom)', right: 24 }}
+      mobileOffset={{ bottom: 'var(--toast-bottom)', right: 16, left: 16 }}
       duration={5000}
       icons={{
         success: <CircleCheck className="size-[16px] text-lime" />,

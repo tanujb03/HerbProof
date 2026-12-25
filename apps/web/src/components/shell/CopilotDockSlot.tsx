@@ -15,6 +15,8 @@ export function CopilotDockSlot({ sidebarCollapsed = false }: { sidebarCollapsed
   const t = useTranslations('copilot.bar');
   return (
     <div
+      // globals.css lifts toasts above the bar while it is on the page (--toast-bottom).
+      data-copilot-dock=""
       className={cn(
         'pointer-events-none fixed inset-x-0 bottom-[76px] z-40 flex justify-center px-[16px] md:bottom-[20px]',
         sidebarCollapsed

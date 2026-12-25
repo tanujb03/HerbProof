@@ -75,6 +75,17 @@ describe('breadcrumbs', () => {
       { label: 'TO-2026-000041' },
     ]);
   });
+
+  it('settings tabs use their labels; other plain segments read as titles, codes stay as typed', () => {
+    expect(deriveCrumbs('/app/settings/members', label)).toEqual([
+      { label: '<shell.nav.items.settings>', href: '/app/settings' },
+      { label: '<settings.tabs.members>' },
+    ]);
+    expect(deriveCrumbs('/app/lots/LOT-2026-000123/lab-results', label).at(-1)).toEqual({
+      label: 'Lab results',
+    });
+    expect(deriveCrumbs('/app/trace/PWD-01A', label).at(-1)).toEqual({ label: 'PWD-01A' });
+  });
 });
 
 describe('palette actions', () => {

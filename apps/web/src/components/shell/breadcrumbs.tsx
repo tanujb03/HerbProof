@@ -35,6 +35,12 @@ export function useBreadcrumbs(crumbs: Crumb[]) {
   }, [key]);
 }
 
+/** Settings tabs have their own labels (the page sets them too, but only after its first render). */
+const SETTINGS_TABS = ['org', 'members', 'partners', 'profile'];
+/** A plain word segment (not a code or id) reads as a title: "members" → "Members". */
+const title = (seg: string) =>
+  /^[a-z][a-z-]*$/.test(seg) ? seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' ') : seg;
+
 export function deriveCrumbs(pathname: string, label: (key: string) => string): Crumb[] {
   const parts = pathname.split('/').filter(Boolean);
   if (parts[0] !== 'app') return [];
@@ -51,7 +57,9 @@ export function deriveCrumbs(pathname: string, label: (key: string) => string): 
         ? label('common.new')
         : seg === 'edit'
           ? label('common.edit')
-          : seg;
+          : parts[i - 1] === 'settings' && SETTINGS_TABS.includes(seg)
+            ? label(`settings.tabs.${seg}`)
+            : title(seg);
     // Intermediate segments that aren't pages of their own (e.g. /app/lab) are skipped.
     if (!nav && i < parts.length - 1 && !/[0-9-]/.test(seg)) continue;
     crumbs.push({ label: text, href: i < parts.length - 1 ? href : undefined });

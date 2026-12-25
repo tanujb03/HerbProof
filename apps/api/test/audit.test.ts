@@ -85,4 +85,32 @@ describe('audit.list', () => {
     expect(seen).toHaveLength(3);
     expect(new Set(seen).size).toBe(3);
   });
+
+  it('hides sandbox housekeeping by default; includeSandbox (or naming the command) shows it', async () => {
+    const a = await newOrg('Sandboxy');
+    const m = await material();
+    const l = await lot(a, m, 1_000n);
+    await runCommand('operation.split', { lotId: l.id, outputsKg: ['0.5'] }, ctxOf(a));
+    await prisma.$executeRaw`
+      INSERT INTO audit_event (org_id, actor_user_id, command, entity_type, entity_id, via)
+      VALUES (${a.orgId}::uuid, ${a.userId}::uuid, 'sandbox.switchUser', 'USER', ${a.userId}::uuid, 'UI'),
+             (${a.orgId}::uuid, ${a.userId}::uuid, 'sandbox.storyCheckpoint', 'LOT', ${l.id}::uuid, 'SYSTEM')`;
+    const commands = (p: Page) => p.items.map((e) => e.command);
+    const hidden = await list(a);
+    expect(commands(hidden).some((c) => c.startsWith('sandbox.'))).toBe(false);
+    expect(commands(hidden).length).toBeGreaterThan(0);
+    // GET sends the flag as a string.
+    for (const includeSandbox of [true, 'true']) {
+      const shown = await list(a, { includeSandbox });
+      expect(commands(shown)).toEqual(
+        expect.arrayContaining(['sandbox.switchUser', 'sandbox.storyCheckpoint']),
+      );
+    }
+    expect(
+      commands(await list(a, { includeSandbox: 'false' })).some((c) => c.startsWith('sandbox.')),
+    ).toBe(false);
+    expect(commands(await list(a, { command: 'sandbox.switchUser' }))).toEqual([
+      'sandbox.switchUser',
+    ]);
+  });
 });

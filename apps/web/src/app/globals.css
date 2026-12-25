@@ -227,3 +227,18 @@ form[role='search']:has(#copilot-input:focus-visible) {
     transform: translateX(300%);
   }
 }
+
+/* Toasts sit 12 px above the Copilot bar while it is on the page (10a): the bar is 56 px tall at
+   bottom 20 px from 768 px up, and at bottom 76 px over the phone nav below that. Sonner's own
+   mobile breakpoint (600 px) differs from ours, so one variable drives both of its offsets. */
+:root {
+  --toast-bottom: 24px;
+}
+body:has([data-copilot-dock]) {
+  --toast-bottom: 88px;
+}
+@media (max-width: 767px) {
+  body:has([data-copilot-dock]) {
+    --toast-bottom: 144px;
+  }
+}

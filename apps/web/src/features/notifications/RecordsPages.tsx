@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { useMembers } from '@/features/org/hooks';
 import { useApiInfinite } from '@/lib/api/hooks';
 import { formatAge, formatStamp } from '@/lib/format/date';
@@ -199,6 +200,8 @@ export function AuditPage() {
   const [via, setVia] = useState<string>(ALL);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  // Sandbox housekeeping (role switches, story checkpoints) is hidden unless asked for (10a).
+  const [showSandbox, setShowSandbox] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [exported, setExported] = useState(false);
   const validCommand = COMMANDS.includes(command.trim()) ? command.trim() : undefined;
@@ -209,6 +212,7 @@ export function AuditPage() {
     ...(via !== ALL && { via: via as (typeof VIA)[number] }),
     ...(from && { from }),
     ...(to && { to }),
+    ...(showSandbox && { includeSandbox: true }),
   });
   const rows = q.items as AuditEventDTO[];
   const viaLabel = (v: string) => t(`via.${v as (typeof VIA)[number]}`);
@@ -345,10 +349,20 @@ export function AuditPage() {
             setVia(ALL);
             setFrom('');
             setTo('');
+            setShowSandbox(false);
           }}
         >
           {t('filters.clear')}
         </Button>
+        <label className="flex min-h-[36px] cursor-pointer items-center gap-[10px] text-text-sm text-fg sm:col-span-2 xl:col-span-6">
+          <Switch checked={showSandbox} onCheckedChange={setShowSandbox} />
+          <span>
+            {t('filters.showSandbox')}
+            <span className="ml-[8px] text-text-xs text-fg-muted">
+              {t('filters.showSandboxHint')}
+            </span>
+          </span>
+        </label>
       </div>
       <QueryBoundary
         query={q}
