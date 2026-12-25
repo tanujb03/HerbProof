@@ -19,6 +19,7 @@ import { DrawTick } from '@/components/motion/DrawTick';
 import { CopyLink } from '@/features/passport/CopyLink';
 import { collapseProcess } from '@/features/passport/process';
 import { qrPath } from '@/features/passport/qr';
+import { publicWebOrigin } from '@/lib/env/publicOrigin';
 import { formatDate } from '@/lib/format/date';
 import { getPathname } from '@/lib/i18n/navigation';
 import { cn } from '@/lib/utils';
@@ -30,7 +31,6 @@ import type { CSSProperties } from 'react';
 export const revalidate = 0;
 
 const API = process.env.API_ORIGIN ?? 'http://localhost:4000';
-const ORIGIN = (process.env.PUBLIC_WEB_ORIGIN ?? 'http://localhost:3000').replace(/\/$/, '');
 
 async function load(slug: string): Promise<PassportDTO | null> {
   const res = await fetch(`${API}/api/public/passport/${encodeURIComponent(slug)}`, {
@@ -76,9 +76,10 @@ export default async function PassportPage({ params }: { params: Promise<{ slug:
   const tVerdict = await getTranslations('status.verdict');
   const tStep = await getTranslations('ops.process.step');
 
-  // From configuration, never from request headers: the page is CDN-cacheable, and a forged
+  // From configuration (lib/env/publicOrigin: PUBLIC_WEB_ORIGIN, else Vercel's production domain),
+  // never from request headers: the page is CDN-cacheable, and a forged
   // X-Forwarded-Host must not put another domain into the QR or the copied link.
-  const url = `${ORIGIN}/p/${encodeURIComponent(p.slug)}`;
+  const url = `${publicWebOrigin()}/p/${encodeURIComponent(p.slug)}`;
   const qr = qrPath(url);
 
   const m = p.lot.material;
