@@ -1067,6 +1067,9 @@ model CopilotTaskStep {
   receipt      Json?
   error        Json?
   auditEventId BigInt?           @map("audit_event_id")
+  /// R14 single-use confirmation token, minted by POST /api/copilot/confirm/:stepId and read only by
+  /// the graph's execute node. Never in messages, model input, graph state or client responses.
+  confirmToken String?           @map("confirm_token")
 
   task CopilotTask @relation(fields: [taskId], references: [id])
 
@@ -1077,7 +1080,10 @@ model CopilotTaskStep {
 model CopilotUsage {
   userId    String   @map("user_id") @db.Uuid
   day       DateTime @db.Date
+  /// Copilot turns (the per-user daily quota, SDD §15.10).
   requests  Int      @default(0)
+  /// Model calls (several per turn); their daily sum across users is the global cap.
+  llmCalls  Int      @default(0) @map("llm_calls")
   tokensIn  Int      @default(0) @map("tokens_in")
   tokensOut Int      @default(0) @map("tokens_out")
 

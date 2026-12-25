@@ -14,6 +14,7 @@ export default defineConfig({
       LOG_LEVEL: 'silent',
       // Test-only secret (never used outside tests).
       BETTER_AUTH_SECRET: 'test-secret-for-vitest-only-0123456789abcdef',
+      COPILOT_CONFIRM_SECRET: 'test-confirm-secret-for-vitest-only-0123456789',
       APP_ORIGIN: 'http://localhost:3000',
       BETTER_AUTH_URL: 'http://localhost:3000',
       DATABASE_URL: TEST_DATABASE_URL,
